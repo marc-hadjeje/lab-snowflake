@@ -27,10 +27,10 @@ identites et ressources de chaque participant restent a configurer.
 
 ## Consigne
 
-> A partir du kit Fabric fourni, rendez les ventes accessibles dans Snowflake,
-> rapprochez-les des objectifs et construisez un Cortex Agent. Puis faites
-> collaborer votre agent et le Fabric Data Agent pour repondre a une meme
-> question metier.
+> A partir des assets Fabric et des donnees Snowflake deja prepares,
+> construisez le pont data pour rendre les ventes live accessibles dans
+> Snowflake et les rapprocher des objectifs. Configurez le pont agentique
+> entre Cortex Agent et le Fabric Data Agent pour produire une reponse commune.
 
 Question : **Pourquoi Lille est-il sous son objectif malgre la campagne ?**
 Verifier d'abord si Lille est effectivement sous son objectif. La reponse depend
@@ -39,6 +39,12 @@ des ventes reellement recues, jamais d'un montant impose dans un fichier.
 Organisation : **equipes mixtes, un SE Microsoft + un SE Snowflake**.
 Le binome construit les ponts et la reponse ensemble. A la restitution,
 le SE Snowflake presente Fabric et le SE Microsoft presente Snowflake.
+
+**Point de depart du parcours participant :** les assets Fabric sont prepares
+et les references, l'historique, les objectifs et la campagne sont deja charges
+dans Snowflake. Le binome ne cree pas les environnements, ne redeploie pas le
+simulateur et ne charge pas les CSV. Il travaille sur les deux tuyauteries :
+lecture Fabric -> Snowflake et cooperation Cortex Agent + Fabric Data Agent.
 
 ## Repartition simple
 
@@ -70,18 +76,20 @@ ni un Cortex Agent.
   d'exemple et presentations. Les scripts d'administration propres a
   l'environnement d'origine ne sont pas inclus.
 
-## Avant le workshop
+## Avant le workshop - preparation par les organisateurs
 
 Microsoft fournit les comptes et droits Fabric du lab, le Data Agent publie,
 les sources autorisees et leur contrat. Tester avec les comptes participants.
 L'acces administrateur seul ne prouve pas l'acces des participants.
 
-Les SE Snowflake preparent un compte et un warehouse approuves, chargent le
-contexte ci-dessous, puis construisent la lecture OneLake, leur couche
-semantique et Cortex Agent. Les droits, regions, identites et couts de cette
-lecture sont a traiter ensemble. Aucun secret n'est inclus dans ce depot.
+Les organisateurs preparent le compte, le warehouse et la base Snowflake,
+avec le contexte deja charge a l'arrivee des participants. Ils transmettent
+les endpoints, schemas, noms des assets et acces necessaires.
+Le binome construit ensuite la lecture OneLake, la couche semantique et
+les raccordements agentiques. Aucun secret n'est inclus dans ce depot.
 
-## Ordre d'execution Snowflake
+<details>
+<summary>Scripts de preparation des organisateurs - hors parcours participant</summary>
 
 1. Choisir un role autorise et un warehouse existant dans Snowsight.
 2. Executer `sql/01_setup.sql`. Il cree uniquement
@@ -89,29 +97,46 @@ lecture sont a traiter ensemble. Aucun secret n'est inclus dans ce depot.
    pas de `CREATE OR REPLACE`, de suppression ou de modification d'un ancien lab.
 3. Dans Snowsight, ouvrir le stage interne `KIT_FILES` et televerser les cinq
    fichiers `data/*.csv` a sa racine, sans renommer ni compresser. Executer `02`.
-4. Configurer reellement l'acces Snowflake a la table Iceberg/OneLake Fabric.
+
+Cette preparation doit etre terminee avant le lab. Les fichiers CSV restent
+dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier.
+
+</details>
+
+## Parcours du binome - data et agentique
+
+1. Reperer les assets Fabric et verifier l'acces aux references deja chargees
+   dans `RETAIL_CROSS_LAB_KIT_V2.KIT`, avec le warehouse fourni.
+   Ne pas executer `01` ou `02`.
+2. Configurer reellement l'acces Snowflake a la table Iceberg/OneLake Fabric.
    Examiner ses colonnes et adapter `03_fabric_adapter_TEMPLATE.sql`.
    Les noms PascalCase presentes sont un exemple de mapping, pas une
    verification de la table distante. Le script echoue tant que le vrai
    nom de table et les bonnes colonnes ne sont pas renseignes.
-5. Dans le simulateur, choisir **Campagne Lille**, puis lancer/continuer
+3. Dans le simulateur fourni, choisir **Campagne Lille**, puis lancer/continuer
    la generation. Reselectionner ce bouton pour demarrer une nouvelle version
    du scenario. Ne pas changer le scenario d'un autre presentateur.
-6. Attendre la visibilite du `ScenarioChanged` et des ventes dans Snowflake,
+4. Attendre la visibilite du `ScenarioChanged` et des ventes dans Snowflake,
    puis executer `04_select_actual_run.sql`. Il selectionne les vrais
    `RunId`, `ScenarioVersion` et l'heure observes, pas des identifiants fictifs.
    Le debut d'analyse est cette heure + 60 secondes pour laisser finir les
    anciens paniers ; attendre ce delai, sans changer l'horloge des evenements.
-7. Avant le 15/12, activer explicitement `ALLOW_PREWORK_TEST = TRUE` comme
+5. Avant le 15/12, activer explicitement `ALLOW_PREWORK_TEST = TRUE` comme
    indique dans `04`. Le remettre a `FALSE` pour le workshop, avec son nouveau
    run/version. Verifier qu'il n'y a qu'UNE ligne dans `LAB_RUN`.
-8. Executer `05_realtime_analysis.sql`, attendre au moins cinq minutes de
+6. Executer `05_realtime_analysis.sql`, attendre au moins cinq minutes de
    donnees, puis lancer `07_quality_checks.sql` et `06_business_questions.sql`.
    Une nouvelle selection de scenario ou un redemarrage change le run/version :
    mettre volontairement `LAB_RUN` a jour avec les nouveaux identifiants observes.
-9. Exposer les vues d'analyse et les dimensions choisies a Cortex Analyst.
-   Construire le Cortex Agent, puis raccorder celui-ci et le Fabric Data Agent
-   a l'hote commun. Les instructions proposees sont dans le fichier dedie.
+7. Exposer les vues d'analyse et les dimensions existantes a Cortex Analyst.
+   Construire ou configurer Cortex Agent, puis raccorder celui-ci et le Fabric
+   Data Agent a l'hote commun. Faire contribuer les deux agents a la meme reponse
+   et montrer leurs appels, leurs sources et la periode commune.
+   Les instructions proposees sont dans le fichier dedie.
+
+La restitution doit prouver **les deux ponts** : les ventes Fabric lues dans
+Snowflake et la cooperation des agents. Ni le chargement des CSV ni la creation
+des environnements ne constituent le travail attendu du binome.
 
 Le compte utilise pour creer la base n'est pas le compte a donner a l'agent.
 Accorder a son identite uniquement les privileges de lecture necessaires sur
@@ -180,7 +205,7 @@ commerciale decouverte chez un vrai client.
   Les controles signalent toute remise inattendue dans la fenetre restante ;
   ne pas cacher ces ventes en les filtrant une par une.
 
-## Regeneration / controles locaux
+## Regeneration / controles locaux - organisateurs
 
 ```powershell
 python .\generate_data.py --workshop-date 2026-12-15
@@ -191,9 +216,10 @@ Le catalogue et la calibration fournis correspondent au simulateur inspecte
 lors de la preparation. Si son catalogue, son rythme ou son tick changent,
 recalibrer et regenerer plutot que modifier manuellement les CSV.
 
-Les scripts n'ont pas ete executes sur un compte Snowflake dans cette preparation :
-la connexion OneLake, les permissions et la recette distante restent a effectuer
-par les equipes Snowflake avec leurs identites.
+Le parcours suppose les assets et donnees prepares avant le workshop.
+La publication du code et du guide ne certifie pas l'etat des comptes distants :
+la preparation des organisateurs et la recette des ponts data/agentiques
+doivent etre verifiees dans les environnements du lab.
 
 References :
 - https://learn.microsoft.com/en-us/fabric/real-time-intelligence/query-onelake-from-snowflake
