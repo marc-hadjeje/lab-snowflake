@@ -5,8 +5,10 @@ dans ce depot, sans archive ZIP.
 
 ## Demarrer ici
 
-- [Guide participant HTML](GUIDE-Track1-Retail.html) : scenario, donnees,
-  correlation et pas-a-pas. Enregistrer le fichier puis l'ouvrir dans un navigateur.
+- [Guide participant - lire en ligne](https://marc-hadjeje.github.io/lab-snowflake/) :
+  scenario, donnees, correlation et pas-a-pas, sans telechargement.
+- [Guide participant HTML - copie hors ligne](GUIDE-Track1-Retail.html) :
+  enregistrer le fichier puis l'ouvrir dans un navigateur.
 - [Code du simulateur et demarrage local](simulator/README.md).
 - [Presentation FR](simulator/frontend/public/labs/Track-1-Retail-Fabric-Snowflake.html)
   et [presentation EN](simulator/frontend/public/labs/Track-1-Retail-Fabric-Snowflake-EN.html).
