@@ -1,0 +1,38 @@
+{
+  "version": "2.0-realtime",
+  "workshop_date": "2026-12-15",
+  "history_start_inclusive": "2025-12-15",
+  "history_end_exclusive": "2026-12-15",
+  "history_rows": 210240,
+  "history_grain": "UTC hour + storeId + SKU",
+  "source_sales": "Actual SaleCompleted events from the running Fabric simulator, never bundled fixtures.",
+  "keys": {
+    "storeId": [
+      "PAR",
+      "LYO",
+      "LIL",
+      "WEB"
+    ],
+    "sku": [
+      "SKU001",
+      "SKU002",
+      "SKU003",
+      "SKU004",
+      "SKU005",
+      "SKU006"
+    ]
+  },
+  "timezone": "UTC",
+  "currency": "EUR",
+  "amount_unit": "integer cents",
+  "target_basis": "30-minute seeded local promotion simulation; lab planning values, not live actuals.",
+  "campaign_rule": "10% national discount; 80% reduction of generated LIL SKU001/SKU004 line demand.",
+  "date_note": "Historical reference is synthetic; it can contain future dates relative to kit preparation.",
+  "limitations": [
+    "No realtime event, expected live revenue or prerecorded agent answer is included.",
+    "The live outcome is stochastic: report observed figures, not a guaranteed euro shortfall.",
+    "History is hourly aggregate, not a receipt export or actual prior-year business history.",
+    "Tax is rounded at hourly reference grain; do not reconcile it against live per-line tax rounding.",
+    "Realtime comparison requires an actual configured Snowflake read of Fabric/OneLake."
+  ]
+}

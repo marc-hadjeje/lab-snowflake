@@ -1,0 +1,150 @@
+{
+  "provenance": "Seeded local simulator calibration, not measured Azure/Fabric sales. Reference quantities only.",
+  "sampleMinutes": 30,
+  "seed": 20261215,
+  "tickMs": 400,
+  "products": [
+    {
+      "sku": "SKU001",
+      "name": "Casque audio",
+      "category": "Audio",
+      "unitGrossCents": 5990,
+      "taxBasisPoints": 2000
+    },
+    {
+      "sku": "SKU002",
+      "name": "Lampe de bureau",
+      "category": "Maison",
+      "unitGrossCents": 3490,
+      "taxBasisPoints": 2000
+    },
+    {
+      "sku": "SKU003",
+      "name": "T-shirt coton",
+      "category": "Mode",
+      "unitGrossCents": 1990,
+      "taxBasisPoints": 2000
+    },
+    {
+      "sku": "SKU004",
+      "name": "Sac week-end",
+      "category": "Mode",
+      "unitGrossCents": 6990,
+      "taxBasisPoints": 2000
+    },
+    {
+      "sku": "SKU005",
+      "name": "Bougie parfumee",
+      "category": "Maison",
+      "unitGrossCents": 1590,
+      "taxBasisPoints": 2000
+    },
+    {
+      "sku": "SKU006",
+      "name": "Gourde isotherme",
+      "category": "Accessoires",
+      "unitGrossCents": 2490,
+      "taxBasisPoints": 2000
+    }
+  ],
+  "stores": [
+    {
+      "id": "PAR",
+      "name": "Paris Centre",
+      "latitude": 48.8566,
+      "longitude": 2.3522
+    },
+    {
+      "id": "LYO",
+      "name": "Lyon Confluence",
+      "latitude": 45.764,
+      "longitude": 4.8357
+    },
+    {
+      "id": "LIL",
+      "name": "Lille Centre",
+      "latitude": 50.6292,
+      "longitude": 3.0573
+    }
+  ],
+  "unitsPerMinute": {
+    "normal": {
+      "PAR:SKU001": 19.9,
+      "PAR:SKU002": 19.266666666666666,
+      "PAR:SKU003": 19.9,
+      "PAR:SKU004": 19.8,
+      "PAR:SKU005": 19.2,
+      "PAR:SKU006": 21.4,
+      "LYO:SKU001": 20.466666666666665,
+      "LYO:SKU002": 21.766666666666666,
+      "LYO:SKU003": 19.6,
+      "LYO:SKU004": 20.1,
+      "LYO:SKU005": 20.533333333333335,
+      "LYO:SKU006": 20.933333333333334,
+      "LIL:SKU001": 19.8,
+      "LIL:SKU002": 20.666666666666668,
+      "LIL:SKU003": 18.4,
+      "LIL:SKU004": 19.966666666666665,
+      "LIL:SKU005": 21.4,
+      "LIL:SKU006": 21.366666666666667,
+      "WEB:SKU001": 42.233333333333334,
+      "WEB:SKU002": 43.36666666666667,
+      "WEB:SKU003": 40.2,
+      "WEB:SKU004": 41.166666666666664,
+      "WEB:SKU005": 41.766666666666666,
+      "WEB:SKU006": 42.833333333333336
+    },
+    "promotion": {
+      "PAR:SKU001": 24.666666666666668,
+      "PAR:SKU002": 25.033333333333335,
+      "PAR:SKU003": 25.2,
+      "PAR:SKU004": 26.733333333333334,
+      "PAR:SKU005": 25.933333333333334,
+      "PAR:SKU006": 26.8,
+      "LYO:SKU001": 27.533333333333335,
+      "LYO:SKU002": 24.833333333333332,
+      "LYO:SKU003": 27.166666666666668,
+      "LYO:SKU004": 26,
+      "LYO:SKU005": 25.733333333333334,
+      "LYO:SKU006": 27.7,
+      "LIL:SKU001": 27.4,
+      "LIL:SKU002": 24.6,
+      "LIL:SKU003": 26.266666666666666,
+      "LIL:SKU004": 25.933333333333334,
+      "LIL:SKU005": 23.933333333333334,
+      "LIL:SKU006": 29.233333333333334,
+      "WEB:SKU001": 56.233333333333334,
+      "WEB:SKU002": 56.06666666666667,
+      "WEB:SKU003": 56.06666666666667,
+      "WEB:SKU004": 55.3,
+      "WEB:SKU005": 57.766666666666666,
+      "WEB:SKU006": 53.43333333333333
+    },
+    "lille_campaign": {
+      "PAR:SKU001": 26.166666666666668,
+      "PAR:SKU002": 24.066666666666666,
+      "PAR:SKU003": 25.266666666666666,
+      "PAR:SKU004": 24.266666666666666,
+      "PAR:SKU005": 25.433333333333334,
+      "PAR:SKU006": 24.833333333333332,
+      "LYO:SKU001": 26.6,
+      "LYO:SKU002": 28.9,
+      "LYO:SKU003": 27.966666666666665,
+      "LYO:SKU004": 26.866666666666667,
+      "LYO:SKU005": 26.866666666666667,
+      "LYO:SKU006": 26.266666666666666,
+      "LIL:SKU001": 5.566666666666666,
+      "LIL:SKU002": 26.8,
+      "LIL:SKU003": 25.333333333333332,
+      "LIL:SKU004": 4.366666666666666,
+      "LIL:SKU005": 26.033333333333335,
+      "LIL:SKU006": 28.166666666666668,
+      "WEB:SKU001": 52.56666666666667,
+      "WEB:SKU002": 54.53333333333333,
+      "WEB:SKU003": 56.833333333333336,
+      "WEB:SKU004": 53.766666666666666,
+      "WEB:SKU005": 56.266666666666666,
+      "WEB:SKU006": 56.03333333333333
+    }
+  }
+}

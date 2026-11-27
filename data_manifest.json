@@ -1,0 +1,30 @@
+{
+  "data/campaign.csv": {
+    "sha256": "b8009f5cf388c239db935668ebf90968cd811e0615e28b99887e4f6c482b1043",
+    "bytes": 481
+  },
+  "data/dim_product.csv": {
+    "sha256": "346b0d4ad8a7922a8fe18643f12518922a31b08c84ecfcadbda61f18f2b44cf5",
+    "bytes": 293
+  },
+  "data/dim_store.csv": {
+    "sha256": "839694c008c50347bd8ab2599aed8a253c1afababe74c38a841b50f9f2617c43",
+    "bytes": 124
+  },
+  "data/sales_history_hourly.csv": {
+    "sha256": "3d5fa82cc5d76710424267a902be785e352e9626adc592799886b1c9aacaf0d0",
+    "bytes": 18937105
+  },
+  "data/sales_target_rate.csv": {
+    "sha256": "97ffe981bbd78414edf987b5f10b92a70ea9293777ea1e1ec8eef09afe39f3e4",
+    "bytes": 1983
+  },
+  "data_contract.json": {
+    "sha256": "ecc232dc14557f6082fd77300911bdd16434a9802d297f291405e2fcd651361b",
+    "bytes": 1469
+  },
+  "simulator_reference.json": {
+    "sha256": "69a50e552eb025c1a282f3a8dc36e6fc201504103df5e7d381b53e3175f14aae",
+    "bytes": 4170
+  }
+}

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# These files are checked against the byte hashes in data_manifest.json.
+data/*.csv -text
+data_contract.json -text
+simulator_reference.json -text
+
+# Preserve the approved standalone presentation files byte for byte.
+simulator/frontend/public/labs/*.html -text

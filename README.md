@@ -1,0 +1,199 @@
+# Lab Snowflake - Microsoft Fabric x Snowflake
+
+Code et ressources du workshop Retail du **15 decembre 2026**, directement
+dans ce depot, sans archive ZIP.
+
+## Demarrer ici
+
+- [Guide participant HTML](GUIDE-Track1-Retail.html) : scenario, donnees,
+  correlation et pas-a-pas. Enregistrer le fichier puis l'ouvrir dans un navigateur.
+- [Code du simulateur et demarrage local](simulator/README.md).
+- [Presentation FR](simulator/frontend/public/labs/Track-1-Retail-Fabric-Snowflake.html)
+  et [presentation EN](simulator/frontend/public/labs/Track-1-Retail-Fabric-Snowflake-EN.html).
+- [Donnees synthetiques](data/) et [scripts SQL Snowflake](sql/).
+
+Pour recuperer les fichiers directement :
+
+```powershell
+git clone https://github.com/marc-hadjeje/lab-snowflake.git
+cd lab-snowflake
+```
+
+Le simulateur publie utilise un environnement prive. Ce depot ne fournit aucun
+secret, fichier d'etat ou acces automatique a cet environnement. Les connecteurs,
+identites et ressources de chaque participant restent a configurer.
+
+## Consigne
+
+> A partir du kit Fabric fourni, rendez les ventes accessibles dans Snowflake,
+> rapprochez-les des objectifs et construisez un Cortex Agent. Puis faites
+> collaborer votre agent et le Fabric Data Agent pour repondre a une meme
+> question metier.
+
+Question : **Pourquoi Lille est-il sous son objectif malgre la campagne ?**
+Verifier d'abord si Lille est effectivement sous son objectif. La reponse depend
+des ventes reellement recues, jamais d'un montant impose dans un fichier.
+
+Organisation : **equipes mixtes, un SE Microsoft + un SE Snowflake**.
+Le binome construit les ponts et la reponse ensemble. A la restitution,
+le SE Snowflake presente Fabric et le SE Microsoft presente Snowflake.
+
+## Repartition simple
+
+| Fabric : ventes du simulateur en temps reel | Snowflake : contexte prepare |
+|---|---|
+| Vrais evenements synthetiques `SaleCompleted` | 12 mois d'historique synthetique horaire |
+| Memes PAR, LYO, LIL, WEB et SKU001 a SKU006 | Referentiels magasins et produits identiques |
+| Prix, quantites, remises, heure UTC, RunId | Objectifs par minute et brief de campagne |
+| Eventstream -> Eventhouse -> OneLake | Lecture OneLake a configurer, SQL et Cortex a construire |
+
+**Aucune vente de rejeu n'est fournie.** Les CSV ne remplacent pas le flux
+temps reel. Le kit ne configure ni OneLake, ni une integration Snowflake,
+ni un Cortex Agent.
+
+## Ce que contient le depot
+
+- `GUIDE-Track1-Retail.html` : guide visuel autonome a ouvrir en premier, lisible
+  hors ligne et sans dependance externe pour l'apercu OneDrive/SharePoint.
+- `data/` : cinq CSV, dont 210 240 lignes d'historique horaire.
+- `sql/01` a `07` : creation, chargement, contrat d'adaptation Fabric, selection
+  du run reel, analyses et controles.
+- `data_contract.json` : dates, grains et limites.
+- `simulator_reference.json` : catalogue et calibration locale des rythmes.
+- `data_manifest.json` : empreintes des fichiers.
+- `generate_data.py` : regeneration locale, Python 3 standard, aucun acces cloud.
+- `validate_data.py` : controles locaux, sans connexion.
+- `CORTEX_INSTRUCTIONS.txt` : consigne de grounding proposee, pas un agent deploye.
+- `simulator/` : moteur, serveur, interface React FR/EN, tests, configuration
+  d'exemple et presentations. Les scripts d'administration propres a
+  l'environnement d'origine ne sont pas inclus.
+
+## Avant le workshop
+
+Microsoft fournit les comptes et droits Fabric du lab, le Data Agent publie,
+les sources autorisees et leur contrat. Tester avec les comptes participants.
+L'acces administrateur seul ne prouve pas l'acces des participants.
+
+Les SE Snowflake preparent un compte et un warehouse approuves, chargent le
+contexte ci-dessous, puis construisent la lecture OneLake, leur couche
+semantique et Cortex Agent. Les droits, regions, identites et couts de cette
+lecture sont a traiter ensemble. Aucun secret n'est inclus dans ce depot.
+
+## Ordre d'execution Snowflake
+
+1. Choisir un role autorise et un warehouse existant dans Snowsight.
+2. Executer `sql/01_setup.sql`. Il cree uniquement
+   `RETAIL_CROSS_LAB_KIT_V2.KIT` et echoue si cette base existe deja :
+   pas de `CREATE OR REPLACE`, de suppression ou de modification d'un ancien lab.
+3. Dans Snowsight, ouvrir le stage interne `KIT_FILES` et televerser les cinq
+   fichiers `data/*.csv` a sa racine, sans renommer ni compresser. Executer `02`.
+4. Configurer reellement l'acces Snowflake a la table Iceberg/OneLake Fabric.
+   Examiner ses colonnes et adapter `03_fabric_adapter_TEMPLATE.sql`.
+   Les noms PascalCase presentes sont un exemple de mapping, pas une
+   verification de la table distante. Le script echoue tant que le vrai
+   nom de table et les bonnes colonnes ne sont pas renseignes.
+5. Dans le simulateur, choisir **Campagne Lille**, puis lancer/continuer
+   la generation. Reselectionner ce bouton pour demarrer une nouvelle version
+   du scenario. Ne pas changer le scenario d'un autre presentateur.
+6. Attendre la visibilite du `ScenarioChanged` et des ventes dans Snowflake,
+   puis executer `04_select_actual_run.sql`. Il selectionne les vrais
+   `RunId`, `ScenarioVersion` et l'heure observes, pas des identifiants fictifs.
+   Le debut d'analyse est cette heure + 60 secondes pour laisser finir les
+   anciens paniers ; attendre ce delai, sans changer l'horloge des evenements.
+7. Avant le 15/12, activer explicitement `ALLOW_PREWORK_TEST = TRUE` comme
+   indique dans `04`. Le remettre a `FALSE` pour le workshop, avec son nouveau
+   run/version. Verifier qu'il n'y a qu'UNE ligne dans `LAB_RUN`.
+8. Executer `05_realtime_analysis.sql`, attendre au moins cinq minutes de
+   donnees, puis lancer `07_quality_checks.sql` et `06_business_questions.sql`.
+   Une nouvelle selection de scenario ou un redemarrage change le run/version :
+   mettre volontairement `LAB_RUN` a jour avec les nouveaux identifiants observes.
+9. Exposer les vues d'analyse et les dimensions choisies a Cortex Analyst.
+   Construire le Cortex Agent, puis raccorder celui-ci et le Fabric Data Agent
+   a l'hote commun. Les instructions proposees sont dans le fichier dedie.
+
+Le compte utilise pour creer la base n'est pas le compte a donner a l'agent.
+Accorder a son identite uniquement les privileges de lecture necessaires sur
+les vues et references retenues, avec l'usage de la base/schema/warehouse
+approprie. Ne pas lui donner les commandes de configuration du lab.
+
+## Comment la correlation fonctionne
+
+- **Magasin** : `storeId = 'LIL'` dans le flux et `STORE_ID = 'LIL'` dans le kit.
+- **Produit** : `lineItems[].sku` rejoint `SKU001` a `SKU006`.
+- **Periode** : `RunId + ScenarioVersion + [START_UTC, AS_OF_UTC)`.
+- **Montants** : centimes EUR, TTC apres remise ; ne pas melanger HT et TTC.
+- **Grain** : une ligne par `EventId + index de lineItems`, apres deduplication
+  des evenements. Ne pas multiplier le montant du ticket par son nombre de lignes.
+- **Campagne** : le flux ne contient pas de CampaignId natif. `LAB_RUN` associe
+  explicitement une campagne a un run/version observe. Les 24 objectifs en
+  definissent les couples site/produit. Pas de jointure sur le nom "Lille".
+
+L'historique est deja agrege par heure/site/produit. On l'agrege ou on en derive
+un rythme avant de le comparer au flux ; on ne le joint pas directement a chaque
+ligne de ticket, ce qui multiplierait les ventes.
+
+## Pourquoi le mode Campagne Lille repond a la question
+
+Il applique -10% aux nouveaux articles sur tous les sites, comme une promotion.
+Uniquement pour les ventes magasins generees a Lille, 80% des lignes candidates
+SKU001 (casque) et SKU004 (sac) sont supprimees AVANT creation du ticket :
+ce sont des ventes qui n'ont pas eu lieu, pas des montants modifies apres coup.
+Les autres produits et magasins ne sont pas volontairement penalises.
+Pas de rupture de stock ni d'incident de paiement ajoute.
+
+L'analyse doit lire les ventes reellement arrivees dans Fabric, calculer
+l'ecart avec l'objectif sur la meme duree, puis montrer la contribution
+reelle de chaque produit et verifier la remise. Le montant exact varie.
+Si les donnees ne confirment pas la question, l'agent doit le dire.
+La regle de generation est une explication de laboratoire, pas une cause
+commerciale decouverte chez un vrai client.
+
+## Temps reel, dates et objectifs
+
+- Workshop : **mardi 15 decembre 2026**. Historique :
+  **15/12/2025 inclus au 15/12/2026 exclu**, soit jusqu'au 14/12 inclus.
+- Cet historique est synthetique et peut donc contenir des dates futures
+  par rapport au jour de preparation du kit. Il n'est jamais presente
+  comme un export reel des ventes passees.
+- Le simulateur envoie toujours l'heure reelle. Ne pas antidater ni forcer
+  ses evenements au 15/12 pendant les tests.
+- Le 15/12, 17h Paris = 16h UTC. Le calcul utilise UTC.
+- Les objectifs sont des **rythmes de laboratoire par minute**, issus d'une
+  calibration locale de 30 minutes du mode promotion, sans penalisation Lille.
+  Ce sont des valeurs de planification synthetiques, pas des mesures cloud.
+- Objectif ecoule = rythme par minute x secondes observees / 60 x prix remise.
+  La remise de 10% est DEJA dans l'objectif : ne pas la compter une deuxieme fois
+  comme cause de l'ecart a cet objectif.
+- L'historique de reference utilise les 28 jours COMPLETS avant le jour du run,
+  convertis en quantites sur la meme duree. Ce n'est pas un calcul causal.
+- `AS_OF_UTC` est la derniere heure d'evenement visible, plafonnee a maintenant.
+  Ce n'est pas une garantie de disponibilite instantanee d'Eventhouse dans OneLake.
+- Retard maximal par defaut : 120 s ; duree minimale : 300 s. Afficher ces limites.
+  Une fenetre trop courte, stale ou hors date n'autorise pas de conclusion.
+- Un produit absent reste NULL : ne pas transformer une absence de donnees
+  en zero vente. Verifier la couverture et rapprocher les EventIds/montants
+  avec Eventhouse avant de conclure a une sous-performance.
+- Au changement de scenario, d'anciens paniers web peuvent encore etre finalises
+  avec leur remise precedente. La premiere minute est exclue de l'analyse.
+  Les controles signalent toute remise inattendue dans la fenetre restante ;
+  ne pas cacher ces ventes en les filtrant une par une.
+
+## Regeneration / controles locaux
+
+```powershell
+python .\generate_data.py --workshop-date 2026-12-15
+python .\validate_data.py
+```
+
+Le catalogue et la calibration fournis correspondent au simulateur inspecte
+lors de la preparation. Si son catalogue, son rythme ou son tick changent,
+recalibrer et regenerer plutot que modifier manuellement les CSV.
+
+Les scripts n'ont pas ete executes sur un compte Snowflake dans cette preparation :
+la connexion OneLake, les permissions et la recette distante restent a effectuer
+par les equipes Snowflake avec leurs identites.
+
+References :
+- https://learn.microsoft.com/en-us/fabric/real-time-intelligence/query-onelake-from-snowflake
+- https://docs.snowflake.com/en/sql-reference/sql/copy-into-table
+- https://docs.snowflake.com/en/sql-reference/functions/flatten

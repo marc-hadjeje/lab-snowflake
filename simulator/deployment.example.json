@@ -1,0 +1,26 @@
+{
+  "name": "Retail Live",
+  "status": "configuration_required",
+  "syntheticDataOnly": true,
+  "tenantId": "00000000-0000-4000-8000-000000000001",
+  "workspaceName": "wks_retail_live",
+  "workspaceId": "00000000-0000-4000-8000-000000000002",
+  "eventhouseId": "00000000-0000-4000-8000-000000000004",
+  "databaseId": "00000000-0000-4000-8000-000000000005",
+  "eventstreamId": "00000000-0000-4000-8000-000000000006",
+  "eventstream": {
+    "fullyQualifiedNamespace": "your-eventstream.servicebus.windows.net",
+    "eventHubName": "your_event_hub"
+  },
+  "dashboardUrl": null,
+  "directQueryReportUrl": null,
+  "importReportUrl": null,
+  "dataAgentUrl": null,
+  "foundryAgentUrl": null,
+  "copilotUrl": null,
+  "ingestionAuthentication": "EventstreamSharedAccessKey",
+  "queryAuthentication": "MicrosoftEntraUser",
+  "ingestionPath": "EventstreamToEventhouse",
+  "databaseName": "00000000-0000-4000-8000-000000000005",
+  "queryServiceUri": "https://your-eventhouse.example.invalid"
+}

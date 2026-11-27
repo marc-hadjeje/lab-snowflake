@@ -1,0 +1,2 @@
+CAMPAIGN_ID,CAMPAIGN_NAME,WORKSHOP_DATE,EXPECTED_SCENARIO,BRIEF
+CAMP_LILLE_20261215,Campagne Lille - lab temps reel,2026-12-15,lille_campaign,"Promotion nationale -10% sur SKU001 a SKU006 a PAR, LYO, LIL et WEB. Les objectifs incluent deja la remise. Le mode synthetique reduit de 80% la demande generee a LIL sur SKU001 et SKU004. Ce parametre du generateur n'est pas une preuve d'une cause commerciale reelle. Aucun incident de stock ou de paiement n'est introduit par ce mode."

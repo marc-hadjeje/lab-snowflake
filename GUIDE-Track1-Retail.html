@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guide du workshop Microsoft × Snowflake du 15 décembre 2026 : scénario Retail, données temps réel, kit historique et mise en œuvre.">
+  <title>Track 1 Retail — Guide du binôme Microsoft × Snowflake</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 24px; }
+    body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 16px/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+    main { max-width: 1160px; margin: auto; padding: 32px 32px 64px; }
+    a { color: var(--cp-accent); text-underline-offset: 4px; }
+    a:hover { color: var(--cp-accent-hover); }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 5px; }
+    code { font: .9em/1.6 Consolas, "Courier New", Courier, monospace; overflow-wrap: anywhere; }
+    p { margin: 0 0 16px; }
+    p:last-child { margin-bottom: 0; }
+    h1, h2, h3 { line-height: 1.15; letter-spacing: -.025em; }
+    h1 { margin: 20px 0 24px; font-size: clamp(36px, 5vw, 58px); max-width: 900px; }
+    h2 { margin: 0 0 20px; font-size: 30px; }
+    h3 { margin: 0 0 16px; font-size: 21px; }
+    strong { font-weight: 650; }
+    section { margin-top: 56px; scroll-margin-top: 24px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 40px; }
+    .brand { font-size: 14px; letter-spacing: .08em; font-weight: 700; }
+    .theme { background: var(--cp-surface); color: var(--cp-text); border: 1px solid var(--cp-border-strong); border-radius: 10px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+    .eyebrow { color: var(--cp-accent); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+    .lead { max-width: 850px; color: var(--cp-text-muted); font-size: 21px; line-height: 1.5; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); font-size: 13px; font-weight: 600; }
+    .chip svg { width: 18px; height: 18px; }
+    .icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: var(--cp-accent-soft); margin-bottom: 24px; }
+    svg { stroke: var(--cp-accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .icon svg { width: 26px; height: 26px; }
+    .toc { display: flex; gap: 12px 24px; flex-wrap: wrap; margin-top: 36px; padding: 20px 0; border-top: 1px solid var(--cp-border); border-bottom: 1px solid var(--cp-border); font-size: 14px; }
+    .toc a { text-decoration: none; font-weight: 600; }
+    .question { padding: 28px 32px; border-radius: 16px; background: var(--cp-accent-soft); margin: 28px 0 0; border: 1px solid var(--cp-border); }
+    .question blockquote { margin: 0 0 12px; font-size: 25px; line-height: 1.4; font-weight: 650; }
+    .question p { font-size: 14px; color: var(--cp-text-muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .card { padding: 28px; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); min-width: 0; }
+    .card p { color: var(--cp-text-muted); }
+    .card ul { padding-left: 20px; margin: 0; color: var(--cp-text-muted); }
+    .card li + li { margin-top: 8px; }
+    .note { padding: 16px 20px; margin-top: 20px; background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); border-radius: 10px; font-size: 14px; }
+    .muted { color: var(--cp-text-muted); }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+    .flow .card { padding: 24px; }
+    .flow h3 { font-size: 20px; }
+    .flow p { font-size: 14px; }
+    .step-number { color: var(--cp-accent); font: 700 12px Consolas, "Courier New", Courier, monospace; letter-spacing: .08em; display: block; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); margin-top: 24px; }
+    table { border-collapse: collapse; width: 100%; min-width: 640px; text-align: left; }
+    th { padding: 16px 20px; background: var(--cp-surface-soft); font-size: 13px; color: var(--cp-text-muted); font-weight: 650; }
+    td { padding: 16px 20px; vertical-align: top; font-size: 14px; border-top: 1px solid var(--cp-border); }
+    .formula { border-radius: 10px; border: 1px solid var(--cp-border); background: var(--cp-surface-soft); padding: 20px; font: 15px/1.7 Consolas, "Courier New", Courier, monospace; margin: 20px 0; overflow-wrap: anywhere; }
+    .steps { counter-reset: install; list-style: none; padding: 0; margin: 24px 0 0; }
+    .steps > li { position: relative; padding: 0 0 28px 64px; min-height: 64px; }
+    .steps > li::before { counter-increment: install; content: counter(install, decimal-leading-zero); position: absolute; left: 0; top: 0; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-accent-soft); color: var(--cp-accent); font: 700 13px Consolas, "Courier New", Courier, monospace; }
+    .steps h3 { font-size: 19px; margin-bottom: 8px; }
+    .steps p { font-size: 15px; color: var(--cp-text-muted); }
+    details { margin-top: 16px; padding: 20px 24px; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); }
+    summary { font-weight: 650; cursor: pointer; }
+    details > p { margin-top: 16px; font-size: 14px; color: var(--cp-text-muted); }
+    .checklist { list-style: none; padding: 0; margin: 0; }
+    .checklist li { padding: 12px 0 12px 28px; position: relative; border-bottom: 1px solid var(--cp-border); }
+    .checklist li::before { content: "✓"; position: absolute; left: 0; color: var(--cp-accent); font-weight: 700; }
+    .footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--cp-border); font-size: 13px; color: var(--cp-text-muted); }
+    .url { display: block; margin-top: 12px; overflow-wrap: anywhere; font: 12px/1.6 Consolas, "Courier New", Courier, monospace; }
+    @media (max-width: 760px) {
+      main { padding: 24px 20px 40px; }
+      .topbar { margin-bottom: 28px; }
+      .brand { max-width: 210px; font-size: 12px; }
+      .theme { padding: 8px 12px; font-size: 12px; }
+      .lead { font-size: 18px; }
+      h2 { font-size: 26px; }
+      section { margin-top: 40px; }
+      .grid, .flow { grid-template-columns: 1fr; }
+      .card { padding: 24px; }
+      .question { padding: 24px; }
+      .question blockquote { font-size: 22px; }
+      .steps > li { padding-left: 56px; }
+    }
+    @media print {
+      main { max-width: none; padding: 0; }
+      .theme, .toc { display: none; }
+      section { margin-top: 28px; }
+      .card, .question, .steps > li { break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; }
+      .grid { gap: 12px; }
+      h1 { font-size: 36px; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="topbar"><span class="brand">MICROSOFT × SNOWFLAKE<br>JOINT SE CROSS-LAB</span><button class="theme" id="theme" type="button" aria-label="Changer le thème clair ou sombre">Clair / sombre</button></div>
+      <p class="eyebrow">Guide participant · Track 1 Retail</p>
+      <h1>Le temps réel dans Fabric.<br>Le contexte dans Snowflake.<br>Une réponse ensemble.</h1>
+      <p class="lead">Ce guide accompagne le kit de données et les scripts SQL. Il explique ce que le binôme prépare, ce que le simulateur produit et comment construire une analyse sur les ventes réellement reçues.</p>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>Mardi 15 décembre 2026</span>
+        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v2"/></svg>Un SE Microsoft + un SE Snowflake</span>
+        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Données synthétiques · flux temps réel</span>
+      </div>
+      <nav class="toc" aria-label="Sommaire du guide">
+        <a href="#mission">La mission</a><a href="#scenario">Le scénario</a><a href="#donnees">Les données</a><a href="#correlation">La corrélation</a><a href="#installation">Le pas-à-pas</a><a href="#restitution">La restitution</a>
+      </nav>
+    </header>
+
+    <section id="mission" aria-labelledby="mission-title">
+      <p class="eyebrow">01 / Ce que nous construisons</p><h2 id="mission-title">Un binôme mixte, une même question métier.</h2>
+      <div class="card">
+        <p><strong>La consigne</strong></p>
+        <p>À partir du kit Fabric fourni, rendez les ventes accessibles dans Snowflake, rapprochez-les des objectifs et construisez un Cortex Agent. Puis faites collaborer votre agent et le Fabric Data Agent pour répondre à une même question métier.</p>
+      </div>
+      <div class="question"><blockquote>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</blockquote><p>Il faut d’abord vérifier si Lille est effectivement sous son objectif. Aucun montant de sous-performance n’est préenregistré. Si les ventes observées ne confirment pas la question, la réponse doit le dire.</p></div>
+      <p class="note"><strong>Construire ensemble, restituer en croisé.</strong> Le SE Snowflake présente la partie Fabric ; le SE Microsoft présente la partie Snowflake. Le résultat attendu est une démonstration commune, pas deux démonstrations indépendantes.</p>
+    </section>
+
+    <section id="scenario" aria-labelledby="scenario-title">
+      <p class="eyebrow">02 / Ce qui se passe réellement</p><h2 id="scenario-title">La campagne est jouée dans le simulateur.</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 2-6h14l2 6M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v9h14v-9M9 21v-6h6v6"/></svg></div>
+          <h3>Une promotion nationale à −10 %</h3>
+          <p>Dans le mode <strong>« Campagne Lille »</strong>, les nouveaux articles bénéficient de la remise à Paris, Lyon, Lille et sur le web. Les tickets sont créés par le simulateur puis envoyés dans le flux Fabric habituel.</p>
+          <p>Le mode est disponible, mais n’est pas activé automatiquement. Les autres scénarios restent indépendants.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 8l5 5 3-3 5 5m-5 0h5v-5"/></svg></div>
+          <h3>Une baisse ciblée des volumes à Lille</h3>
+          <p>À Lille seulement, chaque ligne candidate <strong>SKU001 · casque audio</strong> ou <strong>SKU004 · sac week-end</strong> a 80 % de chances d’être écartée avant la création du ticket.</p>
+          <p>Ce sont des ventes qui n’ont pas lieu dans le scénario synthétique, pas des montants corrigés après coup. Aucun incident de stock ou de paiement n’est ajouté.</p>
+        </article>
+      </div>
+      <div class="flow" aria-label="Parcours logique des données et de la réponse">
+        <article class="card"><span class="step-number">01 · GÉNÉRER →</span><h3>Simulateur</h3><p>Produit de nouveaux événements avec l’heure réelle, les quantités et les remises.</p></article>
+        <article class="card"><span class="step-number">02 · INGÉRER →</span><h3>Fabric</h3><p>Eventstream → Eventhouse → disponibilité OneLake. Le délai doit être mesuré.</p></article>
+        <article class="card"><span class="step-number">03 · RAPPROCHER →</span><h3>Snowflake</h3><p>Lit les ventes exposées et les compare au contexte chargé dans le kit.</p></article>
+        <article class="card"><span class="step-number">04 · EXPLIQUER</span><h3>Les deux agents</h3><p>Apportent leurs faits et sources dans l’hôte commun, après intégration.</p></article>
+      </div>
+      <p class="note"><strong>Une règle de laboratoire, pas une causalité client.</strong> Les volumes et les écarts sont calculés sur les événements reçus. La baisse de demande est un réglage explicite du simulateur ; elle ne prouve pas une rupture, une panne ou un comportement réel de consommateurs.</p>
+    </section>
+
+    <section id="donnees" aria-labelledby="data-title">
+      <p class="eyebrow">03 / Le contenu du kit</p><h2 id="data-title">L’historique est fourni. Les ventes live ne le sont pas.</h2>
+      <div class="grid">
+        <article class="card"><h3>Dans le flux Fabric</h3><ul><li>Les événements <code>SaleCompleted</code> réellement générés.</li><li>Les magasins, produits, quantités et montants par ligne.</li><li><code>RunId</code>, <code>ScenarioVersion</code> et l’heure de l’événement.</li><li>Le scénario, les remises et les informations de parcours disponibles.</li></ul></article>
+        <article class="card"><h3>À charger dans Snowflake</h3><ul><li>Douze mois d’historique horaire synthétique.</li><li>Les mêmes référentiels magasins et produits.</li><li>Des objectifs exprimés en quantités par minute.</li><li>Le brief et le périmètre de la campagne du workshop.</li></ul></article>
+      </div>
+      <div class="table-wrap" role="region" aria-label="Fichiers de données fournis" tabindex="0">
+        <table><thead><tr><th>Fichier dans <code>data/</code></th><th>Contenu</th><th>Volume</th></tr></thead><tbody>
+          <tr><td><code>dim_store.csv</code></td><td>PAR · Paris Centre, LYO · Lyon Confluence, LIL · Lille Centre, WEB · e-commerce</td><td>4 sites</td></tr>
+          <tr><td><code>dim_product.csv</code></td><td>SKU001 à SKU006, libellés, prix catalogue TTC et taux de TVA</td><td>6 produits</td></tr>
+          <tr><td><code>sales_history_hourly.csv</code></td><td>Une ligne par heure UTC, site et produit ; du 15/12/2025 au 14/12/2026 inclus</td><td>210 240 lignes</td></tr>
+          <tr><td><code>sales_target_rate.csv</code></td><td>Un objectif par couple site/produit, avec la remise prévue</td><td>24 objectifs</td></tr>
+          <tr><td><code>campaign.csv</code></td><td>La date du workshop, le scénario attendu et le brief synthétique</td><td>1 campagne</td></tr>
+        </tbody></table>
+      </div>
+      <p class="note"><strong>Aucun rejeu de ventes dans le kit.</strong> L’historique et les objectifs sont des références synthétiques de préparation, pas un export réel d’un système client. L’historique peut contenir des dates futures par rapport au jour où le kit a été généré. Les objectifs proviennent d’une calibration locale de 30 minutes du mode promotion, sans pénalisation de Lille ; ce ne sont pas des mesures cloud.</p>
+    </section>
+
+    <section id="correlation" aria-labelledby="correlation-title">
+      <p class="eyebrow">04 / Comment les chiffres se rejoignent</p><h2 id="correlation-title">Les mêmes clés et la même durée.</h2>
+      <p class="muted">Il n’est pas nécessaire d’envoyer un fichier historique dans le simulateur. La corrélation se fait dans Snowflake, avec les clés déjà présentes dans le flux.</p>
+      <div class="table-wrap" role="region" aria-label="Correspondances des champs" tabindex="0">
+        <table><thead><tr><th>Dans le flux du simulateur</th><th>Dans le kit Snowflake</th><th>Pourquoi</th></tr></thead><tbody>
+          <tr><td><code>storeId = 'LIL'</code></td><td><code>STORE_ID = 'LIL'</code></td><td>Identifier le même magasin, sans jointure sur son libellé.</td></tr>
+          <tr><td><code>lineItems[].sku = 'SKU001'</code></td><td><code>SKU = 'SKU001'</code></td><td>Comparer le même produit : le casque audio.</td></tr>
+          <tr><td><code>runId</code> et <code>scenarioVersion</code></td><td>La configuration <code>LAB_RUN</code></td><td>Ne pas mélanger deux sessions ni deux activations du scénario.</td></tr>
+          <tr><td>L’heure calibrée dans Fabric</td><td><code>[START_UTC, AS_OF_UTC)</code></td><td>Utiliser une fenêtre commune, début inclus et fin exclue.</td></tr>
+          <tr><td>Montants par ligne en centimes EUR</td><td>Objectifs TTC après remise</td><td>Ne pas mélanger centimes/euros, HT/TTC ou prix catalogue/prix payé.</td></tr>
+        </tbody></table>
+      </div>
+      <div class="formula">Objectif TTC écoulé = objectif en unités/minute × secondes observées ÷ 60 × prix TTC remisé</div>
+      <div class="grid">
+        <article class="card"><h3>Après dix minutes…</h3><p>On compare les ventes de ces dix minutes à un objectif correspondant à dix minutes. Pas à un objectif d’une journée ni à des ventes historiques sur une durée différente.</p><p>La remise de 10 % est <strong>déjà intégrée dans l’objectif</strong> : on ne la compte pas une seconde fois comme explication de l’écart à cet objectif.</p></article>
+        <article class="card"><h3>… au niveau de chaque produit</h3><p>SQL calcule les écarts par produit, puis leur contribution au total de Lille. Les volumes historiques sont convertis en une quantité sur la même durée à partir des 28 jours complets précédant le run.</p><p>Ce rapprochement quantifie les faits. Il ne démontre pas à lui seul une cause commerciale.</p></article>
+      </div>
+      <details><summary>Deux points de modélisation importants</summary><p><strong>Pas de CampaignId natif.</strong> La table <code>LAB_RUN</code> associe explicitement la campagne à un run et une version réellement observés. Les 24 objectifs définissent les couples site/produit concernés.</p><p><strong>Pas de double comptage.</strong> Dédupliquer les événements, puis éclater <code>lineItems</code> en une ligne par <code>EventId + index</code>. Additionner les montants des lignes, pas le montant global du ticket répété pour chaque produit. L’historique horaire est agrégé séparément avant comparaison.</p></details>
+    </section>
+
+    <section id="installation" aria-labelledby="installation-title">
+      <p class="eyebrow">05 / Du kit à l’analyse</p><h2 id="installation-title">Le pas-à-pas du binôme.</h2>
+      <p class="muted">Sélectionner un rôle autorisé et un warehouse Snowflake existant. Les identités de préparation et celles des agents n’ont pas besoin des mêmes privilèges.</p>
+      <div class="note"><strong>À échanger avant de commencer.</strong> Microsoft fournit les accès Fabric, la source OneLake autorisée, son schéma et l’accès au Data Agent publié <strong>Retail Live Analyst</strong>. Snowflake fournit son compte, un warehouse et les droits de préparation. Le binôme confirme ensemble les régions, les identités de connexion et l’accès des participants. Aucun identifiant secret n’est inclus dans le kit.</div>
+      <ol class="steps">
+        <li><h3>Créer un espace isolé · <code>01_setup.sql</code></h3><p>Le script crée <code>RETAIL_CROSS_LAB_KIT_V2.KIT</code>, les tables et le stage interne <code>KIT_FILES</code>. Il échoue si la base existe déjà ; il ne remplace pas un ancien lab et ne crée pas de warehouse.</p></li>
+        <li><h3>Charger les références · <code>02_load_reference_history.sql</code></h3><p>Déposer les cinq CSV dans la racine du stage <code>KIT_FILES</code>, sans les renommer ni les compresser, puis exécuter le chargement. Les données restent des références synthétiques.</p></li>
+        <li><h3>Raccorder les vraies ventes · <code>03_fabric_adapter_TEMPLATE.sql</code></h3><p>Configurer la lecture Snowflake de la table Iceberg/OneLake, vérifier l’identité et les droits, puis adapter le nom de table et les colonnes. Les noms PascalCase du modèle sont un exemple, pas un schéma distant déjà vérifié. Le script ne fonctionne pas tant que la source réelle n’a pas été renseignée.</p></li>
+        <li><h3>Choisir le scénario et le run · <code>04_select_actual_run.sql</code></h3><p>Dans le simulateur, sélectionner <strong>Campagne Lille</strong>, puis lancer ou poursuivre la génération. Attendre la visibilité de <code>ScenarioChanged</code> et des ventes dans Snowflake. Le script sélectionne les identifiants observés. Le début d’analyse est fixé à l’événement de changement + 60 secondes pour laisser finir les anciens paniers.</p></li>
+        <li><h3>Calculer puis contrôler · <code>05</code>, <code>07</code>, puis <code>06</code></h3><p>Créer les vues avec <code>05_realtime_analysis.sql</code>. Après la minute de transition, attendre au moins cinq minutes de données. Exécuter <code>07_quality_checks.sql</code>, puis <code>06_business_questions.sql</code>. Vérifier la fraîcheur, les produits présents et les mêmes EventIds/montants dans Eventhouse.</p></li>
+        <li><h3>Construire les agents et la réponse commune</h3><p>Exposer les vues pertinentes à Cortex Analyst et créer le Cortex Agent. Le fichier <code>CORTEX_INSTRUCTIONS.txt</code> propose les consignes de réponse. Raccorder ensuite Cortex et le Fabric Data Agent à l’hôte commun avec les interfaces et identités retenues. Ce raccordement est à construire et à tester.</p></li>
+      </ol>
+      <div class="note"><strong>Avant le 15 décembre :</strong> activer explicitement <code>ALLOW_PREWORK_TEST = TRUE</code> dans <code>LAB_RUN</code>. Pour le workshop, le remettre à <code>FALSE</code> et sélectionner le nouveau run/version. Une nouvelle activation du scénario ou un redémarrage impose de vérifier cette configuration ; il ne doit y avoir qu’une seule ligne de run sélectionné.</div>
+    </section>
+
+    <section aria-labelledby="time-title">
+      <p class="eyebrow">06 / Le jour du workshop</p><h2 id="time-title">L’heure réelle reste la référence.</h2>
+      <div class="grid">
+        <article class="card"><h3>15 décembre 2026</h3><p>Le simulateur utilise toujours l’heure réelle de génération. On ne force pas ses événements au jour du workshop pendant la préparation.</p><p>Le 15 décembre, <strong>17 h à Paris = 16 h UTC</strong>. L’historique s’arrête au 14 décembre inclus et les calculs utilisent UTC.</p></article>
+        <article class="card"><h3>Temps réel ne veut pas dire sans délai</h3><p><code>AS_OF_UTC</code> est la dernière heure d’événement visible, plafonnée à maintenant. Le délai Eventhouse → OneLake → Snowflake doit être observé et affiché.</p><p>Par défaut : retard maximal de <strong>120 secondes</strong>, fenêtre minimale de <strong>300 secondes</strong>. Ce contrôle de fraîcheur n’est pas une garantie transactionnelle de complétude.</p></article>
+      </div>
+      <p class="note"><strong>Une donnée absente n’est pas une vente à zéro.</strong> Un produit manquant reste <code>NULL</code>. Une source ancienne, une fenêtre trop courte, une mauvaise date ou un run incorrect doivent bloquer la conclusion. Les anciens paniers encore finalisés sans la remise attendue sont signalés par les contrôles, pas supprimés des résultats.</p>
+    </section>
+
+    <section id="restitution" aria-labelledby="result-title">
+      <p class="eyebrow">07 / La preuve attendue</p><h2 id="result-title">Montrer les faits, pas une réponse attendue.</h2>
+      <div class="grid">
+        <article class="card"><h3>Le binôme doit montrer</h3><ul class="checklist"><li>Les ventes effectivement lues depuis Fabric dans Snowflake.</li><li>La période commune, le run/version et le retard de lecture.</li><li>L’écart réel à l’objectif et les produits qui y contribuent.</li><li>La remise observée par rapport à la remise prévue.</li><li>Les sources et les appels aux agents, s’ils sont intégrés.</li><li>La restitution croisée des deux plateformes.</li></ul></article>
+        <article class="card"><h3>Ce qui reste à faire côté lab</h3><p><strong>Le kit n’est pas une intégration déployée.</strong> Les scripts ont été contrôlés localement, mais n’ont pas été exécutés sur un compte Snowflake dans cette préparation.</p><p>La connexion OneLake, les permissions, les vues adaptées, Cortex et la coopération avec le Fabric Data Agent restent à réaliser et à valider avec les comptes participants.</p><p>L’accès d’un administrateur ne prouve pas celui du participant. Le montant exact d’une sous-performance ne doit jamais être annoncé à l’avance.</p></article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p><strong>Ouvrir en premier :</strong> ce guide. <strong>Exécuter :</strong> les fichiers du dossier <code>sql/</code>. <strong>Contrôler localement :</strong> <code>python .\validate_data.py</code>. Le fichier <code>README.md</code> fournit le détail technique et les références officielles.</p>
+      <p>Document autonome, sans dépendance réseau, stockage navigateur ni données confidentielles. Les liens externes ne sont pas nécessaires à sa lecture. Dans un aperçu hébergé, l’ouverture du simulateur et de la présentation peut nécessiter un nouvel onglet ouvert manuellement.</p>
+      <span class="url">Simulateur, accès authentifié : https://retail-simulator-swc-412553.azurewebsites.net/#raw</span>
+      <span class="url">Présentation : https://retail-simulator-swc-412553.azurewebsites.net/labs/Track-1-Retail-Fabric-Snowflake.html</span>
+    </footer>
+  </main>
+  <script>
+    document.getElementById("theme").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+  </script>
+</body>
+</html>

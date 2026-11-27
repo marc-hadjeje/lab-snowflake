@@ -1,0 +1,7 @@
+SKU,PRODUCT_NAME,CATEGORY,UNIT_GROSS_CENTS,TAX_BASIS_POINTS
+SKU001,Casque audio,Audio,5990,2000
+SKU002,Lampe de bureau,Maison,3490,2000
+SKU003,T-shirt coton,Mode,1990,2000
+SKU004,Sac week-end,Mode,6990,2000
+SKU005,Bougie parfumee,Maison,1590,2000
+SKU006,Gourde isotherme,Accessoires,2490,2000
