@@ -143,6 +143,45 @@ Accorder a son identite uniquement les privileges de lecture necessaires sur
 les vues et references retenues, avec l'usage de la base/schema/warehouse
 approprie. Ne pas lui donner les commandes de configuration du lab.
 
+### Point critique : autoriser la lecture RTI depuis Snowflake
+
+Le [pas-a-pas illustre dans le guide en ligne](https://marc-hadjeje.github.io/lab-snowflake/#rti-snowflake-access)
+est aussi disponible dans le [guide hors ligne](GUIDE-Track1-Retail.html#rti-snowflake-access).
+Le chemin retenu est **Eventhouse -> disponibilite OneLake -> raccourcis
+Lakehouse -> tables Iceberg Snowflake**, sans pipeline de copie supplementaire.
+
+**Deux autorisations distinctes sont necessaires :** lire le schema de raccourcis
+du Lakehouse ET lire leur cible dans la KQL Database. Le role workspace
+**Viewer** donne ici `Read, ReadData`, mais pas `ReadAll` sur la source RTI.
+Un catalogue produits lisible ne prouve donc pas que les evenements le sont.
+
+Avec le compte organisateur **Admin du workspace**, sur la **KQL Database
+source**, et non seulement sur le Lakehouse :
+
+1. Ouvrir **Manage permissions -> Direct access** et attendre le chargement
+   de la liste. Si elle reste vide, recharger cette page avant de conclure
+   que l'application n'y figure pas.
+2. Identifier l'application Snowflake du volume externe, d'apres
+   `AZURE_MULTI_TENANT_APP_NAME` retourne par `DESC EXTERNAL VOLUME`.
+   Elle doit avoir ete autorisee dans le bon tenant et ajoutee comme Viewer
+   au workspace du lab.
+3. Sur **la ligne de cette application**, ouvrir **More options -> Add ReadAll**.
+   Ne pas utiliser un lien de partage a toute l'organisation et ne pas
+   promouvoir l'application en Contributor.
+4. Recharger la page : conserver **Workspace Viewer** et verifier `ReadAll`,
+   sans `Write` ni `Reshare`. Dans notre test, Fabric a aussi ajoute
+   `SubscribeOneLakeEvents` avec `ReadAll`.
+5. Relancer la creation ou le rafraichissement des tables Iceberg dans
+   Snowflake, puis lire les vraies tables RTI avec le role technique.
+   Comparer les EventIds et les montants pour le meme run/version.
+
+`ReadAll` porte sur toute la KQL Database : utiliser une base dediee au lab.
+Un `403` / `091003` sur le chemin de cette base n'est pas corrige par un droit
+sur le seul raccourci. La disponibilite OneLake a une latence minimale
+configurable de cinq minutes, pas une garantie de fraicheur a 120 secondes.
+Les controles du kit doivent continuer a bloquer une conclusion trop ancienne.
+Le test inverse **Snowflake -> OneLake** ne valide pas ce chemin RTI.
+
 ## Comment la correlation fonctionne
 
 - **Magasin** : `storeId = 'LIL'` dans le flux et `STORE_ID = 'LIL'` dans le kit.
