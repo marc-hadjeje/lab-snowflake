@@ -131,18 +131,27 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 
 | Duree | Activite avec les assets prepares |
 |---|---|
-| 15 min | Ouvrir Eventstream, Eventhouse, Lakehouse, dashboard RTI, rapport Power BI, Snowsight, base native et agents. Reperer ventes, historique et objectifs. |
-| 25 min | Construire la connexion RTI dans Snowflake : catalogue Delta, volume OneLake de lecture, tables Iceberg et SELECT avec `00`, puis `03 -> 04 -> 05 -> 07 -> 06`. |
-| 15 min | Ecrire dans la base native Snowflake : `00b`, puis relire et comparer dans Fabric apres INSERT et UPDATE. |
-| 25 min | Interroger Fabric Data Agent et Cortex Agent ; utiliser l'hote commun prepare et montrer les deux appels reels avec leurs sources. |
-| 10 min | Repondre sur Lille et restituer en croise, preuves data et agents a l'appui. |
+| 15 min | **1. Je decouvre.** Ouvrir les ventes Fabric et les objectifs Snowflake depuis la fiche du binome. |
+| 40 min | **2. Je connecte dans les deux sens.** Coller les blocs fournis : creer la lecture Fabric dans Snowflake ; creer une table depuis Snowflake et retrouver ses trois lignes dans Fabric. |
+| 25 min | **3. Je questionne les agents.** Poser les messages fournis aux deux agents puis a l'hote commun ; verifier leurs appels et sources. |
+| 10 min | **Je restitue.** Montrer les deux lectures et les appels aux agents ; repondre sur Lille ou expliciter les limites. |
 
-Le [guide pas-a-pas du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html#installation)
-precise les ouvertures, les requetes, les prompts et les valeurs a comparer.
+Le [guide du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html)
+affiche **une seule action a la fois**, son resultat attendu et un bouton Suivant.
+Les commandes de lecture et les messages aux agents sont copiables.
+L'organisateur remet deux feuilles de commandes renseignees pour le groupe :
+aucun identifiant technique a rechercher ou a recopier pendant le parcours.
 Pas de `01`/`02`, chargement CSV, creation de compte/base ou deploiement d'agent
 pendant le lab. Le binome utilise le role de configuration fourni pour le
 catalogue et le volume RTI ; l'organisateur garde les interventions Entra/droits.
 L'animateur pilote **Campagne Lille** et le flux commun.
+
+<details>
+<summary>Reference technique organisateur : connexions et validation avancee</summary>
+
+Les operations ci-dessous documentent les scripts complets, pas une seconde
+liste de taches participant. Les blocs A/B/C et D du parcours sont prepares
+selon le [guide organisateur](docs/preparation-snowflake.html#livraison).
 
 ### Exercice RTI -> OneLake -> Snowflake
 
@@ -157,7 +166,7 @@ L'animateur pilote **Campagne Lille** et le flux commun.
    Comparer un EventId et ses montants avec Fabric. Le
    [pas-a-pas detaille](https://marc-hadjeje.github.io/lab-snowflake/participant.html#rti-snowflake-lab)
    donne les actions, le SQL et le resultat attendu de chaque etape.
-5. Adapter `03` aux vrais noms de table et de colonnes, casse comprise ;
+5. **Organisateur / avance uniquement :** adapter `03` aux vrais noms de table et de colonnes, casse comprise ;
    selectionner le run/version effectivement observe dans `04`, puis `05 -> 07 -> 06`.
    Les noms PascalCase de `03` ne sont qu'un exemple de mapping.
 
@@ -172,9 +181,11 @@ des identifiants observes. Garder les controles de fraicheur et de duree.
 Ouvrir la **base native deja preparee** et executer
 [00b_native_snowflake_onelake_TEMPLATE.sql](sql/00b_native_snowflake_onelake_TEMPLATE.sql) :
 creer `RETAIL_PROBE`, inserer trois lignes, les relire dans le SQL analytics
-endpoint de l'element Fabric **Snowflake database**. Effectuer l'UPDATE et
+endpoint de l'element Fabric **Snowflake database**. **Facultatif :** effectuer l'UPDATE et
 l'insertion supplementaire ; comparer exactement les quatre lignes et les
 montants. La sonde synthetique est distincte des ventes du run metier.
+
+</details>
 
 ## Annexe organisateurs - hors des 90 minutes
 

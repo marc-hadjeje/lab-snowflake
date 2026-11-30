@@ -12,7 +12,7 @@
 <main>
   <p class="eyebrow">AVANT LE LAB · GUIDE DU SE SNOWFLAKE</p>
   <h1>Installer le kit Snowflake.<br>Livrer un lab prêt à travailler.</h1>
-  <p>Ce guide s’adresse au SE qui prépare l’atelier, <strong>pas au binôme pendant les 90 minutes</strong>. L’objectif est de charger le contexte du kit puis de préparer, avec le SE Microsoft, les connexions, rôles et agents. Le binôme n’aura ni CSV à charger, ni identité ou infrastructure à créer.</p>
+  <p>Ce guide s’adresse au SE qui prépare l’atelier, <strong>pas au binôme pendant les 90 minutes</strong>. Charger le contexte, préparer les assets, rôles et agents avec le SE Microsoft. Le binôme créera la connexion de lecture Fabric dans Snowflake et la table d’écriture inverse ; il n’aura ni CSV à charger, ni identité ou infrastructure à créer.</p>
   <nav class="links"><a href="index.html">Les deux guides</a><a href="participant.html">Parcours du binôme</a><a href="https://github.com/marc-hadjeje/lab-snowflake">Dépôt du kit</a></nav>
   <div class="note warning"><strong>Deux validations distinctes.</strong> Le kit de références peut être installé alors que le lab n’est pas encore prêt. Ne déclarer le lab prêt qu’après le contrôle de tous les assets, sous les comptes participants, en fin de ce guide.</div>
 
@@ -97,7 +97,7 @@ SELECT * FROM LAB_RUN;</code></pre>
     </ul>
     <h3>Agents et dashboards</h3>
     <ul>
-      <li>Publier et tester le Fabric Data Agent ; préparer Cortex Agent / Analyst avec les références et le contexte autorisés. Un fichier de consignes n’est pas un agent déployé.</li>
+      <li>Publier et tester le Fabric Data Agent sur les <strong>fonctions publiées, notamment <code>RetailSales()</code></strong>, sans supposer un accès aux tables brutes ; préparer Cortex Agent / Analyst avec les références et le contexte autorisés. Un fichier de consignes n’est pas un agent déployé.</li>
       <li>Préparer l’hôte commun, ses deux connexions et les consentements, puis vérifier une réponse faisant réellement appel aux deux agents. Aucun compte, ressource Foundry ou modèle à déployer pendant le lab.</li>
       <li>Si Cortex doit rester dans Azure Europe, vérifier le réglage de région approuvé avant toute inférence. Ne pas activer Search ou un nouveau service payant par défaut.</li>
       <li>Tester le rapport Power BI et le dashboard RTI sous l’identité participant : une icône d’asset ou un test administrateur ne prouve pas qu’ils s’ouvrent avec des données.</li>
@@ -107,6 +107,20 @@ SELECT * FROM LAB_RUN;</code></pre>
   <section id="livraison">
     <h2>6. Remettre une fiche d’accès par binôme et valider le départ</h2>
     <p>La fiche privée contient les liens directs du workspace Fabric, Eventstream, Eventhouse/base KQL, Lakehouse, rapport Power BI, dashboard RTI, Fabric Data Agent, base native Snowflake dans Fabric et son endpoint SQL ; puis le compte/warehouse/rôle/namespace Snowflake, les trois identifiants Fabric, le nom de l’application autorisée et les noms du volume RTI/catalogue <strong>à créer pendant le lab</strong>, Cortex Agent et l’hôte commun. Les mots de passe et clés restent dans le canal sécurisé prévu, pas dans GitHub.</p>
+    <h3>Deux feuilles prêtes à coller, pas un modèle à faire remplir</h3>
+    <p>Avant l’arrivée du binôme, renseigner les scripts avec les noms réservés au groupe et les trois identifiants de sa source. Remettre les feuilles dans le canal privé du groupe. <strong>Ne pas exécuter les créations d’exercice en avance.</strong> Le participant ne cherche pas d’identifiants et ne remplit pas de modèle.</p>
+    <div class="table-wrap"><table><thead><tr><th>Feuille / bloc remis</th><th>Contenu exact à préparer</th></tr></thead><tbody>
+      <tr><td>Lire Fabric · A — Connecter Fabric</td><td>Script <code>00_connect_rti_onelake_TEMPLATE.sql</code>, étapes 1 et 2 : contexte Snowflake, catalogue <code>OBJECT_STORE / DELTA</code>, volume OneLake <code>ALLOW_WRITES=FALSE</code>. Remplacer tous les noms et placeholders. Chemin : <code>azure://onelake.dfs.fabric.microsoft.com/&lt;WORKSPACE_ID&gt;/&lt;LAKEHOUSE_ID&gt;/Tables/</code>.</td></tr>
+      <tr><td>Lire Fabric · B — Contrôle organisateur</td><td>Étape 3 : <code>DESC EXTERNAL VOLUME</code>. Comparer l’application avec celle préautorisée : Workspace Viewer + lecture Lakehouse limitée au schéma + <strong>ReadAll sur la KQL Database source</strong>. Si l’application découverte diffère, l’organisateur traite consentement et droits avant poursuite.</td></tr>
+      <tr><td>Lire Fabric · C — Lire les ventes</td><td>Étapes 4 et 5 : trois créations Iceberg sur <code>snowflake_live/RetailEvents/</code>, <code>snowflake_live/RetailCatalog/</code>, <code>snowflake_live/RetailStock/</code>, puis requêtes de lecture. Aucun <code>OR REPLACE</code>, <code>DROP</code> ou <code>GRANT</code> dans les blocs remis.</td></tr>
+      <tr><td>Écrire depuis Snowflake · D — Créer et écrire</td><td>Script <code>00b_native_snowflake_onelake_TEMPLATE.sql</code>, du contexte au premier SELECT inclus. Base native et warehouse renseignés. Arrêter avant l’UPDATE. Création de <code>RETAIL_PROBE</code> et trois lignes par les participants, pas avant.</td></tr>
+      <tr><td>Lecture de la table Snowflake</td><td>Lien direct vers le SQL analytics endpoint de l’élément Fabric Snowflake database du groupe. La commande à copier est dans le guide participant. Vérifier les valeurs 5990 / 3490 / 1990, pas seulement le nombre de lignes.</td></tr>
+    </tbody></table></div>
+    <p>Le sens inverse utilise l’infrastructure native préparée : l’exercice réalise la table, l’écriture et la lecture croisée ; il ne prétend pas faire créer au binôme une connexion de métadonnées administrative. L’UPDATE puis la quatrième ligne restent une extension facultative, conservée dans le script.</p>
+    <h3>Validation métier : l’organisateur garde la complexité</h3>
+    <p>Préparer le mapping <code>03</code> selon les colonnes réellement observées lors de la répétition. Après la création de connexion par le groupe, exécuter/adapter <code>03 → 04 → 05 → 07 → 06</code> dans son namespace, sans lui demander de parcourir ces fichiers. Fournir sur la fiche la sélection réelle de run/version, les bornes UTC, les unités et le statut des contrôles à joindre aux trois questions agents. La période doit être la même pour les deux plateformes. En cas de redémarrage, la vérifier à nouveau.</p>
+    <p><strong>Garde-fous inchangés :</strong> fenêtre minimale 300 secondes, retard maximal 120 secondes. Le mirroring Delta à 5 minutes n’assure pas une fraîcheur à 120 secondes. Si le contrôle échoue, l’exercice peut prouver les lectures et les appels, mais la conclusion métier reste bloquée/non validée. Ne pas assouplir les seuils pour afficher une réussite. Tester la parité des EventIds et des montants séparément d’un simple COUNT positif.</p>
+    <p><strong>Statut réel à renseigner par groupe :</strong> accès au rapport Power BI et rendu, dashboard, fonctions de l’agent, deux appels de l’hôte commun, droits Snowflake et lecture OneLake. Non testé n’est pas prêt. Le simulateur est protégé par le compte organisateur ; ne pas promettre un accès participant automatique. Les liens ne donnent aucun droit à eux seuls.</p>
     <div class="table-wrap"><table><thead><tr><th>Contrôle avant ouverture</th><th>Preuve attendue</th></tr></thead><tbody>
       <tr><td>Contexte du kit</td><td>4 magasins, 6 produits, 1 campagne, 24 objectifs, 210 240 lignes d’historique.</td></tr>
       <tr><td>Accès participants</td><td>Connexion sur les deux plateformes, warehouse utilisable, aperçu/SELECT et ouverture des liens réussis.</td></tr>

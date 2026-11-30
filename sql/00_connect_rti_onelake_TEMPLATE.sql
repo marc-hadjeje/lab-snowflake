@@ -64,5 +64,7 @@ SELECT * FROM RETAIL_EVENTS_ONELAKE LIMIT 10;
 -- If a table already exists, inspect its bindings with the organizer.
 -- Never replace another team's objects. For a correctly bound existing table:
 -- ALTER ICEBERG TABLE RETAIL_EVENTS_ONELAKE REFRESH;
--- STEP 6: map the observed column names in 03, select the real run in 04,
--- then execute 05 -> 07 -> 06. Keep freshness/window checks unchanged.
+-- ORGANIZER / ADVANCED (not a required participant step):
+-- map the observed column names in 03, select the real run in 04,
+-- then execute 05 -> 07 -> 06 and give the team the shared period/status.
+-- Keep freshness/window checks unchanged (120s maximum lag, 300s minimum window).
