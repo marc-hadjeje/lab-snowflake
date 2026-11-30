@@ -58,12 +58,13 @@ Cortex Agent + Fabric Data Agent, sans administration pendant les **90 minutes**
 | Vrais evenements synthetiques `SaleCompleted` | 12 mois d'historique synthetique horaire |
 | Memes PAR, LYO, LIL, WEB et SKU001 a SKU006 | Referentiels magasins et produits identiques |
 | Prix, quantites, remises, heure UTC, RunId | Objectifs par minute et brief de campagne |
-| Eventstream -> Eventhouse -> OneLake, rapport et dashboard prets | Volume/catalogue prets, tables d'echange a creer, Cortex Agent pret |
+| Eventstream -> Eventhouse -> OneLake, rapport et dashboard prets | Catalogue/volume RTI et tables a creer pendant le lab, Cortex Agent pret |
 
 **Aucune vente de rejeu n'est fournie.** Les CSV ne remplacent pas le flux
 temps reel. Le kit ne provisionne pas automatiquement les plateformes ou agents :
 les organisateurs les preparent et les testent avant le lab. Les participants
-creent les tables d'echange sur les connexions existantes et interrogent les agents.
+construisent la connexion RTI dans Snowflake (catalogue, volume et tables),
+testent l'ecriture native inverse et interrogent les agents prepares.
 
 ## Ce que contient le depot
 
@@ -73,8 +74,9 @@ creent les tables d'echange sur les connexions existantes et interrogent les age
 - `GUIDE-Track1-Retail.html` : meme guide participant, lisible
   hors ligne et sans dependance externe pour l'apercu OneDrive/SharePoint.
 - `data/` : cinq CSV, dont 210 240 lignes d'historique horaire.
-- `sql/00_connect_rti_onelake_TEMPLATE.sql` : trois tables Iceberg sur un
-  volume de lecture et un catalogue Delta deja prepares, puis SELECT/DESCRIBE.
+- `sql/00_connect_rti_onelake_TEMPLATE.sql` : six etapes pendant le lab :
+  contexte, creation catalogue/volume de lecture, controle d'identite, tables
+  Iceberg, vraies lectures, puis raccordement au contrat metier.
 - `sql/00b_native_snowflake_onelake_TEMPLATE.sql` : table Iceberg native dans
   une base deja preparee, INSERT/UPDATE et comparaison des valeurs dans Fabric.
 - `sql/01` a `07` : creation, chargement, contrat d'adaptation Fabric, selection
@@ -97,10 +99,12 @@ L'acces administrateur seul ne prouve pas l'acces des participants.
 
 Les organisateurs preparent le compte, le warehouse et la base Snowflake,
 avec le contexte deja charge a l'arrivee des participants. Ils transmettent
-les liens directs, schemas, noms des assets et acces necessaires. Les volumes,
-catalogues, consentements, droits source ReadAll, base native d'ecriture,
-connexion de metadonnees, dashboards, agents publies et hote commun doivent
-etre prets et testes sous les identites participantes.
+les liens directs, schemas, noms des assets et acces necessaires. Les sources
+Fabric, consentements, droits source ReadAll, role de configuration du lab,
+base native inverse, connexion de metadonnees, dashboards, agents publies
+et hote commun doivent etre prets. En revanche, **le catalogue Delta, le volume
+RTI et les tables Snowflake sont crees par le binome pendant le lab**.
+Ne pas preconstruire la connexion RTI des groupes.
 
 Le [guide du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html)
 detaille l'installation puis le controle de depart. Un fichier de consignes
@@ -128,25 +132,32 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 | Duree | Activite avec les assets prepares |
 |---|---|
 | 15 min | Ouvrir Eventstream, Eventhouse, Lakehouse, dashboard RTI, rapport Power BI, Snowsight, base native et agents. Reperer ventes, historique et objectifs. |
-| 25 min | Lire RTI dans Snowflake : `00`, adapter `03`, selectionner le vrai run `04`, analyser `05 -> 07 -> 06`. |
+| 25 min | Construire la connexion RTI dans Snowflake : catalogue Delta, volume OneLake de lecture, tables Iceberg et SELECT avec `00`, puis `03 -> 04 -> 05 -> 07 -> 06`. |
 | 15 min | Ecrire dans la base native Snowflake : `00b`, puis relire et comparer dans Fabric apres INSERT et UPDATE. |
 | 25 min | Interroger Fabric Data Agent et Cortex Agent ; utiliser l'hote commun prepare et montrer les deux appels reels avec leurs sources. |
 | 10 min | Repondre sur Lille et restituer en croise, preuves data et agents a l'appui. |
 
 Le [guide pas-a-pas du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html#installation)
 precise les ouvertures, les requetes, les prompts et les valeurs a comparer.
-Pas de `01`/`02`, consentement, grant, creation de volume/base ou deploiement
-d'agent pendant le lab. L'animateur pilote **Campagne Lille** et le flux commun.
+Pas de `01`/`02`, chargement CSV, creation de compte/base ou deploiement d'agent
+pendant le lab. Le binome utilise le role de configuration fourni pour le
+catalogue et le volume RTI ; l'organisateur garde les interventions Entra/droits.
+L'animateur pilote **Campagne Lille** et le flux commun.
 
 ### Exercice RTI -> OneLake -> Snowflake
 
 1. Activer dans Snowsight le role, warehouse et namespace de la fiche du groupe.
 2. Ouvrir [00_connect_rti_onelake_TEMPLATE.sql](sql/00_connect_rti_onelake_TEMPLATE.sql).
-   Remplacer `G01` et les noms fournis. Le volume de lecture, catalogue Delta,
-   raccourcis et autorisations existent deja.
-3. Creer les trois tables Iceberg, les lire et decrire les colonnes.
-   Comparer un EventId et ses montants avec Fabric.
-4. Adapter `03` aux vrais noms de table et de colonnes, casse comprise ;
+   Remplacer `G01`, les noms fournis et les trois identifiants tenant/workspace/
+   Lakehouse. Les raccourcis Fabric existent, pas la connexion Snowflake.
+3. Executer le fichier etape par etape : creer le catalogue Delta puis le
+   volume externe avec `ALLOW_WRITES=FALSE`. Executer `DESC EXTERNAL VOLUME`
+   et verifier l'application avec le SE Microsoft.
+4. Creer les trois tables Iceberg, les lire et decrire les colonnes.
+   Comparer un EventId et ses montants avec Fabric. Le
+   [pas-a-pas detaille](https://marc-hadjeje.github.io/lab-snowflake/participant.html#rti-snowflake-lab)
+   donne les actions, le SQL et le resultat attendu de chaque etape.
+5. Adapter `03` aux vrais noms de table et de colonnes, casse comprise ;
    selectionner le run/version effectivement observe dans `04`, puis `05 -> 07 -> 06`.
    Les noms PascalCase de `03` ne sont qu'un exemple de mapping.
 
@@ -170,8 +181,9 @@ montants. La sonde synthetique est distincte des ventes du run metier.
 <details>
 <summary>Droits OneLake/ReadAll, diagnostic SELECT et preparation de l'integration native</summary>
 
-Le compte de preparation n'est pas celui de l'agent. Les privileges de creation
-des integrations/volumes et le consentement restent reserves aux organisateurs.
+Le role de configuration du lab n'est pas celui de l'agent. Il dispose des
+privileges de creation du catalogue/volume pour l'exercice ; le consentement
+et les autorisations Entra restent geres par les organisateurs.
 Les agents n'ont que les droits de lecture necessaires et l'usage du
 warehouse/base/schema retenus. Utiliser des namespaces distincts par equipe,
 sans remplacer les objets existants.

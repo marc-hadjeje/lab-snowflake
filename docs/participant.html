@@ -161,7 +161,7 @@
       <div class="topbar"><span class="brand">MICROSOFT × SNOWFLAKE<br>JOINT SE CROSS-LAB</span><button class="theme" id="theme" type="button" aria-label="Changer le thème clair ou sombre">Clair / sombre</button></div>
       <p class="eyebrow">Guide du binôme de SE · 90 minutes · Track 1 Retail</p>
       <h1>Le temps réel dans Fabric.<br>Le contexte dans Snowflake.<br>Une réponse ensemble.</h1>
-      <p class="lead">En 90 minutes, découvrez les assets préparés, connectez les données dans les deux sens, puis faites contribuer les agents à une réponse métier commune. Les environnements, les identités, les connexions et les agents sont prêts avant votre arrivée.</p>
+      <p class="lead">En 90 minutes, découvrez les assets préparés, construisez la connexion Snowflake aux données RTI, testez le sens inverse, puis faites contribuer les agents à une réponse métier commune. Les environnements, les identités et les agents sont prêts ; la connexion RTI est votre exercice.</p>
       <div class="chips">
         <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>Mardi 15 décembre 2026</span>
         <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v2"/></svg>Un SE Microsoft + un SE Snowflake</span>
@@ -179,7 +179,7 @@
         <p>À partir des assets préparés, lisez les ventes live Fabric dans Snowflake et rapprochez-les des objectifs. Testez aussi l’écriture native Snowflake dans OneLake. Faites ensuite contribuer Cortex Agent et le Fabric Data Agent déjà publiés à une même réponse métier.</p>
       </div>
       <div class="grid" style="margin-top:20px">
-        <article class="card"><h3>Pont data · dans les deux sens</h3><p>Créer les tables d’échange sur les connexions préparées : lire les ventes Fabric dans Snowflake, puis écrire une table native Snowflake et la relire dans OneLake.</p></article>
+        <article class="card"><h3>Pont data · dans les deux sens</h3><p>Créer le catalogue, le volume de lecture et les tables pour lire le RTI Fabric dans Snowflake. Puis écrire une table dans la base native inverse préparée et la relire dans OneLake.</p></article>
         <article class="card"><h3>Pont agentique · Fabric + Cortex</h3><p>Utiliser les deux agents et l’hôte commun préparés. Faire contribuer les deux agents à la même réponse, avec les faits, les appels et les sources de chacun.</p></article>
       </div>
       <div class="question"><blockquote>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</blockquote><p>Il faut d’abord vérifier si Lille est effectivement sous son objectif. Aucun montant de sous-performance n’est préenregistré. Si les ventes observées ne confirment pas la question, la réponse doit le dire.</p></div>
@@ -254,7 +254,7 @@
     <section id="installation" aria-labelledby="installation-title">
       <p class="eyebrow">05 / Les deux tuyauteries</p><h2 id="installation-title">Raccorder la data, puis les agents.</h2>
       <p class="muted"><strong>Le lab dure 1 h 30.</strong> Aucun CSV à charger, compte à créer, consentement Entra ou déploiement d’agent à effectuer. Le SE Microsoft et le SE Snowflake travaillent ensemble sur l’interopérabilité, puis répondent à la question sur Lille.</p>
-      <div class="note"><strong>À récupérer au départ :</strong> la fiche de votre groupe avec les liens directs de chaque asset, le rôle et le warehouse Snowflake, les noms de base/schema, le volume de lecture, le catalogue Delta, la base native d’écriture et les deux agents avec leur hôte commun. Les noms <code>G01</code> ci-dessous sont des exemples à remplacer par ceux de votre groupe. Si un accès manque, appeler l’organisateur ; ne pas passer l’atelier à administrer les plateformes.</div>
+      <div class="note"><strong>À récupérer au départ :</strong> les liens des assets, le rôle de configuration et le warehouse Snowflake, la base/schema, le tenant ID, le workspace ID et le Lakehouse ID. La fiche donne aussi l’application Snowflake autorisée, les noms réservés au catalogue/volume <strong>que vous allez créer</strong>, la base native inverse et les agents. Remplacer <code>G01</code> par les noms du groupe. Les autorisations administrateur sont gérées par l’organisateur, pas par l’agent.</div>
       <ol class="steps">
         <li><h3>0–15 min · Découvrir et ouvrir les assets des deux côtés</h3>
           <p><strong>SE Microsoft :</strong> ouvrir le workspace du groupe. Ouvrir <code>RetailLiveEvents</code> et repérer le chemin d’ingestion ; ouvrir <code>RetailEventhouse → RetailOperations → Tables</code> et prévisualiser <code>RetailEvents</code>, <code>RetailCatalog</code> et <code>RetailStock</code>. Repérer <code>EventId</code>, <code>RunId</code>, <code>ScenarioVersion</code> et les montants en centimes.</p>
@@ -262,9 +262,28 @@
           <p><strong>SE Snowflake :</strong> ouvrir Snowsight, activer le rôle et le warehouse fournis, puis explorer <code>RETAIL_CROSS_LAB_KIT_V2 → KIT → Tables</code>. Prévisualiser <code>DIM_STORE</code>, <code>DIM_PRODUCT</code>, <code>CAMPAIGN</code>, <code>SALES_TARGET_RATE</code> et quelques lignes de <code>SALES_HISTORY_HOURLY</code>. Repérer la base native d’écriture, puis ouvrir Cortex Agent. Montrer au binôme où sont les objectifs et où sont les ventes réelles.</p>
           <p><strong>À deux :</strong> ouvrir le simulateur et l’hôte commun depuis la fiche. L’animateur gère <strong>Campagne Lille</strong> et le flux commun ; ne pas changer le scénario d’un autre groupe. Reformuler la question et expliquer ce que chaque plateforme apporte.</p>
         </li>
-        <li><h3>15–40 min · Lire les données RTI dans Snowflake</h3>
-          <p><strong>1.</strong> Dans Snowsight, ouvrir une feuille SQL sur le rôle, la base, le schéma et le warehouse fournis. Ouvrir <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql"><code>00_connect_rti_onelake_TEMPLATE.sql</code></a>. Remplacer le préfixe exemple <code>G01</code> et les noms fournis si nécessaire.</p>
-          <p><strong>2.</strong> Exécuter les trois <code>CREATE ICEBERG TABLE</code> : ils utilisent le volume de lecture et le catalogue Delta déjà autorisés. Exemple pour les événements :</p>
+        <li id="rti-snowflake-lab"><h3>15–40 min · Construire pas à pas la connexion RTI → Snowflake</h3>
+          <p><strong>Point de départ :</strong> les événements existent dans Fabric et les raccourcis sont visibles dans <code>RetailReference → Tables → snowflake_live</code>. Le catalogue Delta, le volume de lecture et les tables Snowflake de l’exercice <strong>ne sont pas précréés</strong>.</p>
+          <p><strong>1. Ouvrir la feuille SQL.</strong> Dans Snowsight, sélectionner le rôle de configuration du lab, puis ouvrir une feuille SQL et sélectionner le warehouse fourni. Ouvrir <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql"><code>00_connect_rti_onelake_TEMPLATE.sql</code></a> et y copier les noms du groupe. Exécuter seulement <strong>STEP 1</strong>. Vérifier <code>CURRENT_ACCOUNT()</code>, <code>CURRENT_ROLE()</code> et <code>CURRENT_WAREHOUSE()</code> : ils doivent correspondre à la fiche.</p>
+          <p><strong>2. Identifier la source ensemble.</strong> Le SE Microsoft ouvre <code>RetailReference → Tables → snowflake_live</code> et montre les raccourcis <code>RetailEvents</code>, <code>RetailCatalog</code> et <code>RetailStock</code>. Reporter les trois identifiants de la fiche dans <code>&lt;TENANT_ID&gt;</code>, <code>&lt;WORKSPACE_ID&gt;</code> et <code>&lt;LAKEHOUSE_ID&gt;</code>. Attention : le chemin utilise le <strong>Lakehouse ID, pas le KQL Database ID</strong>.</p>
+          <p><strong>3. Créer le catalogue Delta.</strong> Exécuter la première instruction de <strong>STEP 2</strong> :</p>
+          <pre class="formula" style="white-space:pre-wrap"><code>CREATE CATALOG INTEGRATION RETAIL_G01_DELTA_CATALOG
+  CATALOG_SOURCE = OBJECT_STORE
+  TABLE_FORMAT = DELTA
+  ENABLED = TRUE;</code></pre>
+          <p>Résultat attendu : création réussie. Ce catalogue explique à Snowflake comment lire les métadonnées Delta ; il ne copie pas les ventes.</p>
+          <p><strong>4. Créer le volume OneLake en lecture seule.</strong> Exécuter la seconde instruction de <strong>STEP 2</strong>, après remplacement des identifiants :</p>
+          <pre class="formula" style="white-space:pre-wrap"><code>CREATE EXTERNAL VOLUME RETAIL_G01_ONELAKE_VOLUME
+  STORAGE_LOCATIONS = ((
+    NAME = 'retail-g01-onelake'
+    STORAGE_PROVIDER = 'AZURE'
+    STORAGE_BASE_URL = 'azure://onelake.dfs.fabric.microsoft.com/&lt;WORKSPACE_ID&gt;/&lt;LAKEHOUSE_ID&gt;/Tables/'
+    AZURE_TENANT_ID = '&lt;TENANT_ID&gt;'
+  ))
+  ALLOW_WRITES = FALSE;</code></pre>
+          <p>Résultat attendu : volume créé, pointant vers <code>Tables/</code> du Lakehouse du groupe. Garder <code>ALLOW_WRITES=FALSE</code> : Snowflake n’écrit pas dans le RTI.</p>
+          <p><strong>5. Contrôler l’identité avant de lire.</strong> Exécuter <strong>STEP 3</strong> : <code>DESC EXTERNAL VOLUME RETAIL_G01_ONELAKE_VOLUME;</code>. Retrouver <code>AZURE_MULTI_TENANT_APP_NAME</code> et le comparer à l’application de la fiche. Le SE Microsoft vérifie Viewer, lecture du schéma Lakehouse et <code>ReadAll</code> sur la base KQL source. Si le consentement ou un droit manque, faire intervenir l’organisateur via l’annexe ci-dessous ; ne pas promouvoir l’application en Contributor et ne pas diffuser l’URL de consentement.</p>
+          <p><strong>6. Enregistrer les trois tables.</strong> Exécuter les trois <code>CREATE ICEBERG TABLE</code> de <strong>STEP 4</strong>. Les chemins sont respectivement <code>snowflake_live/RetailEvents/</code>, <code>snowflake_live/RetailCatalog/</code> et <code>snowflake_live/RetailStock/</code>. Exemple pour les événements :</p>
           <pre class="formula" style="white-space:pre-wrap"><code>CREATE ICEBERG TABLE RETAIL_EVENTS_ONELAKE
   EXTERNAL_VOLUME = 'RETAIL_G01_ONELAKE_VOLUME'
   CATALOG = 'RETAIL_G01_DELTA_CATALOG'
@@ -272,9 +291,10 @@
   AUTO_REFRESH = TRUE;
 SELECT COUNT(*) FROM RETAIL_EVENTS_ONELAKE;
 DESCRIBE TABLE RETAIL_EVENTS_ONELAKE;</code></pre>
-          <p><strong>3.</strong> Lire aussi <code>RETAIL_CATALOG_ONELAKE</code> et <code>RETAIL_STOCK_ONELAKE</code>. Retrouver un événement dans Fabric et Snowflake : même <code>EventId</code>, run/version et montant. Les raccourcis font lire les fichiers OneLake ; aucun chargement de ventes CSV n’est effectué.</p>
-          <p><strong>4.</strong> Adapter <code>03_fabric_adapter_TEMPLATE.sql</code> au vrai nom de table et aux colonnes retournées par <code>DESCRIBE TABLE</code>, casse comprise. Exécuter <code>03</code>, puis <code>04_select_actual_run.sql</code> pour sélectionner le vrai <code>ScenarioChanged</code>. Le début d’analyse est cette heure + 60 secondes ; ne pas inventer d’identifiant.</p>
-          <p><strong>5.</strong> Exécuter <code>05_realtime_analysis.sql</code>, puis <code>07_quality_checks.sql</code> et <code>06_business_questions.sql</code>. Conserver la fenêtre minimale de 300 secondes et la fraîcheur maximale de 120 secondes. Relever le CA réel, l’objectif écoulé et la contribution par SKU pour la même période. Si un contrôle bloque, ne pas forcer une conclusion.</p>
+          <p><strong>7. Prouver la lecture des données réelles.</strong> Exécuter <strong>STEP 5</strong> : les trois <code>COUNT(*)</code>, <code>DESCRIBE TABLE</code> et l’aperçu des événements. Les requêtes doivent réussir ; le nombre d’événements dépend du flux, pas d’une valeur imposée. Retrouver un même <code>EventId</code> dans Fabric et Snowflake et comparer run/version et montants. Aucun CSV de ventes n’a été chargé : Snowflake lit les fichiers OneLake.</p>
+          <p><strong>8. Raccorder le contrat métier.</strong> À <strong>STEP 6</strong>, adapter <code>03_fabric_adapter_TEMPLATE.sql</code> au vrai nom de table et aux colonnes retournées, casse comprise. Exécuter <code>03</code>, puis <code>04_select_actual_run.sql</code> pour sélectionner le vrai <code>ScenarioChanged</code>. Le début d’analyse est cette heure + 60 secondes ; ne pas inventer d’identifiant.</p>
+          <p><strong>9. Comparer les ventes aux objectifs.</strong> Exécuter <code>05_realtime_analysis.sql</code>, puis <code>07_quality_checks.sql</code> et <code>06_business_questions.sql</code>. Conserver la fenêtre minimale de 300 secondes et la fraîcheur maximale de 120 secondes. Relever le CA réel, l’objectif écoulé et la contribution par SKU pour la même période. Si un contrôle bloque, ne pas forcer une conclusion.</p>
+          <p><strong>Si une étape échoue :</strong> droits de création refusés → rôle de configuration à vérifier avec l’organisateur ; objet déjà existant → vérifier son propriétaire, ne pas le remplacer ; HTTP 403 → application/source <code>ReadAll</code> ; <code>SELECT</code> refusé → rôle lecteur Snowflake. Ne pas exécuter le fichier entier pour contourner l’erreur.</p>
         </li>
         <li id="snowflake-onelake-native"><h3>40–55 min · Écrire depuis Snowflake et relire dans OneLake</h3>
           <p><strong>1.</strong> Ouvrir la base native Snowflake indiquée sur la fiche. Son élément Fabric, son volume OneLake par défaut et sa connexion sont <strong>déjà prêts</strong>. Ouvrir <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql"><code>00b_native_snowflake_onelake_TEMPLATE.sql</code></a> et remplacer les noms du groupe.</p>
@@ -356,7 +376,7 @@ GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_STOCK_ONELAKE TO ROLE Y
     </section>
 
     <footer class="footer">
-      <p><strong>90 minutes :</strong> découverte 15 min, RTI → Snowflake 25 min, Snowflake → OneLake 15 min, agents 25 min, restitution 10 min. <strong>Scripts participants :</strong> <code>00 → 03 → 04 → 05 → 07 → 06</code>, puis <code>00b</code> et les agents préparés. <strong>Organisateurs :</strong> <code>01</code>, <code>02</code>, CSV, connexions, droits, dashboards et agents prêts avant l’atelier. Le fichier <code>README.md</code> donne les liens des deux guides.</p>
+      <p><strong>90 minutes :</strong> découverte 15 min, RTI → Snowflake 25 min, Snowflake → OneLake 15 min, agents 25 min, restitution 10 min. <strong>Scripts participants :</strong> <code>00 → 03 → 04 → 05 → 07 → 06</code>, puis <code>00b</code> et les agents préparés. <strong>Avant le lab :</strong> <code>01</code>, <code>02</code>, CSV, sources Fabric, droits, base native inverse, dashboards et agents. <strong>Pendant le lab :</strong> catalogue Delta, volume RTI, tables Iceberg et preuve de lecture. Le fichier <code>README.md</code> donne les liens des deux guides.</p>
       <p>Document autonome, sans dépendance réseau, stockage navigateur ni données confidentielles. Les liens externes ne sont pas nécessaires à sa lecture. Dans un aperçu hébergé, l’ouverture du simulateur et de la présentation peut nécessiter un nouvel onglet ouvert manuellement.</p>
       <span class="url">Simulateur, accès authentifié : https://retail-simulator-swc-412553.azurewebsites.net/#raw</span>
       <span class="url">Présentation : https://retail-simulator-swc-412553.azurewebsites.net/labs/Track-1-Retail-Fabric-Snowflake.html</span>

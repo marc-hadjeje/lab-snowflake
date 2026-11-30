@@ -79,14 +79,14 @@ SELECT * FROM LAB_RUN;</code></pre>
   </section>
 
   <section id="interop">
-    <h2>5. Préparer l’interopérabilité avec le SE Microsoft</h2>
-    <p>Ces tâches sont faites <strong>avant les 90 minutes</strong>. Les participants ne gèrent ni Entra, ni consentement, ni droits administrateur. Les scripts <code>00</code> et <code>00b</code> leur font créer uniquement les tables d’échange, sur des connexions préparées.</p>
-    <h3>Sens 1 · Lire le RTI Fabric dans Snowflake</h3>
+    <h2>5. Préparer les prérequis, pas la connexion RTI</h2>
+    <p><strong>La connexion Snowflake aux données RTI est un exercice du lab.</strong> Le binôme créera lui-même le catalogue Delta, le volume externe OneLake en lecture seule et les trois tables Iceberg, puis prouvera la lecture. Ne pas créer ces objets d’exercice avant son arrivée. Le <a href="participant.html#rti-snowflake-lab">pas-à-pas participant</a> et le script <code>00</code> détaillent chaque étape.</p>
+    <h3>Avant le lab · uniquement les assets et les autorisations nécessaires au RTI</h3>
     <ul>
       <li>Côté Fabric : Eventstream en fonctionnement, base KQL dédiée et disponibilité OneLake des tables <code>RetailEvents</code>, <code>RetailCatalog</code> et <code>RetailStock</code>. Préparer leurs raccourcis dans le schéma Lakehouse <code>snowflake_live</code>.</li>
-      <li>Côté Snowflake : préparer un catalogue <code>OBJECT_STORE / DELTA</code>, un volume externe pointant sur <code>azure://onelake.dfs.fabric.microsoft.com/&lt;workspace&gt;/&lt;lakehouse&gt;/Tables/</code>, avec <code>ALLOW_WRITES=FALSE</code>, et les droits de création/lecture des tables pour le rôle fourni.</li>
-      <li>Effectuer le consentement de l’application Snowflake dans le bon tenant. Lui donner Viewer sur le workspace, la lecture OneLake du schéma de raccourcis <strong>et ReadAll sur la KQL Database source</strong>. Consulter l’<a href="participant.html#rti-snowflake-access">annexe organisateurs : parcours exact des droits et diagnostic 403</a>.</li>
-      <li>Tester une vraie lecture avec le rôle technique puis le rôle participant, et comparer EventIds et montants pour le même run/version. Utiliser des noms de prétest distincts des noms que le binôme doit créer ; ne pas modifier ou supprimer les objets d’une autre équipe.</li>
+      <li>Côté Snowflake : préparer le rôle de configuration du lab, autorisé à créer le catalogue, le volume externe et les tables dans le namespace attribué. Les privilèges globaux de création d’intégration/volume restent sur ce rôle de lab, jamais sur le rôle de l’agent. Réserver les noms par groupe, mais <strong>laisser le catalogue, le volume RTI et les tables à créer pendant l’atelier</strong>.</li>
+      <li>Préautoriser l’application du compte Snowflake dans le bon tenant : consentement par l’administrateur, Viewer sur le workspace, lecture OneLake du schéma de raccourcis <strong>et ReadAll sur la KQL Database source</strong>. Fournir son nom au binôme pour le contrôle après <code>DESC EXTERNAL VOLUME</code>. Si l’application n’est pas encore autorisée, l’organisateur intervient à ce point de contrôle ; le binôme ne reçoit pas de droits administrateur Entra.</li>
+      <li>Remettre le tenant ID, le workspace ID et le <strong>Lakehouse ID</strong>, ainsi que le chemin OneLake et les noms réservés. Pour la répétition technique organisateur, utiliser un environnement distinct ; ne pas préconstruire la connexion des groupes. Consulter l’<a href="participant.html#rti-snowflake-access">annexe des autorisations et du diagnostic 403</a> si nécessaire.</li>
     </ul>
     <h3>Sens 2 · Écrire depuis Snowflake dans OneLake</h3>
     <ul>
@@ -106,12 +106,13 @@ SELECT * FROM LAB_RUN;</code></pre>
 
   <section id="livraison">
     <h2>6. Remettre une fiche d’accès par binôme et valider le départ</h2>
-    <p>La fiche privée contient les liens directs du workspace Fabric, Eventstream, Eventhouse/base KQL, Lakehouse, rapport Power BI, dashboard RTI, Fabric Data Agent, base native Snowflake dans Fabric et son endpoint SQL ; puis le compte/warehouse/rôle/namespace Snowflake, les noms du volume et du catalogue, Cortex Agent et l’hôte commun. Les mots de passe et clés restent dans le canal sécurisé prévu, pas dans GitHub.</p>
+    <p>La fiche privée contient les liens directs du workspace Fabric, Eventstream, Eventhouse/base KQL, Lakehouse, rapport Power BI, dashboard RTI, Fabric Data Agent, base native Snowflake dans Fabric et son endpoint SQL ; puis le compte/warehouse/rôle/namespace Snowflake, les trois identifiants Fabric, le nom de l’application autorisée et les noms du volume RTI/catalogue <strong>à créer pendant le lab</strong>, Cortex Agent et l’hôte commun. Les mots de passe et clés restent dans le canal sécurisé prévu, pas dans GitHub.</p>
     <div class="table-wrap"><table><thead><tr><th>Contrôle avant ouverture</th><th>Preuve attendue</th></tr></thead><tbody>
       <tr><td>Contexte du kit</td><td>4 magasins, 6 produits, 1 campagne, 24 objectifs, 210 240 lignes d’historique.</td></tr>
       <tr><td>Accès participants</td><td>Connexion sur les deux plateformes, warehouse utilisable, aperçu/SELECT et ouverture des liens réussis.</td></tr>
       <tr><td>Assets Fabric</td><td>Flux, tables, rapport et dashboard affichent de vraies données du groupe.</td></tr>
-      <tr><td>Ponts dans les deux sens</td><td>Lecture RTI et écriture native vérifiées sous les bons rôles ; tables de prétest distinctes des cibles de l’exercice.</td></tr>
+      <tr><td>Prérequis de lecture RTI</td><td>Source et raccourcis disponibles, application autorisée, rôle de configuration utilisable ; catalogue, volume RTI et tables réservés mais non créés pour le groupe.</td></tr>
+      <tr><td>Base native d’écriture</td><td>Infrastructure inverse prête et testée avec une sonde distincte de celle de l’exercice.</td></tr>
       <tr><td>Agents et hôte commun</td><td>Agents publiés, outils accessibles, deux appels et leurs sources visibles.</td></tr>
       <tr><td>Animation du scénario</td><td>Un animateur gère Campagne Lille et le flux commun ; les groupes ne changent pas le scénario des autres.</td></tr>
     </tbody></table></div>
