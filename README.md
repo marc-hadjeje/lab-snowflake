@@ -5,8 +5,11 @@ dans ce depot, sans archive ZIP.
 
 ## Demarrer ici
 
-- [Guide participant - lire en ligne](https://marc-hadjeje.github.io/lab-snowflake/) :
-  scenario, donnees, correlation et pas-a-pas, sans telechargement.
+- [Accueil - les deux guides](https://marc-hadjeje.github.io/lab-snowflake/).
+- [Avant le lab - preparation du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html) :
+  installer le kit, charger les CSV et preparer tous les acces avec le SE Microsoft.
+- [Pendant le lab - guide du binome, 90 minutes](https://marc-hadjeje.github.io/lab-snowflake/participant.html) :
+  decouvrir les assets, connecter les donnees dans les deux sens, puis les agents.
 - [Guide participant HTML - copie hors ligne](GUIDE-Track1-Retail.html) :
   enregistrer le fichier puis l'ouvrir dans un navigateur.
 - [Code du simulateur et demarrage local](simulator/README.md).
@@ -22,15 +25,16 @@ cd lab-snowflake
 ```
 
 Le simulateur publie utilise un environnement prive. Ce depot ne fournit aucun
-secret, fichier d'etat ou acces automatique a cet environnement. Les connecteurs,
-identites et ressources de chaque participant restent a configurer.
+secret, fichier d'etat ou acces automatique a cet environnement. Les organisateurs
+preparent les connecteurs, identites et ressources avant l'arrivee des participants.
 
 ## Consigne
 
 > A partir des assets Fabric et des donnees Snowflake deja prepares,
 > construisez le pont data pour rendre les ventes live accessibles dans
-> Snowflake et les rapprocher des objectifs. Configurez le pont agentique
-> entre Cortex Agent et le Fabric Data Agent pour produire une reponse commune.
+> Snowflake et les rapprocher des objectifs. Testez aussi l'ecriture native
+> Snowflake dans OneLake, puis faites contribuer Cortex Agent et le Fabric
+> Data Agent deja prepares a une reponse commune.
 
 Question : **Pourquoi Lille est-il sous son objectif malgre la campagne ?**
 Verifier d'abord si Lille est effectivement sous son objectif. La reponse depend
@@ -44,7 +48,8 @@ le SE Snowflake presente Fabric et le SE Microsoft presente Snowflake.
 et les references, l'historique, les objectifs et la campagne sont deja charges
 dans Snowflake. Le binome ne cree pas les environnements, ne redeploie pas le
 simulateur et ne charge pas les CSV. Il travaille sur les deux tuyauteries :
-lecture Fabric -> Snowflake et cooperation Cortex Agent + Fabric Data Agent.
+lecture Fabric -> Snowflake, ecriture Snowflake -> OneLake et cooperation
+Cortex Agent + Fabric Data Agent, sans administration pendant les **90 minutes**.
 
 ## Repartition simple
 
@@ -53,17 +58,25 @@ lecture Fabric -> Snowflake et cooperation Cortex Agent + Fabric Data Agent.
 | Vrais evenements synthetiques `SaleCompleted` | 12 mois d'historique synthetique horaire |
 | Memes PAR, LYO, LIL, WEB et SKU001 a SKU006 | Referentiels magasins et produits identiques |
 | Prix, quantites, remises, heure UTC, RunId | Objectifs par minute et brief de campagne |
-| Eventstream -> Eventhouse -> OneLake | Lecture OneLake a configurer, SQL et Cortex a construire |
+| Eventstream -> Eventhouse -> OneLake, rapport et dashboard prets | Volume/catalogue prets, tables d'echange a creer, Cortex Agent pret |
 
 **Aucune vente de rejeu n'est fournie.** Les CSV ne remplacent pas le flux
-temps reel. Le kit ne configure ni OneLake, ni une integration Snowflake,
-ni un Cortex Agent.
+temps reel. Le kit ne provisionne pas automatiquement les plateformes ou agents :
+les organisateurs les preparent et les testent avant le lab. Les participants
+creent les tables d'echange sur les connexions existantes et interrogent les agents.
 
 ## Ce que contient le depot
 
-- `GUIDE-Track1-Retail.html` : guide visuel autonome a ouvrir en premier, lisible
+- `docs/index.html` : accueil des deux guides publies sur GitHub Pages.
+- `docs/preparation-snowflake.html` : installation du kit et recette avant atelier.
+- `docs/participant.html` : parcours simple du binome, minute par minute.
+- `GUIDE-Track1-Retail.html` : meme guide participant, lisible
   hors ligne et sans dependance externe pour l'apercu OneDrive/SharePoint.
 - `data/` : cinq CSV, dont 210 240 lignes d'historique horaire.
+- `sql/00_connect_rti_onelake_TEMPLATE.sql` : trois tables Iceberg sur un
+  volume de lecture et un catalogue Delta deja prepares, puis SELECT/DESCRIBE.
+- `sql/00b_native_snowflake_onelake_TEMPLATE.sql` : table Iceberg native dans
+  une base deja preparee, INSERT/UPDATE et comparaison des valeurs dans Fabric.
 - `sql/01` a `07` : creation, chargement, contrat d'adaptation Fabric, selection
   du run reel, analyses et controles.
 - `data_contract.json` : dates, grains et limites.
@@ -84,9 +97,16 @@ L'acces administrateur seul ne prouve pas l'acces des participants.
 
 Les organisateurs preparent le compte, le warehouse et la base Snowflake,
 avec le contexte deja charge a l'arrivee des participants. Ils transmettent
-les endpoints, schemas, noms des assets et acces necessaires.
-Le binome construit ensuite la lecture OneLake, la couche semantique et
-les raccordements agentiques. Aucun secret n'est inclus dans ce depot.
+les liens directs, schemas, noms des assets et acces necessaires. Les volumes,
+catalogues, consentements, droits source ReadAll, base native d'ecriture,
+connexion de metadonnees, dashboards, agents publies et hote commun doivent
+etre prets et testes sous les identites participantes.
+
+Le [guide du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html)
+detaille l'installation puis le controle de depart. Un fichier de consignes
+ou un asset visible ne prouve pas une connexion fonctionnelle. Aucun secret
+n'est inclus dans ce depot ; les noms et liens propres aux groupes sont remis
+sur une fiche d'acces privee.
 
 <details>
 <summary>Scripts de preparation des organisateurs - hors parcours participant</summary>
@@ -103,49 +123,62 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 
 </details>
 
-## Parcours du binome - data et agentique
+## Parcours du binome - 90 minutes
 
-1. Reperer les assets Fabric et verifier l'acces aux references deja chargees
-   dans `RETAIL_CROSS_LAB_KIT_V2.KIT`, avec le warehouse fourni.
-   Ne pas executer `01` ou `02`.
-2. Configurer reellement l'acces Snowflake a la table Iceberg/OneLake Fabric.
-   Examiner ses colonnes et adapter `03_fabric_adapter_TEMPLATE.sql`.
-   Les noms PascalCase presentes sont un exemple de mapping, pas une
-   verification de la table distante. Le script echoue tant que le vrai
-   nom de table et les bonnes colonnes ne sont pas renseignes.
-3. Dans le simulateur fourni, choisir **Campagne Lille**, puis lancer/continuer
-   la generation. Reselectionner ce bouton pour demarrer une nouvelle version
-   du scenario. Ne pas changer le scenario d'un autre presentateur.
-4. Attendre la visibilite du `ScenarioChanged` et des ventes dans Snowflake,
-   puis executer `04_select_actual_run.sql`. Il selectionne les vrais
-   `RunId`, `ScenarioVersion` et l'heure observes, pas des identifiants fictifs.
-   Le debut d'analyse est cette heure + 60 secondes pour laisser finir les
-   anciens paniers ; attendre ce delai, sans changer l'horloge des evenements.
-5. Avant le 15/12, activer explicitement `ALLOW_PREWORK_TEST = TRUE` comme
-   indique dans `04`. Le remettre a `FALSE` pour le workshop, avec son nouveau
-   run/version. Verifier qu'il n'y a qu'UNE ligne dans `LAB_RUN`.
-6. Executer `05_realtime_analysis.sql`, attendre au moins cinq minutes de
-   donnees, puis lancer `07_quality_checks.sql` et `06_business_questions.sql`.
-   Une nouvelle selection de scenario ou un redemarrage change le run/version :
-   mettre volontairement `LAB_RUN` a jour avec les nouveaux identifiants observes.
-7. Exposer les vues d'analyse et les dimensions existantes a Cortex Analyst.
-   Construire ou configurer Cortex Agent, puis raccorder celui-ci et le Fabric
-   Data Agent a l'hote commun. Faire contribuer les deux agents a la meme reponse
-   et montrer leurs appels, leurs sources et la periode commune.
-   Les instructions proposees sont dans le fichier dedie.
+| Duree | Activite avec les assets prepares |
+|---|---|
+| 15 min | Ouvrir Eventstream, Eventhouse, Lakehouse, dashboard RTI, rapport Power BI, Snowsight, base native et agents. Reperer ventes, historique et objectifs. |
+| 25 min | Lire RTI dans Snowflake : `00`, adapter `03`, selectionner le vrai run `04`, analyser `05 -> 07 -> 06`. |
+| 15 min | Ecrire dans la base native Snowflake : `00b`, puis relire et comparer dans Fabric apres INSERT et UPDATE. |
+| 25 min | Interroger Fabric Data Agent et Cortex Agent ; utiliser l'hote commun prepare et montrer les deux appels reels avec leurs sources. |
+| 10 min | Repondre sur Lille et restituer en croise, preuves data et agents a l'appui. |
 
-La restitution doit prouver **les deux ponts** : les ventes Fabric lues dans
-Snowflake et la cooperation des agents. Ni le chargement des CSV ni la creation
-des environnements ne constituent le travail attendu du binome.
+Le [guide pas-a-pas du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html#installation)
+precise les ouvertures, les requetes, les prompts et les valeurs a comparer.
+Pas de `01`/`02`, consentement, grant, creation de volume/base ou deploiement
+d'agent pendant le lab. L'animateur pilote **Campagne Lille** et le flux commun.
 
-Le compte utilise pour creer la base n'est pas le compte a donner a l'agent.
-Accorder a son identite uniquement les privileges de lecture necessaires sur
-les vues et references retenues, avec l'usage de la base/schema/warehouse
-approprie. Ne pas lui donner les commandes de configuration du lab.
+### Exercice RTI -> OneLake -> Snowflake
 
-### Point critique : autoriser la lecture RTI depuis Snowflake
+1. Activer dans Snowsight le role, warehouse et namespace de la fiche du groupe.
+2. Ouvrir [00_connect_rti_onelake_TEMPLATE.sql](sql/00_connect_rti_onelake_TEMPLATE.sql).
+   Remplacer `G01` et les noms fournis. Le volume de lecture, catalogue Delta,
+   raccourcis et autorisations existent deja.
+3. Creer les trois tables Iceberg, les lire et decrire les colonnes.
+   Comparer un EventId et ses montants avec Fabric.
+4. Adapter `03` aux vrais noms de table et de colonnes, casse comprise ;
+   selectionner le run/version effectivement observe dans `04`, puis `05 -> 07 -> 06`.
+   Les noms PascalCase de `03` ne sont qu'un exemple de mapping.
 
-Le [pas-a-pas illustre dans le guide en ligne](https://marc-hadjeje.github.io/lab-snowflake/#rti-snowflake-access)
+Le debut d'analyse est l'heure du vrai `ScenarioChanged` + 60 secondes.
+Avant le 15/12, activer explicitement `ALLOW_PREWORK_TEST=TRUE` comme indique
+dans `04`, puis remettre `FALSE` pour le workshop. Verifier une seule ligne dans
+`LAB_RUN`. Une nouvelle version de scenario implique une mise a jour volontaire
+des identifiants observes. Garder les controles de fraicheur et de duree.
+
+### Exercice Snowflake -> OneLake
+
+Ouvrir la **base native deja preparee** et executer
+[00b_native_snowflake_onelake_TEMPLATE.sql](sql/00b_native_snowflake_onelake_TEMPLATE.sql) :
+creer `RETAIL_PROBE`, inserer trois lignes, les relire dans le SQL analytics
+endpoint de l'element Fabric **Snowflake database**. Effectuer l'UPDATE et
+l'insertion supplementaire ; comparer exactement les quatre lignes et les
+montants. La sonde synthetique est distincte des ventes du run metier.
+
+## Annexe organisateurs - hors des 90 minutes
+
+<details>
+<summary>Droits OneLake/ReadAll, diagnostic SELECT et preparation de l'integration native</summary>
+
+Le compte de preparation n'est pas celui de l'agent. Les privileges de creation
+des integrations/volumes et le consentement restent reserves aux organisateurs.
+Les agents n'ont que les droits de lecture necessaires et l'usage du
+warehouse/base/schema retenus. Utiliser des namespaces distincts par equipe,
+sans remplacer les objets existants.
+
+### Autoriser les raccourcis et leur source
+
+Le [pas-a-pas complet dans le guide en ligne](https://marc-hadjeje.github.io/lab-snowflake/participant.html#rti-snowflake-access)
 est aussi disponible dans le [guide hors ligne](GUIDE-Track1-Retail.html#rti-snowflake-access).
 Le chemin retenu est **Eventhouse -> disponibilite OneLake -> raccourcis
 Lakehouse -> tables Iceberg Snowflake**, sans pipeline de copie supplementaire.
@@ -177,8 +210,8 @@ source**, et non seulement sur le Lakehouse :
 
 `ReadAll` porte sur toute la KQL Database : utiliser une base dediee au lab.
 Un `403` / `091003` sur le chemin de cette base n'est pas corrige par un droit
-sur le seul raccourci. La disponibilite OneLake a une latence minimale
-configurable de cinq minutes, pas une garantie de fraicheur a 120 secondes.
+sur le seul raccourci. La cible de latence minimale configurable du mirroring
+est de cinq minutes, pas une garantie de fraicheur a 120 secondes.
 Les controles du kit doivent continuer a bloquer une conclusion trop ancienne.
 Le test inverse **Snowflake -> OneLake** ne valide pas ce chemin RTI.
 
@@ -201,6 +234,45 @@ fournis. Verifier `CURRENT_ROLE()` dans la feuille SQL et le role selectionne
 dans Snowsight. Ne pas attribuer `ACCOUNTADMIN` au compte technique pour corriger
 ce probleme. Pour le diagnostic, distinguer l'erreur Snowflake `SELECT` de
 l'erreur OneLake HTTP `403`.
+
+### Preparation native : creer la base Snowflake dans OneLake avant le lab
+
+L'autre sens fait aussi l'objet d'un
+[exercice simple dans le guide](https://marc-hadjeje.github.io/lab-snowflake/participant.html#snowflake-onelake-native),
+avec [le SQL participant](sql/00b_native_snowflake_onelake_TEMPLATE.sql).
+Il faut un vrai element Fabric **Snowflake database** (`SnowflakeDatabase`),
+pas seulement un volume externe ou un raccourci dans un Lakehouse.
+
+1. Utiliser le workspace Fabric **d'ecriture distinct du workspace RTI** fourni
+   pour l'equipe, la connexion Snowflake de metadonnees et les roles dedies.
+2. Dans Snowsight : **Ingestion -> Add data -> Microsoft OneLake**.
+   Renseigner le tenant Fabric et faire valider le consentement par
+   l'administrateur autorise. Relever le nom de l'application Snowflake.
+3. Dans Fabric : **Settings -> Manage connections and gateways -> New -> Cloud
+   -> Snowflake**. Utiliser le compte de metadonnees fourni par canal securise,
+   son role et le warehouse existant. Partager cette connexion a l'application
+   Snowflake via **Manage users**, puis relever le GUID de connexion.
+4. Accorder a cette application **Contributor uniquement dans le workspace
+   d'ecriture isole**, comme requis par l'integration native. Ne pas modifier
+   ses droits Viewer/ReadAll dans le workspace source RTI.
+5. Revenir a l'assistant OneLake dans Snowflake. Renseigner workspace ID,
+   connexion ID et nouveau nom, par exemple `RETAIL_G01_ONELAKE_NATIVE`.
+   Attendre **Fabric item and database successfully created**, puis terminer
+   **Create volume**. Verifier la base Snowflake ET l'element natif dans Fabric.
+6. Pretester avec le role participant une table `CATALOG='SNOWFLAKE'` et trois
+   lignes relues dans le SQL analytics endpoint Fabric. Reserver un nom de sonde
+   de pretest distinct de `RETAIL_PROBE`, qui sera cree par le binome.
+7. Modifier une ligne, en inserer une quatrieme, puis comparer exactement
+   les quatre lignes et montants depuis les deux moteurs.
+   Verifier aussi les fichiers Parquet et metadonnees Iceberg sous
+   `<workspace>/<item>/SnowflakeVolume`.
+
+Cette sonde synthetique de test ne represente pas des ventes RTI. Elle valide
+le sens **Snowflake -> OneLake**, distinct du premier exercice de lecture.
+Une simple base Snowflake creee sans element natif Fabric n'est pas une preuve.
+Ne pas creer de nouveau warehouse/capacite ni modifier les volumes existants.
+
+</details>
 
 ## Comment la correlation fonctionne
 

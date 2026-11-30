@@ -23,8 +23,9 @@ FROM YOUR_DATABASE.YOUR_SCHEMA.YOUR_ICEBERG_TABLE;
 -- If your table already has a lowercase raw JSON/VARIANT payload, replace the
 -- above SELECT with SELECT <actual_payload_column> AS RAW FROM <actual_table>.
 -- Required fields match simulation.ts; fail on bad JSON instead of discarding it.
--- Configure the external volume/catalog/identity with the Snowflake team first.
--- This kit does not create that connection or claim it has been tested.
+-- First build the bridge with 00_connect_rti_onelake_TEMPLATE.sql and the guide.
+-- Organizers prepare Fabric/Entra authorization before the participant exercise.
+-- This adapter does not configure the connection or validate another team's access.
 --
 -- Discover the current scenario in the actual remote data; do not invent a RunId:
 SELECT RAW:runId::VARCHAR AS RUN_ID, RAW:scenarioVersion::NUMBER AS SCENARIO_VERSION,
