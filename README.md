@@ -182,6 +182,26 @@ configurable de cinq minutes, pas une garantie de fraicheur a 120 secondes.
 Les controles du kit doivent continuer a bloquer une conclusion trop ancienne.
 Le test inverse **Snowflake -> OneLake** ne valide pas ce chemin RTI.
 
+**Apercu Snowsight refuse malgre une lecture technique reussie ?** Le role
+Snowflake qui a cree les tables et le role actif dans votre navigateur peuvent
+etre differents. Le droit Fabric `ReadAll` ne donne pas `SELECT` dans Snowflake,
+et il ne faut pas supposer que `ACCOUNTADMIN` herite du role technique.
+Le proprietaire des tables ou un administrateur autorise accorde la lecture
+au role Snowflake existant prevu pour l'utilisateur. Remplacer
+`YOUR_SNOWFLAKE_READ_ROLE` ci-dessous par ce role, puis relancer l'apercu :
+
+```sql
+GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_EVENTS_ONELAKE TO ROLE YOUR_SNOWFLAKE_READ_ROLE;
+GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_CATALOG_ONELAKE TO ROLE YOUR_SNOWFLAKE_READ_ROLE;
+GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_STOCK_ONELAKE TO ROLE YOUR_SNOWFLAKE_READ_ROLE;
+```
+
+Le role lecteur doit aussi avoir `USAGE` sur la base, le schema et le warehouse
+fournis. Verifier `CURRENT_ROLE()` dans la feuille SQL et le role selectionne
+dans Snowsight. Ne pas attribuer `ACCOUNTADMIN` au compte technique pour corriger
+ce probleme. Pour le diagnostic, distinguer l'erreur Snowflake `SELECT` de
+l'erreur OneLake HTTP `403`.
+
 ## Comment la correlation fonctionne
 
 - **Magasin** : `storeId = 'LIL'` dans le flux et `STORE_ID = 'LIL'` dans le kit.
