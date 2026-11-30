@@ -7,14 +7,13 @@ dans ce depot, sans archive ZIP.
 
 - [Accueil - les deux guides](https://marc-hadjeje.github.io/lab-snowflake/).
 - [Avant le lab - preparation du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html) :
-  installer le kit, charger les CSV et preparer tous les acces avec le SE Microsoft.
+  comprendre le MCD, charger les CSV, creer/tester Cortex et preparer les acces.
 - [Pendant le lab - guide du binome, 90 minutes](https://marc-hadjeje.github.io/lab-snowflake/participant.html) :
   decouvrir les assets, connecter les donnees dans les deux sens, puis les agents.
 - [Guide participant HTML - copie hors ligne](GUIDE-Track1-Retail.html) :
   enregistrer le fichier puis l'ouvrir dans un navigateur.
-- [Code du simulateur et demarrage local](simulator/README.md).
-- [Presentation FR](simulator/frontend/public/labs/Track-1-Retail-Fabric-Snowflake.html)
-  et [presentation EN](simulator/frontend/public/labs/Track-1-Retail-Fabric-Snowflake-EN.html).
+- [Presentation existante du lab](https://retail-simulator-swc-412553.azurewebsites.net/labs/Track-1-Retail-Fabric-Snowflake.html)
+  (distincte du nouveau tutoriel, non refondue ici).
 - [Donnees synthetiques](data/) et [scripts SQL Snowflake](sql/).
 
 Pour recuperer les fichiers directement :
@@ -24,17 +23,18 @@ git clone https://github.com/marc-hadjeje/lab-snowflake.git
 cd lab-snowflake
 ```
 
-Le simulateur publie utilise un environnement prive. Ce depot ne fournit aucun
-secret, fichier d'etat ou acces automatique a cet environnement. Les organisateurs
-preparent les connecteurs, identites et ressources avant l'arrivee des participants.
+**Assets Fabric deja disponibles dans l'environnement de prerequis.**
+Le [simulateur est deja heberge](https://retail-simulator-swc-412553.azurewebsites.net/#raw) ;
+son acces reste reserve aux comptes autorises. Ce depot ne fournit aucun
+secret ni acces automatique et ne demande pas de redeployer ces environnements.
 
 ## Consigne
 
 > A partir des assets Fabric et des donnees Snowflake deja prepares,
 > construisez le pont data pour rendre les ventes live accessibles dans
-> Snowflake et les rapprocher des objectifs. Testez aussi l'ecriture native
-> Snowflake dans OneLake, puis faites contribuer Cortex Agent et le Fabric
-> Data Agent deja prepares a une reponse commune.
+> Snowflake et les rapprocher des objectifs. Repliquez deux tables natives
+> Snowflake dans Fabric, ajoutez le miroir au Data Agent existant et comparez
+> les reponses. L'ecriture native Snowflake dans OneLake reste un bonus.
 
 Question : **Pourquoi Lille est-il sous son objectif malgre la campagne ?**
 Verifier d'abord si Lille est effectivement sous son objectif. La reponse depend
@@ -48,8 +48,9 @@ le SE Snowflake presente Fabric et le SE Microsoft presente Snowflake.
 et les references, l'historique, les objectifs et la campagne sont deja charges
 dans Snowflake. Le binome ne cree pas les environnements, ne redeploie pas le
 simulateur et ne charge pas les CSV. Il travaille sur les deux tuyauteries :
-lecture Fabric -> Snowflake, ecriture Snowflake -> OneLake et cooperation
-Cortex Agent + Fabric Data Agent, sans administration pendant les **90 minutes**.
+lecture Fabric -> Snowflake, mirroring des objectifs Snowflake -> Fabric,
+puis ajout de cette source au Fabric Data Agent et comparaison avec Cortex.
+Aucune administration d'identite pendant les **90 minutes**.
 
 ## Repartition simple
 
@@ -64,32 +65,34 @@ Cortex Agent + Fabric Data Agent, sans administration pendant les **90 minutes**
 temps reel. Le kit ne provisionne pas automatiquement les plateformes ou agents :
 les organisateurs les preparent et les testent avant le lab. Les participants
 construisent la connexion RTI dans Snowflake (catalogue, volume et tables),
-testent l'ecriture native inverse et interrogent les agents prepares.
+creent le miroir des objectifs et l'ajoutent a l'agent. Le bonus natif OneLake
+est distinct du parcours principal : il n'est pas une seconde methode obligatoire.
 
 ## Ce que contient le depot
 
 - `docs/index.html` : accueil des deux guides publies sur GitHub Pages.
 - `docs/preparation-snowflake.html` : installation du kit et recette avant atelier.
-- `docs/participant.html` : parcours simple du binome, minute par minute.
-- `GUIDE-Track1-Retail.html` : meme guide participant, lisible
-  hors ligne et sans dependance externe pour l'apercu OneDrive/SharePoint.
+- `docs/participant.html` : article tutoriel du binome, en defilement normal.
+- `GUIDE-Track1-Retail.html` : copie HTML identique ; texte et commandes lisibles
+  hors ligne, captures documentaires chargees depuis le site publie.
 - `data/` : cinq CSV, dont 210 240 lignes d'historique horaire.
 - `sql/00_connect_rti_onelake_TEMPLATE.sql` : six etapes pendant le lab :
   contexte, creation catalogue/volume de lecture, controle d'identite, tables
   Iceberg, vraies lectures, puis raccordement au contrat metier.
-- `sql/00b_native_snowflake_onelake_TEMPLATE.sql` : table Iceberg native dans
+- `sql/00b_native_snowflake_onelake_TEMPLATE.sql` : bonus hors 90 minutes, table Iceberg native dans
   une base deja preparee, INSERT/UPDATE et comparaison des valeurs dans Fabric.
 - `sql/01` a `07` : creation, chargement, contrat d'adaptation Fabric, selection
   du run reel, analyses et controles.
+- `sql/08_prepare_cortex_native.sql` : **avant le lab**, deux semantic views
+  sur les seules tables natives pour les outils Analyst de Cortex Agent.
+- `docs/assets/mcd-retail-snowflake.svg` et `.excalidraw` : MCD des cinq CSV,
+  rendu et source editable, integres avant l'installation dans la preparation.
 - `data_contract.json` : dates, grains et limites.
 - `simulator_reference.json` : catalogue et calibration locale des rythmes.
 - `data_manifest.json` : empreintes des fichiers.
 - `generate_data.py` : regeneration locale, Python 3 standard, aucun acces cloud.
 - `validate_data.py` : controles locaux, sans connexion.
 - `CORTEX_INSTRUCTIONS.txt` : consigne de grounding proposee, pas un agent deploye.
-- `simulator/` : moteur, serveur, interface React FR/EN, tests, configuration
-  d'exemple et presentations. Les scripts d'administration propres a
-  l'environnement d'origine ne sont pas inclus.
 
 ## Avant le workshop - preparation par les organisateurs
 
@@ -97,17 +100,32 @@ Microsoft fournit les comptes et droits Fabric du lab, le Data Agent publie,
 les sources autorisees et leur contrat. Tester avec les comptes participants.
 L'acces administrateur seul ne prouve pas l'acces des participants.
 
+**Cortex Agent doit etre cree, configure et teste AVANT le lab par le SE Snowflake.**
+Apres `01` et `02`, executer `08` (semantic views natives), creer l'agent dans
+Snowsight, ajouter les deux outils Analyst sur le warehouse existant, puis
+tester objectifs et historique sous l'identite participante.
+Le [pas-a-pas Cortex](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex)
+donne les menus, roles, noms, questions et resultats attendus.
+Le script `08` ne cree ni agent ni objet externe RTI : ne pas executer `00`
+pour preparer l'agent, ne pas fabriquer de tables live vides.
+Sa compilation et les appels outils doivent etre verifies dans le compte
+Snowflake ; cette publication documentaire n'en fournit pas une preuve cloud.
+
 Les organisateurs preparent le compte, le warehouse et la base Snowflake,
 avec le contexte deja charge a l'arrivee des participants. Ils transmettent
 les liens directs, schemas, noms des assets et acces necessaires. Les sources
-Fabric, consentements, droits source ReadAll, role de configuration du lab,
-base native inverse, connexion de metadonnees, dashboards, agents publies
-et hote commun doivent etre prets. En revanche, **le catalogue Delta, le volume
-RTI et les tables Snowflake sont crees par le binome pendant le lab**.
-Ne pas preconstruire la connexion RTI des groupes.
+Fabric, consentements, droits source ReadAll, role de configuration RTI,
+connexion de mirroring partagee, dashboards et agents publies doivent etre prets.
+Verifier aussi les droits de creation du miroir, d'edition/publication de l'agent
+et de lecture des donnees sous les identites participantes.
+**Le catalogue Delta, le volume RTI, les tables de lecture Snowflake, le miroir
+Fabric et l'ajout de source a l'agent sont crees par le binome pendant le lab.**
+Ne pas preconstruire ces exercices pour les groupes. La base native inverse,
+sa connexion de metadonnees et l'hote commun sont seulement les prerequis
+de leurs bonus respectifs.
 
 Le [guide du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html)
-detaille l'installation puis le controle de depart. Un fichier de consignes
+detaille le MCD, l'installation et la creation/test de Cortex avant le lab. Un fichier de consignes
 ou un asset visible ne prouve pas une connexion fonctionnelle. Aucun secret
 n'est inclus dans ce depot ; les noms et liens propres aux groupes sont remis
 sur une fiche d'acces privee.
@@ -121,6 +139,9 @@ sur une fiche d'acces privee.
    pas de `CREATE OR REPLACE`, de suppression ou de modification d'un ancien lab.
 3. Dans Snowsight, ouvrir le stage interne `KIT_FILES` et televerser les cinq
    fichiers `data/*.csv` a sa racine, sans renommer ni compresser. Executer `02`.
+4. Executer `08_prepare_cortex_native.sql`, creer Cortex Agent avec les deux
+   semantic views comme outils Analyst, puis tester sous l'identite participante.
+   Attendu : 6 objectifs Lille/remise 10%, historique 210240 lignes.
 
 Cette preparation doit etre terminee avant le lab. Les fichiers CSV restent
 dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier.
@@ -131,18 +152,24 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 
 | Duree | Activite avec les assets prepares |
 |---|---|
-| 15 min | **1. Je decouvre.** Ouvrir les ventes Fabric et les objectifs Snowflake depuis la fiche du binome. |
-| 40 min | **2. Je connecte dans les deux sens.** Coller les blocs fournis : creer la lecture Fabric dans Snowflake ; creer une table depuis Snowflake et retrouver ses trois lignes dans Fabric. |
-| 25 min | **3. Je questionne les agents.** Poser les messages fournis aux deux agents puis a l'hote commun ; verifier leurs appels et sources. |
-| 10 min | **Je restitue.** Montrer les deux lectures et les appels aux agents ; repondre sur Lille ou expliciter les limites. |
+| 15 min | **1. Decouvrir les assets Fabric et Snowflake.** Visite des deux plateformes, sans creation. |
+| 25 min | **2. Lire les ventes Fabric dans Snowflake.** Creer catalogue, volume read-only et tables ; comparer un evenement. |
+| 15 min | **3. Repliquer les objectifs Snowflake dans Fabric.** Creer le miroir de deux tables natives et verifier son endpoint SQL. |
+| 25 min | **4. Ajouter la source et interroger les deux agents.** Conserver KQL, ajouter le miroir au Data Agent, tester/publier puis poser la meme question metier a Fabric et Cortex. |
+| 10 min | **5. Restituer.** Montrer les lectures, les sources et les reponses avec leurs limites. |
 
-Le [guide du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html)
-affiche **une seule action a la fois**, son resultat attendu et un bouton Suivant.
-Les commandes de lecture et les messages aux agents sont copiables.
-L'organisateur remet deux feuilles de commandes renseignees pour le groupe :
-aucun identifiant technique a rechercher ou a recopier pendant le parcours.
-Pas de `01`/`02`, chargement CSV, creation de compte/base ou deploiement d'agent
-pendant le lab. Le binome utilise le role de configuration fourni pour le
+Le [tutoriel du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html)
+est un **article a lire en defilant**, avec sommaire, etapes numerotees,
+SQL visible et resultat attendu apres chaque manipulation.
+La premiere partie est une visite guidee des assets des deux plateformes,
+sans creation ni connexion. Les commandes et messages aux agents sont copiables.
+Une seule liste de parametres de groupe suffit : liens, noms reserves,
+role/warehouse/namespace, trois identifiants OneLake et connexion de mirroring
+partagee. Le tutoriel montre les ecrans, clics et commandes sur place ;
+aucune feuille A/B/C a demander pour suivre le parcours.
+Pas de `01`/`02`, chargement CSV, creation de compte/capacite ou deploiement
+d'agent pendant le lab. La base miroir est en revanche creee dans l'exercice.
+Le binome utilise le role de configuration fourni pour le
 catalogue et le volume RTI ; l'organisateur garde les interventions Entra/droits.
 L'animateur pilote **Campagne Lille** et le flux commun.
 
@@ -150,8 +177,9 @@ L'animateur pilote **Campagne Lille** et le flux commun.
 <summary>Reference technique organisateur : connexions et validation avancee</summary>
 
 Les operations ci-dessous documentent les scripts complets, pas une seconde
-liste de taches participant. Les blocs A/B/C et D du parcours sont prepares
-selon le [guide organisateur](docs/preparation-snowflake.html#livraison).
+liste de taches participant. Le [tutoriel](docs/participant.html) affiche
+directement les commandes ; la [preparation](docs/preparation-snowflake.html)
+est consacree a l'installation du kit et a Cortex avant le lab.
 
 ### Exercice RTI -> OneLake -> Snowflake
 
@@ -176,7 +204,37 @@ dans `04`, puis remettre `FALSE` pour le workshop. Verifier une seule ligne dans
 `LAB_RUN`. Une nouvelle version de scenario implique une mise a jour volontaire
 des identifiants observes. Garder les controles de fraicheur et de duree.
 
-### Exercice Snowflake -> OneLake
+### Principal : Snowflake -> Fabric -> Data Agent
+
+Dans Fabric, creer un **Mirrored Snowflake** avec la connexion fournie.
+Desactiver **Mirror all data** et selectionner uniquement les tables natives
+`KIT.SALES_TARGET_RATE` (24 lignes) et `KIT.DIM_PRODUCT` (6 lignes).
+Ne jamais cocher les tables Iceberg `RETAIL_*_ONELAKE` de l'exercice RTI :
+elles viennent deja de Fabric. Les autres references restent facultatives.
+
+Verifier **Monitor replication**, **Running**, **Last refresh**, puis les
+comptes de lignes via le SQL analytics endpoint. Les 2 a 5 minutes d'attente
+sont indicatives. Mirroring utilise du staging et du compute Snowflake :
+ne pas promettre gratuite, zero copie ou une latence garantie.
+
+Dans l'agent existant : **Explorer -> + Data source -> base miroir -> Add**,
+cocher les deux tables, conserver KQL et `RetailSales()`, tester la requete
+sur les objectifs, puis **Publish** et retester dans la version publiee.
+Une source ajoutee ne donne pas les droits de lecture aux autres utilisateurs.
+Ne pas confondre cette source SQL prise en charge avec un dossier OneLake.
+
+Prerequis organisateur : role Snowflake autorise (`CREATE STREAM`, SELECT,
+SHOW/DESCRIBE), warehouse, reseau et capacite existants, connexion partagee
+et droits d'edition/publication de l'agent. Si `PREVENT_UNLOAD_TO_INLINE_URL=TRUE`,
+preparer une storage integration autorisee ; ne pas contourner la politique.
+
+Procedure fondee sur les documentations officielles
+[Snowflake Mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-tutorial)
+et [sources Data Agent](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-add-datasources).
+**Le chemin mirroring + agent n'est pas declare deploye ou valide dans les
+environnements du lab par cette mise a jour documentaire.**
+
+### Bonus hors 90 minutes : Snowflake -> OneLake natif
 
 Ouvrir la **base native deja preparee** et executer
 [00b_native_snowflake_onelake_TEMPLATE.sql](sql/00b_native_snowflake_onelake_TEMPLATE.sql) :
@@ -258,7 +316,7 @@ dans Snowsight. Ne pas attribuer `ACCOUNTADMIN` au compte technique pour corrige
 ce probleme. Pour le diagnostic, distinguer l'erreur Snowflake `SELECT` de
 l'erreur OneLake HTTP `403`.
 
-### Preparation native : creer la base Snowflake dans OneLake avant le lab
+### Preparation du bonus natif : creer la base Snowflake dans OneLake avant le lab
 
 L'autre sens fait aussi l'objet d'un
 [exercice simple dans le guide](https://marc-hadjeje.github.io/lab-snowflake/participant.html#snowflake-onelake-native),

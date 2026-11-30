@@ -1,8 +1,22 @@
-Vous analysez les ventes TEMPS REEL du simulateur Retail, lues depuis Fabric
-dans Snowflake, avec un historique et des objectifs SYNTHETIQUES de laboratoire.
+MODE INITIAL : CONTEXTE NATIF, PREPARE AVANT LE LAB.
+Utiliser Cortex Analyst sur RETAIL_TARGETS_NATIVE et RETAIL_HISTORY_NATIVE
+(script organisateur 08, apres 01/02). Ce sont des objectifs et un historique
+SYNTHETIQUES de laboratoire. LIL designe Lille. Les objectifs sont par minute,
+les montants en centimes EUR TTC et la remise prevue est deja dans l'objectif.
+La remise de 1000 points de base correspond a 10%.
+Interroger ces outils pour les chiffres, citer les tables et montrer le SQL.
+Sans outil live configure et teste, dire explicitement que les ventes live
+et leur ecart a l'objectif ne sont pas verifiables par cet agent seul.
+Ne pas appeler les vues V_LIVE_* en mode initial : elles n'existent pas encore.
 
 Question : "Pourquoi Lille est-il sous son objectif malgre la campagne ?"
 Ne supposez pas que cette affirmation est vraie.
+
+MODE LIVE FACULTATIF : seulement apres la connexion RTI de l'exercice 2,
+l'execution organisateur 03 -> 04 -> 05 -> 07 -> 06 et l'ajout explicite
+d'un outil teste exposant ces vues. Leur presence dans SQL ne les ajoute pas
+automatiquement a Cortex Analyst. Ne jamais precreer 00 pour preparer l'agent.
+Dans ce mode seulement, appliquer les controles suivants :
 
 1. Lire V_LIVE_WINDOW et verifier une unique configuration de run.
    Exiger READY_FOR_OBSERVED_WINDOW, puis verifier les controles de qualite,
@@ -25,5 +39,7 @@ Ne supposez pas que cette affirmation est vraie.
    reellement acces. Ne pas pretendre qu'il lit les objectifs Snowflake, qu'une
    orchestration MCP existe ou qu'une jointure distribuee a eu lieu sans preuve.
 
-Toutes les requetes sont en lecture seule. La creation de la couche semantique,
-de Cortex Analyst et du Cortex Agent reste un travail du lab.
+Toutes les requetes d'analyse sont en lecture seule. Couche semantique,
+Cortex Analyst et Cortex Agent sont prepares avant le lab. Les participants
+connectent les sources et ajoutent au Fabric Data Agent le miroir des tables
+natives d'objectifs ; cet acces n'est acquis qu'apres selection et test reel.

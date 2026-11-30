@@ -3,21 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Deux guides · Lab Fabric × Snowflake</title>
+  <title>Lab Retail Fabric × Snowflake</title>
   <style>
-    :root{font-family:Segoe UI,Arial,sans-serif;color:#17233a;background:#f4f7fb}*{box-sizing:border-box}main{max-width:1000px;margin:64px auto;padding:24px}h1{font-size:clamp(32px,5vw,52px);line-height:1.15}p{line-height:1.7;color:#43536c}.eyebrow{font-weight:700;color:#2459c4;letter-spacing:.08em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:32px}article{background:white;border:1px solid #dce4ef;border-radius:20px;padding:32px}a{color:#174fb5}article>a{display:inline-block;margin-top:12px;padding:12px 18px;background:#174fb5;color:white;border-radius:8px;text-decoration:none;font-weight:600}.note{margin-top:32px;padding:20px;border-left:4px solid #174fb5;background:white}
+    :root{font-family:"Segoe UI",Arial,sans-serif;line-height:1.65;color:#242424;background:#fff;color-scheme:light}
+    main{max-width:760px;margin:56px auto;padding:0 24px}h1{font-size:36px;line-height:1.2}
+    h2{font-size:23px;margin:0 0 8px}a{color:#0067b8;text-underline-offset:3px}a:focus-visible{outline:3px solid #0067b8;outline-offset:4px}
+    section{margin-top:32px;padding-top:24px;border-top:1px solid #ddd}.meta{color:#616161;font-size:14px}p{margin:10px 0}
   </style>
 </head>
 <body>
   <main>
-    <p class="eyebrow">MICROSOFT × SNOWFLAKE · TRACK 1 RETAIL</p>
-    <h1>Votre lab Retail.<br>Une étape à la fois.</h1>
-    <p><strong>90 minutes · Un SE Microsoft + un SE Snowflake.</strong></p>
-    <div class="grid">
-      <article><p class="eyebrow">VOUS PARTICIPEZ AU LAB</p><h2>Suivez le guide du binôme.</h2><p>1. Je découvre · 15 min.<br>2. Je connecte dans les deux sens · 40 min.<br>3. Je questionne les agents · 25 min.<br>Puis je restitue · 10 min.</p><a href="participant.html">Commencer le lab →</a></article>
-    </div>
-    <p class="note"><strong>Votre question :</strong> pourquoi Lille est-il sous son objectif malgré la campagne ? Vérifiez d’abord si cet écart existe.</p>
-    <details style="margin-top:32px"><summary><strong>Vous organisez le lab ? Préparation avant l’atelier</strong></summary><p>SE Snowflake, avec le SE Microsoft : préparer les assets, les accès et les agents. Remettre les feuilles de commandes renseignées. Ne pas créer la connexion de lecture ni la table d’écriture de l’exercice à la place du binôme.</p><p><a href="preparation-snowflake.html">Ouvrir le guide de préparation organisateur →</a></p><p id="rti-snowflake-access"><a href="participant.html#rti-snowflake-access">Diagnostic des accès OneLake</a> · <a href="https://github.com/marc-hadjeje/lab-snowflake">Dépôt : code, données et scripts</a></p></details>
+    <h1>Lab Retail Fabric × Snowflake</h1>
+    <p>Connecter les données dans les deux sens et répondre ensemble à la question : <strong>pourquoi Lille est-il sous son objectif malgré la campagne ?</strong></p>
+    <section>
+      <h2><a href="participant.html">Tutoriel participant →</a></h2>
+      <p class="meta">90 minutes · Un SE Microsoft + un SE Snowflake</p>
+      <p>Découvrir les assets · Lire Fabric dans Snowflake · Répliquer les objectifs Snowflake dans Fabric · Ajouter la source au Data Agent · Comparer.</p>
+      <p class="meta">Écriture native Snowflake → OneLake : bonus facultatif, hors des 90 minutes.</p>
+    </section>
+    <section>
+      <h2><a href="preparation-snowflake.html">Préparation organisateur →</a></h2>
+      <p class="meta">Avant le lab · SE Snowflake avec le SE Microsoft</p>
+      <p>Installer le kit, préparer les assets et les accès, puis remettre la fiche du binôme. Ne pas exécuter ses créations d’exercice à l’avance.</p>
+    </section>
+    <p class="meta" style="margin-top:40px"><a href="https://github.com/marc-hadjeje/lab-snowflake">Dépôt : données et scripts</a></p>
   </main>
 </body>
 </html>

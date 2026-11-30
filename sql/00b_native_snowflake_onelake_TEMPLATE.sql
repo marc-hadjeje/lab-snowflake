@@ -1,4 +1,8 @@
--- PARTICIPANTS: Snowflake -> OneLake, using the prepared NATIVE integration.
+-- OPTIONAL BONUS, outside the 90-minute main lab:
+-- Snowflake -> OneLake, using the prepared NATIVE integration.
+-- Main lab: mirror only native KIT.SALES_TARGET_RATE + KIT.DIM_PRODUCT
+-- into Fabric, then add that mirrored database to the existing Data Agent.
+-- Do not mirror the Iceberg RTI tables imported from OneLake.
 -- Organizers provide the existing native Snowflake database, Fabric item,
 -- writable OneLake volume, metadata connection, warehouse and writer role.
 -- Replace G01 and the warehouse with your team's supplied names.

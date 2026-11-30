@@ -1,521 +1,358 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Lab Retail Fabric × Snowflake : une action à la fois, deux connexions et une réponse métier en 90 minutes.">
-  <title>Track 1 Retail — Guide du binôme Microsoft × Snowflake</title>
-  <script>
-    (() => {
-      const param = new URLSearchParams(window.location.search).get("scoutTheme");
-      const theme =
-        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      document.documentElement.setAttribute("data-theme", theme);
-    })();
-  </script>
+  <meta name="description" content="Tutoriel Retail de 90 minutes : découvrir les assets Fabric et Snowflake, lire les données dans les deux sens et comparer les réponses des agents.">
+  <title>Connecter les données Retail entre Fabric et Snowflake · Tutoriel participant</title>
   <style>
-    :root {
-      color-scheme: light;
-      --cp-bg: #f7f4ef;
-      --cp-bg-elevated: #fcfbf8;
-      --cp-surface: #ffffff;
-      --cp-surface-soft: #f5f5f5;
-      --cp-border: #dedede;
-      --cp-border-strong: #919191;
-      --cp-text: #242424;
-      --cp-text-muted: #5c5c5c;
-      --cp-text-soft: #6f6f6f;
-      --cp-accent: #b11f4b;
-      --cp-accent-hover: #9a1a41;
-      --cp-accent-soft: rgba(177, 31, 75, 0.08);
-      --cp-accent-fg: #ffffff;
-      --cp-success: #16a34a;
-      --cp-danger: #dc2626;
-      --cp-warning: #f59e0b;
-      --cp-link: #0078d4;
-      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
-      --cp-overlay: rgba(255, 255, 255, 0.8);
-      --cp-panel: rgba(255, 255, 255, 0.86);
-      --cp-panel-strong: rgba(255, 255, 255, 0.96);
-      --cp-sheen: rgba(255, 255, 255, 0.55);
-      --cp-highlight: rgba(177, 31, 75, 0.12);
-    }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --cp-bg: #3d3b3a;
-      --cp-bg-elevated: #343231;
-      --cp-surface: #292929;
-      --cp-surface-soft: #2e2e2e;
-      --cp-border: #474747;
-      --cp-border-strong: #5f5f5f;
-      --cp-text: #dedede;
-      --cp-text-muted: #919191;
-      --cp-text-soft: #b0b0b0;
-      --cp-accent: #fd8ea1;
-      --cp-accent-hover: #fb7b91;
-      --cp-accent-soft: rgba(253, 142, 161, 0.14);
-      --cp-accent-fg: #1a1a1a;
-      --cp-success: #4ade80;
-      --cp-danger: #f87171;
-      --cp-warning: #fbbf24;
-      --cp-link: #4da6ff;
-      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
-      --cp-overlay: rgba(41, 41, 41, 0.88);
-      --cp-panel: rgba(41, 41, 41, 0.72);
-      --cp-panel-strong: rgba(41, 41, 41, 0.96);
-      --cp-sheen: rgba(255, 255, 255, 0.04);
-      --cp-highlight: rgba(253, 142, 161, 0.12);
-    }
-    * { box-sizing: border-box; }
-    html { scroll-padding-top: 24px; }
-    body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 16px/1.65 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
-    main { max-width: 1160px; margin: auto; padding: 32px 32px 64px; }
-    a { color: var(--cp-accent); text-underline-offset: 4px; }
-    a:hover { color: var(--cp-accent-hover); }
-    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 5px; }
-    code { font: .9em/1.6 Consolas, "Courier New", Courier, monospace; overflow-wrap: anywhere; }
-    p { margin: 0 0 16px; }
-    p:last-child { margin-bottom: 0; }
-    h1, h2, h3 { line-height: 1.15; letter-spacing: -.025em; }
-    h1 { margin: 20px 0 24px; font-size: clamp(36px, 5vw, 58px); max-width: 900px; }
-    h2 { margin: 0 0 20px; font-size: 30px; }
-    h3 { margin: 0 0 16px; font-size: 21px; }
-    strong { font-weight: 650; }
-    section { margin-top: 56px; scroll-margin-top: 24px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 40px; }
-    .brand { font-size: 14px; letter-spacing: .08em; font-weight: 700; }
-    .theme { background: var(--cp-surface); color: var(--cp-text); border: 1px solid var(--cp-border-strong); border-radius: 10px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
-    .eyebrow { color: var(--cp-accent); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
-    .lead { max-width: 850px; color: var(--cp-text-muted); font-size: 21px; line-height: 1.5; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); font-size: 13px; font-weight: 600; }
-    .chip svg { width: 18px; height: 18px; }
-    .icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: var(--cp-accent-soft); margin-bottom: 24px; }
-    svg { stroke: var(--cp-accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .icon svg { width: 26px; height: 26px; }
-    .toc { display: flex; gap: 12px 24px; flex-wrap: wrap; margin-top: 36px; padding: 20px 0; border-top: 1px solid var(--cp-border); border-bottom: 1px solid var(--cp-border); font-size: 14px; }
-    .toc a { text-decoration: none; font-weight: 600; }
-    .question { padding: 28px 32px; border-radius: 16px; background: var(--cp-accent-soft); margin: 28px 0 0; border: 1px solid var(--cp-border); }
-    .question blockquote { margin: 0 0 12px; font-size: 25px; line-height: 1.4; font-weight: 650; }
-    .question p { font-size: 14px; color: var(--cp-text-muted); }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    .card { padding: 28px; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); min-width: 0; }
-    .card p { color: var(--cp-text-muted); }
-    .card ul { padding-left: 20px; margin: 0; color: var(--cp-text-muted); }
-    .card li + li { margin-top: 8px; }
-    .note { padding: 16px 20px; margin-top: 20px; background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); border-radius: 10px; font-size: 14px; }
-    .muted { color: var(--cp-text-muted); }
-    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-    .flow .card { padding: 24px; }
-    .flow h3 { font-size: 20px; }
-    .flow p { font-size: 14px; }
-    .step-number { color: var(--cp-accent); font: 700 12px Consolas, "Courier New", Courier, monospace; letter-spacing: .08em; display: block; margin-bottom: 12px; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); margin-top: 24px; }
-    table { border-collapse: collapse; width: 100%; min-width: 640px; text-align: left; }
-    th { padding: 16px 20px; background: var(--cp-surface-soft); font-size: 13px; color: var(--cp-text-muted); font-weight: 650; }
-    td { padding: 16px 20px; vertical-align: top; font-size: 14px; border-top: 1px solid var(--cp-border); }
-    .formula { border-radius: 10px; border: 1px solid var(--cp-border); background: var(--cp-surface-soft); padding: 20px; font: 15px/1.7 Consolas, "Courier New", Courier, monospace; margin: 20px 0; overflow-wrap: anywhere; }
-    .steps { counter-reset: install; list-style: none; padding: 0; margin: 24px 0 0; }
-    .steps > li { position: relative; padding: 0 0 28px 64px; min-height: 64px; }
-    .steps > li::before { counter-increment: install; content: counter(install, decimal-leading-zero); position: absolute; left: 0; top: 0; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-accent-soft); color: var(--cp-accent); font: 700 13px Consolas, "Courier New", Courier, monospace; }
-    .steps h3 { font-size: 19px; margin-bottom: 8px; }
-    .steps p { font-size: 15px; color: var(--cp-text-muted); }
-    details { margin-top: 16px; padding: 20px 24px; border: 1px solid var(--cp-border); border-radius: 10px; background: var(--cp-surface); }
-    summary { font-weight: 650; cursor: pointer; }
-    details > p { margin-top: 16px; font-size: 14px; color: var(--cp-text-muted); }
-    .checklist { list-style: none; padding: 0; margin: 0; }
-    .checklist li { padding: 12px 0 12px 28px; position: relative; border-bottom: 1px solid var(--cp-border); }
-    .checklist li::before { content: "✓"; position: absolute; left: 0; color: var(--cp-accent); font-weight: 700; }
-    .footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--cp-border); font-size: 13px; color: var(--cp-text-muted); }
-    .url { display: block; margin-top: 12px; overflow-wrap: anywhere; font: 12px/1.6 Consolas, "Courier New", Courier, monospace; }
-    @media (max-width: 760px) {
-      main { padding: 24px 20px 40px; }
-      .topbar { margin-bottom: 28px; }
-      .brand { max-width: 210px; font-size: 12px; }
-      .theme { padding: 8px 12px; font-size: 12px; }
-      .lead { font-size: 18px; }
-      h2 { font-size: 26px; }
-      section { margin-top: 40px; }
-      .grid, .flow { grid-template-columns: 1fr; }
-      .card { padding: 24px; }
-      .question { padding: 24px; }
-      .question blockquote { font-size: 22px; }
-      .steps > li { padding-left: 56px; }
-    }
-    @media print {
-      main { max-width: none; padding: 0; }
-      .theme, .toc { display: none; }
-      section { margin-top: 28px; }
-      .card, .question, .steps > li { break-inside: avoid; }
-      .table-wrap { overflow: visible; }
-      table { min-width: 0; }
-      .grid { gap: 12px; }
-      h1 { font-size: 36px; }
-      h2 { break-after: avoid; }
-    }
-    .simple-head h1{font-size:clamp(30px,5vw,46px);margin:12px 0}
-    .simple-head p{margin:8px 0}.route{font-size:14px;color:var(--cp-text-muted)}
-    .action{margin:24px 0;padding:28px;border:2px solid var(--cp-accent);border-radius:16px;background:var(--cp-surface)}
-    .action h2{font-size:28px;margin:12px 0 20px}.action .expected{border-left:3px solid var(--cp-success);padding-left:12px;font-size:15px}
-    .action pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--cp-surface-soft);padding:16px;border-radius:8px;font-size:14px}
-    .action button,.journey-nav button{font:inherit;padding:10px 18px;border:1px solid var(--cp-accent);border-radius:8px;background:var(--cp-accent);color:var(--cp-accent-fg);cursor:pointer}
-    .journey-nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
-    .journey-nav button:disabled{opacity:.45;cursor:default}
-    .guided .action[hidden]{display:none}
-    #technical{margin-top:32px}#technical>summary{font-size:15px}
-    #technical header h1{font-size:28px}#technical section{margin-top:32px}
-    @media print{.action[hidden]{display:block!important}.journey-nav,.action button{display:none}}
+    :root{font-family:"Segoe UI",Arial,sans-serif;color:#242424;background:#fff;line-height:1.65;color-scheme:light}
+    *{box-sizing:border-box}body{margin:0}a{color:#0067b8;text-underline-offset:3px}
+    a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible{outline:3px solid #0067b8;outline-offset:3px}
+    .skip{position:absolute;left:16px;top:-60px;background:#fff;padding:10px}.skip:focus{top:8px}
+    .site-nav{max-width:1120px;margin:auto;padding:20px 24px;border-bottom:1px solid #ddd;font-size:14px}
+    .layout{display:grid;grid-template-columns:220px minmax(0,760px);gap:44px;max-width:1120px;margin:32px auto;padding:0 24px 48px}
+    aside nav{position:sticky;top:24px;font-size:14px}aside p{font-weight:600;margin:0 0 10px}
+    aside ol{padding-left:19px;margin:0}aside li{margin:8px 0}aside a{text-decoration:none}
+    h1,h2,h3{line-height:1.25;font-weight:650}h1{font-size:36px;margin:0 0 12px;letter-spacing:-.02em}
+    h2{font-size:27px;margin:44px 0 18px;padding-top:8px;border-top:1px solid #ddd;scroll-margin-top:16px}
+    h3{font-size:21px;margin:28px 0 12px}p{margin:12px 0}.meta{color:#616161;font-size:14px}
+    article{min-width:0}article ol,article ul{padding-left:25px}article li{margin:12px 0}li>p{margin:8px 0}
+    .note{border-left:4px solid #0078d4;background:#f2f7fc;padding:12px 16px;margin:20px 0}
+    .warning{border-left-color:#8a6100;background:#fff8e6}.result{font-size:15px;color:#3b3b3b}
+    code{font:0.9em Consolas,"Courier New",monospace;overflow-wrap:anywhere}
+    :not(pre)>code{background:#f3f3f3;padding:1px 4px}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#f5f5f5;font-size:14px;line-height:1.55}
+    .codeblock{border:1px solid #ddd;margin:12px 0}.codebar{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;background:#ededed;font-size:12px}
+    .copy{font:inherit;color:#0067b8;border:1px solid #aaa;border-radius:2px;background:#fff;cursor:pointer;padding:3px 10px}
+    figure{margin:24px 0;padding:16px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
+    figure p{margin:6px 0;font-size:15px}figcaption{color:#616161;font-size:13px;margin-top:8px}
+    .screenshot img{display:block;width:100%;height:auto;border:1px solid #ddd}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}
+    th,td{text-align:left;vertical-align:top;padding:10px 12px;border:1px solid #ddd}th{background:#f5f5f5}
+    footer{margin-top:40px;padding-top:16px;border-top:1px solid #ddd;font-size:14px;color:#616161}
+    @media(max-width:900px){.layout{display:block;max-width:808px}aside nav{position:static;border-bottom:1px solid #ddd;padding-bottom:24px;margin-bottom:28px}h1{font-size:30px}}
+    @media print{.site-nav,.skip,.copy,aside{display:none}.layout{display:block;margin:0;padding:0}h2,h3{break-after:avoid}.codeblock{break-inside:avoid}a{color:inherit}}
   </style>
 </head>
 <body>
-  <main>
-    <div class="simple-head">
-      <p class="eyebrow">BINÔME SE MICROSOFT + SNOWFLAKE · 90 MIN</p>
-      <h1>Connecter les données.<br>Répondre ensemble.</h1>
-      <p><strong>Pourquoi Lille est-il sous son objectif malgré la campagne ?</strong></p>
-      <p class="route">1 Je découvre · 15 min → 2 Je connecte dans les deux sens · 40 min → 3 Je questionne les agents · 25 min → Restitution · 10 min</p>
-    </div>
-    <div id="journey" aria-label="Parcours du binôme">
-      <article class="action" data-chapter="1 · Je découvre · 0–15 min">
-        <p class="eyebrow">Pour commencer</p><h2 tabindex="-1">Prenez la fiche de votre binôme.</h2>
-        <p>Demandez-la à l’organisateur. Elle contient vos liens et vos deux feuilles de commandes prêtes à coller.</p>
-        <p class="expected"><strong>Vous avez :</strong> les liens Fabric, Snowflake et agents. Rien à installer.</p>
-      </article>
-      <article class="action" data-chapter="1 · Je découvre · 0–15 min">
-        <p class="eyebrow">Fabric · SE Microsoft aux commandes</p><h2 tabindex="-1">Ouvrez le tableau de bord des ventes.</h2>
-        <p>Utilisez le lien de la fiche. Sélectionnez <strong>Lille</strong>.</p>
-        <p class="expected"><strong>Vous voyez :</strong> les ventes et leur période. Montrez-les à votre binôme.</p>
-        <details><summary>Repérer aussi les assets Fabric</summary><p>Dans le workspace du groupe : <strong>Retail Live — pilotage des ventes</strong> (rapport), <strong>Retail Omnichannel Live</strong> (dashboard), <strong>RetailEventhouse → RetailOperations</strong> (ventes), <strong>RetailReference</strong> (données partagées) et <strong>Retail Live Analyst</strong> (agent). Si un écran ne s’ouvre pas, appelez l’organisateur. Le simulateur est montré par l’animateur ; son lien ne vous donne pas automatiquement accès.</p></details>
-      </article>
-      <article class="action" data-chapter="1 · Je découvre · 0–15 min">
-        <p class="eyebrow">Snowflake · SE Snowflake aux commandes</p><h2 tabindex="-1">Ouvrez les objectifs de ventes.</h2>
-        <p>Depuis le lien Snowflake de la fiche : <strong>base du kit → KIT → Tables → SALES_TARGET_RATE → aperçu</strong>.</p>
-        <p class="expected"><strong>Vous voyez :</strong> les objectifs. Fabric apporte les ventes ; Snowflake apporte le contexte.</p>
-        <details><summary>Repérer aussi les assets Snowflake</summary><p>Dans la même liste : <code>DIM_STORE</code>, <code>DIM_PRODUCT</code>, <code>CAMPAIGN</code> et <code>SALES_HISTORY_HOURLY</code>. Repérez aussi la base d’écriture et le lien Cortex Agent sur la fiche. Rien à charger.</p></details>
-      </article>
-      <article class="action" data-chapter="2 · Je connecte dans les deux sens · 15–55 min">
-        <p class="eyebrow">Fabric → Snowflake · 1/3</p><h2 tabindex="-1">Collez le premier bloc dans Snowflake.</h2>
-        <p>Ouvrez une feuille de commandes. Copiez le bloc <strong>A — Connecter Fabric</strong> de votre fiche, puis exécutez-le.</p>
-        <p class="expected"><strong>Résultat :</strong> les commandes réussissent. Vous venez de créer la connexion de lecture.</p>
-        <details><summary>Si vous n’avez pas le bloc A</summary><p>Demandez-le à l’organisateur. Il correspond aux étapes 1 et 2 du <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql">script de connexion</a>, déjà renseignées pour votre groupe, sans avoir été exécutées. Ne remplacez aucun objet existant et ne lancez pas tout le fichier.</p></details>
-      </article>
-      <article class="action" data-chapter="2 · Je connecte dans les deux sens · 15–55 min">
-        <p class="eyebrow">Fabric → Snowflake · 2/3</p><h2 tabindex="-1">Faites valider la connexion par l’organisateur.</h2>
-        <p>Exécutez le bloc <strong>B — Contrôle organisateur</strong> de la fiche. Montrez-lui le résultat.</p>
-        <p class="expected"><strong>Pour continuer :</strong> l’organisateur confirme l’accès. Sinon, arrêtez ici ; ne changez pas les droits.</p>
-        <details><summary>Ce que vérifie l’organisateur</summary><p>Le bloc B est <code>DESC EXTERNAL VOLUME</code> (étape 3 du script). L’application observée doit correspondre à celle autorisée avant le lab. Voir <a href="#rti-snowflake-access">le diagnostic d’accès</a>. La réussite de la création du volume ne prouve pas sa capacité à lire.</p></details>
-      </article>
-      <article class="action" data-chapter="2 · Je connecte dans les deux sens · 15–55 min">
-        <p class="eyebrow">Fabric → Snowflake · 3/3</p><h2 tabindex="-1">Exécutez le bloc « C — Lire les ventes ».</h2>
-        <p>Collez ce bloc de la fiche dans la même feuille Snowflake.</p>
-        <p class="expected"><strong>Vous voyez :</strong> de vraies lignes de ventes Fabric dans Snowflake. Gardez une ligne pour la restitution.</p>
-        <details><summary>Ce que contient le bloc C</summary><p>Les étapes 4 et 5 du script de connexion : création des trois tables de lecture et requêtes de contrôle. Un résultat vide ou une erreur n’est pas une réussite. Une ligne lisible prouve la lecture, pas sa fraîcheur ni la parité complète. L’organisateur valide ces points dans l’annexe.</p></details>
-      </article>
-      <article class="action" data-chapter="2 · Je connecte dans les deux sens · 15–55 min">
-        <p class="eyebrow">Snowflake → OneLake · 1/2</p><h2 tabindex="-1">Exécutez la feuille « Écrire depuis Snowflake ».</h2>
-        <p>Ouvrez la seconde feuille fournie. Exécutez seulement le bloc <strong>D — Créer et écrire</strong>.</p>
-        <p class="expected"><strong>Vous voyez :</strong> trois lignes : <code>probe-1</code>, <code>probe-2</code>, <code>probe-3</code>.</p>
-        <details><summary>Ce que vous créez pendant le lab</summary><p>La table Iceberg <code>RETAIL_PROBE</code> et ses trois lignes, dans la base native indiquée sur la fiche : début du <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql">script inverse</a>, jusqu’au premier SELECT. L’organisateur prépare l’infrastructure native ; le binôme réalise l’écriture et sa lecture croisée, pas une nouvelle connexion d’administration. Si la table existe déjà, arrêtez et appelez l’organisateur.</p></details>
-      </article>
-      <article class="action" data-chapter="2 · Je connecte dans les deux sens · 15–55 min">
-        <p class="eyebrow">Snowflake → OneLake · 2/2</p><h2 tabindex="-1">Relisez ces trois lignes dans Fabric.</h2>
-        <p>Ouvrez le lien <strong>Lecture de la table Snowflake</strong> de la fiche. Collez cette commande dans l’éditeur de requêtes.</p>
-        <pre id="probe-query">SELECT * FROM [PUBLIC].[RETAIL_PROBE] ORDER BY ID;</pre>
-        <button type="button" data-copy="probe-query">Copier la commande</button>
-        <p class="expected"><strong>Vous retrouvez :</strong> 1 / probe-1 / 5990 ; 2 / probe-2 / 3490 ; 3 / probe-3 / 1990. Les deux sens sont démontrés.</p>
-        <details><summary>Pas encore de lignes ? / Test de mise à jour facultatif</summary><p>Attendez la propagation, puis relancez. Si la table reste absente, faites intervenir l’organisateur ; ne modifiez pas les accès. Le lien doit ouvrir le <strong>SQL analytics endpoint</strong> de l’élément Snowflake database du groupe.</p><p>Facultatif : exécuter la fin du script inverse dans Snowflake, puis relire ici. Attendu : quatre lignes ; la première vaut 5290 et la quatrième 2490. Cette sonde n’est pas une vente.</p></details>
-      </article>
-      <article class="action" data-chapter="3 · Je questionne les agents · 55–80 min">
-        <p class="eyebrow">Même période pour tous</p><h2 tabindex="-1">Prenez la période de comparaison sur la fiche.</h2>
-        <p>Faites confirmer par l’organisateur qu’elle correspond aux données lues.</p>
-        <p class="expected"><strong>Vous avez :</strong> une seule période à joindre aux trois messages suivants.</p>
-        <details><summary>Validation métier : organisateur uniquement</summary><p>Après la connexion, l’organisateur exécute/adapte <code>03 → 04 → 05 → 07 → 06</code> avec le vrai run/version, puis fournit la période et le résultat des contrôles. Les participants ne reconfigurent pas ces scripts. Fenêtre minimale <strong>300 s</strong>, retard maximal <strong>120 s</strong>, inchangés. Le mirroring à <strong>5 min</strong> ne garantit pas 120 s. Si les contrôles bloquent, poursuivez uniquement la démonstration de lecture et signalez que la conclusion métier n’est pas validée.</p></details>
-      </article>
-      <article class="action" data-chapter="3 · Je questionne les agents · 55–80 min">
-        <p class="eyebrow">Agent Fabric</p><h2 tabindex="-1">Posez cette question à Retail Live Analyst.</h2>
-        <p>Ouvrez son lien sur la fiche. Collez le message et joignez la période fournie.</p>
-        <pre id="fabric-prompt">Sur la période jointe, compare les ventes de Lille aux autres sites. Utilise les fonctions publiées, notamment RetailSales(). Donne les ventes TTC, les quantités et la remise par produit. Cite la source, la période et la dernière heure disponible. Si les données manquent ou sont anciennes, dis-le.</pre>
-        <button type="button" data-copy="fabric-prompt">Copier le message</button>
-        <p class="expected"><strong>Vous obtenez :</strong> les ventes et une source, ou une limite explicite. Pas d’accès supposé aux tables brutes.</p>
-      </article>
-      <article class="action" data-chapter="3 · Je questionne les agents · 55–80 min">
-        <p class="eyebrow">Agent Snowflake</p><h2 tabindex="-1">Posez cette question à Cortex Agent.</h2>
-        <p>Ouvrez son lien sur la fiche. Collez le message et joignez la même période.</p>
-        <pre id="snowflake-prompt">Sur la période jointe, donne les objectifs écoulés de Lille par produit pour la campagne CAMP_LILLE_20261215 et le contexte historique comparable. Cite tes tables et les unités utilisées. N’invente pas de ventes manquantes.</pre>
-        <button type="button" data-copy="snowflake-prompt">Copier le message</button>
-        <p class="expected"><strong>Vous obtenez :</strong> les objectifs et leur source. Comparez-les aux ventes obtenues dans Fabric.</p>
-      </article>
-      <article class="action" data-chapter="3 · Je questionne les agents · 55–80 min">
-        <p class="eyebrow">Les deux agents ensemble</p><h2 tabindex="-1">Posez la question métier dans l’hôte commun.</h2>
-        <p>Ouvrez le lien de la fiche dans une nouvelle conversation. Joignez la même période.</p>
-        <pre id="joint-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur la période jointe ? Vérifie d’abord si cet écart existe. Fais contribuer Fabric et Snowflake. Cite la source de chaque fait. Distingue observation et hypothèse. Si les données sont insuffisantes ou trop anciennes, indique-le.</pre>
-        <button type="button" data-copy="joint-prompt">Copier le message</button>
-        <p class="expected"><strong>À vérifier :</strong> la trace montre un appel à chacun des deux agents. Une réponse seule ne suffit pas.</p>
-        <details><summary>Si l’hôte commun ou un agent ne fonctionne pas</summary><p>Signalez-le à l’organisateur. Conservez les réponses disponibles. Deux conversations séparées ne prouvent pas la coopération des agents. Aucun compte, consentement, modèle ou agent n’est à créer pendant le lab.</p></details>
-      </article>
-      <article class="action" data-chapter="Restitution croisée · 80–90 min">
-        <p class="eyebrow">À vous de montrer</p><h2 tabindex="-1">Présentez vos trois preuves.</h2>
-        <p>Une vente Fabric lue dans Snowflake. Une ligne Snowflake relue dans Fabric. Les appels aux deux agents.</p>
-        <p class="expected"><strong>Concluez :</strong> Lille est-il sous l’objectif, sur quelle période, et quels produits contribuent à l’écart ? Dites aussi ce qui n’a pas pu être vérifié.</p>
-        <p>Le SE Snowflake présente Fabric. Le SE Microsoft présente Snowflake.</p>
-      </article>
-    </div>
-    <nav class="journey-nav" aria-label="Action suivante" hidden>
-      <button id="previous" type="button">Précédent</button><span id="position" aria-live="polite"></span><button id="next" type="button">Suivant</button>
-    </nav>
-    <p class="muted" style="font-size:14px">Un accès manque ? Appelez l’organisateur. Ne changez ni compte, ni droits, ni configuration.</p>
-    <noscript><p>Sans JavaScript, les actions sont affichées à la suite. Les messages restent sélectionnables et copiables.</p></noscript>
-    <details id="technical">
-      <summary>Référence technique facultative · organisateurs et approfondissement</summary>
-      <p><strong>Ce qui suit n’est pas une seconde liste de tâches.</strong> Le parcours obligatoire est celui affiché ci-dessus. Les commandes détaillées, identifiants, autorisations, calculs et diagnostics sont conservés ici pour l’organisateur. Les scripts 03 à 07 et le test de mise à jour inverse sont des validations avancées, pas des manipulations obligatoires du binôme.</p>
-    <header>
-      <div class="topbar"><span class="brand">MICROSOFT × SNOWFLAKE<br>JOINT SE CROSS-LAB</span><button class="theme" id="theme" type="button" aria-label="Changer le thème clair ou sombre">Clair / sombre</button></div>
-      <p class="eyebrow">Guide du binôme de SE · 90 minutes · Track 1 Retail</p>
-      <h1>Le temps réel dans Fabric.<br>Le contexte dans Snowflake.<br>Une réponse ensemble.</h1>
-      <p class="lead">Référence du scénario et des manipulations détaillées. Les environnements, identités et agents doivent être préparés et testés par les organisateurs ; cette documentation ne certifie pas leur disponibilité. La connexion RTI est créée pendant le lab.</p>
-      <div class="chips">
-        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>Mardi 15 décembre 2026</span>
-        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M2 21v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 5v2"/></svg>Un SE Microsoft + un SE Snowflake</span>
-        <span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Données synthétiques · flux temps réel</span>
-      </div>
-      <nav class="toc" aria-label="Sommaire du guide">
-        <a href="#mission">La mission</a><a href="#scenario">Le scénario</a><a href="#donnees">Les données</a><a href="#correlation">La corrélation</a><a href="#installation">Le pas-à-pas</a><a href="#restitution">La restitution</a>
+  <a class="skip" href="#tutoriel">Aller au tutoriel</a>
+  <nav class="site-nav" aria-label="Navigation du site"><a href="https://marc-hadjeje.github.io/lab-snowflake/">Lab Retail</a> / Tutoriel participant · <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html">Préparation organisateur</a></nav>
+  <div class="layout">
+    <aside>
+      <nav aria-label="Dans cet article">
+        <p>Dans cet article</p>
+        <a href="#prerequis">Prérequis</a>
+        <ol>
+          <li><a href="#decouvrir">Découvrir les assets Fabric et Snowflake</a></li>
+          <li><a href="#rti-snowflake-lab">Lire les données RTI dans Snowflake</a></li>
+          <li><a href="#snowflake-mirroring">Répliquer les objectifs Snowflake dans Fabric</a></li>
+          <li><a href="#agents">Ajouter la source à l’agent et comparer</a></li>
+          <li><a href="#restitution">Comparer et restituer</a></li>
+        </ol>
+        <p style="margin-top:16px"><a href="#depannage">Dépannage et références</a></p>
+        <p><a href="#snowflake-onelake-native">Bonus : écriture native dans OneLake</a></p>
       </nav>
-    </header>
+    </aside>
+    <main id="tutoriel">
+      <article>
+        <header>
+          <h1>Connecter les données Retail entre Fabric et Snowflake</h1>
+          <p class="meta">Tutoriel participant · 90 minutes · Un SE Microsoft + un SE Snowflake</p>
+          <p class="meta">Découverte 15 min · Lecture RTI 25 min · Miroir 15 min · Agents 25 min · Restitution 10 min. Bonus natif hors chrono.</p>
+          <p>Dans ce tutoriel, vous lisez les ventes Fabric dans Snowflake, puis répliquez les objectifs Snowflake dans Fabric pour les ajouter au Data Agent. Vous comparez ensuite les réponses à la question : <strong>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</strong></p>
+        </header>
 
-    <section id="mission" aria-labelledby="mission-title">
-      <p class="eyebrow">01 / Ce que nous construisons</p><h2 id="mission-title">Un binôme mixte, une même question métier.</h2>
-      <div class="card">
-        <p><strong>La consigne</strong></p>
-        <p>À partir des assets préparés, lisez les ventes live Fabric dans Snowflake et rapprochez-les des objectifs. Testez aussi l’écriture native Snowflake dans OneLake. Faites ensuite contribuer Cortex Agent et le Fabric Data Agent déjà publiés à une même réponse métier.</p>
-      </div>
-      <div class="grid" style="margin-top:20px">
-        <article class="card"><h3>Pont data · dans les deux sens</h3><p>Créer le catalogue, le volume de lecture et les tables pour lire le RTI Fabric dans Snowflake. Puis écrire une table dans la base native inverse préparée et la relire dans OneLake.</p></article>
-        <article class="card"><h3>Pont agentique · Fabric + Cortex</h3><p>Utiliser les deux agents et l’hôte commun préparés. Faire contribuer les deux agents à la même réponse, avec les faits, les appels et les sources de chacun.</p></article>
-      </div>
-      <div class="question"><blockquote>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</blockquote><p>Il faut d’abord vérifier si Lille est effectivement sous son objectif. Aucun montant de sous-performance n’est préenregistré. Si les ventes observées ne confirment pas la question, la réponse doit le dire.</p></div>
-      <p class="note"><strong>Construire ensemble, restituer en croisé.</strong> Le SE Snowflake présente la partie Fabric ; le SE Microsoft présente la partie Snowflake. Le résultat attendu est une démonstration commune, pas deux démonstrations indépendantes.</p>
-    </section>
+        <figure aria-label="Les deux sens de circulation des données du lab">
+          <p><strong>Lecture des ventes :</strong> Eventstream → Eventhouse → OneLake Delta → raccourcis <code>snowflake_live</code> → Snowflake.</p>
+          <p><strong>Retour du contexte :</strong> tables natives Snowflake → base miroir Fabric → source SQL du Data Agent.</p>
+          <figcaption>Les sources et les environnements existent déjà. Vous réalisez les raccordements de l’exercice pendant le lab.</figcaption>
+        </figure>
 
-    <section id="scenario" aria-labelledby="scenario-title">
-      <p class="eyebrow">02 / Ce qui se passe réellement</p><h2 id="scenario-title">La campagne est jouée dans le simulateur.</h2>
-      <div class="grid">
-        <article class="card">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 2-6h14l2 6M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v9h14v-9M9 21v-6h6v6"/></svg></div>
-          <h3>Une promotion nationale à −10 %</h3>
-          <p>Dans le mode <strong>« Campagne Lille »</strong>, les nouveaux articles bénéficient de la remise à Paris, Lyon, Lille et sur le web. Les tickets sont créés par le simulateur puis envoyés dans le flux Fabric habituel.</p>
-          <p>Le mode n’est pas activé automatiquement : l’animateur le prépare pour le flux commun. Les groupes ne changent pas le scénario des autres.</p>
-        </article>
-        <article class="card">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 8l5 5 3-3 5 5m-5 0h5v-5"/></svg></div>
-          <h3>Une baisse ciblée des volumes à Lille</h3>
-          <p>À Lille seulement, chaque ligne candidate <strong>SKU001 · casque audio</strong> ou <strong>SKU004 · sac week-end</strong> a 80 % de chances d’être écartée avant la création du ticket.</p>
-          <p>Ce sont des ventes qui n’ont pas lieu dans le scénario synthétique, pas des montants corrigés après coup. Aucun incident de stock ou de paiement n’est ajouté.</p>
-        </article>
-      </div>
-      <div class="flow" aria-label="Parcours logique des données et de la réponse">
-        <article class="card"><span class="step-number">01 · GÉNÉRER →</span><h3>Simulateur</h3><p>Produit de nouveaux événements avec l’heure réelle, les quantités et les remises.</p></article>
-        <article class="card"><span class="step-number">02 · INGÉRER →</span><h3>Fabric</h3><p>Eventstream → Eventhouse → disponibilité OneLake. Le délai doit être mesuré.</p></article>
-        <article class="card"><span class="step-number">03 · RACCORDER →</span><h3>Snowflake</h3><p>Accède aux ventes Fabric par le pont à construire. L’historique et les objectifs sont déjà chargés.</p></article>
-        <article class="card"><span class="step-number">04 · EXPLIQUER</span><h3>Les deux agents</h3><p>Apportent leurs faits et sources dans l’hôte commun déjà raccordé.</p></article>
-      </div>
-      <p class="note"><strong>Une règle de laboratoire, pas une causalité client.</strong> Les volumes et les écarts sont calculés sur les événements reçus. La baisse de demande est un réglage explicite du simulateur ; elle ne prouve pas une rupture, une panne ou un comportement réel de consommateurs.</p>
-    </section>
+        <section id="prerequis">
+          <h2>Prérequis</h2>
+          <ul>
+            <li>Récupérez une fois les <strong>paramètres privés du groupe</strong> : liens du workspace Fabric, de Snowsight et des deux agents ; groupe, rôle, warehouse, base et schéma Snowflake.</li>
+            <li>Gardez à côté de l’article les trois valeurs <strong>TENANT_ID, WORKSPACE_ID, LAKEHOUSE_ID</strong>, le nom de la connexion Snowflake de mirroring partagée et le nom réservé au miroir.</li>
+            <li>Le droit de créer la base miroir dans le workspace du groupe et de modifier/publier son Data Agent, attribué avant le lab.</li>
+            <li><strong>Cortex Agent créé, configuré et testé avant le lab</strong> par le SE Snowflake sur les tables natives ; son lien est sur la fiche. Vous ne le construisez pas pendant les 90 minutes.</li>
+            <li>Des accès déjà testés par l’organisateur. Si un lien ne s’ouvre pas, demandez son intervention ; ne reconfigurez ni compte ni droits.</li>
+          </ul>
+          <p>Les exemples SQL utilisent <code>G01</code>, <code>COMPUTE_WH</code> et <code>RETAIL_CROSS_LAB_KIT_V2.KIT</code>. Remplacez-les par vos noms si différents, et remplacez les valeurs entre <code>&lt;…&gt;</code> dans le volume. <strong>Toutes les commandes utiles sont ci-dessous.</strong> Ne publiez pas vos valeurs privées.</p>
+          <p class="note"><strong>Assets Fabric déjà disponibles dans l’environnement de prérequis.</strong> Le simulateur est déjà hébergé. Vous ne les déployez pas : la première partie est uniquement une visite.</p>
+        </section>
 
-    <section id="donnees" aria-labelledby="data-title">
-      <p class="eyebrow">03 / Votre point de départ</p><h2 id="data-title">Les assets sont préparés. Les ponts restent à construire.</h2>
-      <p class="muted">Le parcours participant commence sur des environnements préparés par les organisateurs. Vous ne créez pas les workspaces, ne redéployez pas le simulateur et ne chargez pas les CSV pendant le lab.</p>
-      <div class="grid">
-        <article class="card"><h3>Déjà préparé côté Fabric</h3><ul><li>Le simulateur et le workspace du lab.</li><li>Eventstream, Eventhouse, les tables Retail et la source OneLake.</li><li>Le contrat des événements <code>SaleCompleted</code> : produits, montants, <code>RunId</code>, version et heure.</li><li>Le Fabric Data Agent <strong>Retail Live Analyst</strong> et les accès prévus pour les participants.</li></ul></article>
-        <article class="card"><h3>Déjà chargé côté Snowflake</h3><ul><li>Douze mois d’historique horaire synthétique.</li><li>Les mêmes référentiels magasins et produits.</li><li>Les objectifs exprimés en quantités par minute.</li><li>Le brief de campagne, dans la base du lab, avec un warehouse et les accès prévus.</li></ul></article>
-      </div>
-      <div class="table-wrap" role="region" aria-label="Tables Snowflake préparées avant le lab" tabindex="0">
-        <table><thead><tr><th>Table Snowflake déjà préparée</th><th>Contenu</th><th>Volume</th></tr></thead><tbody>
-          <tr><td><code>DIM_STORE</code></td><td>PAR · Paris Centre, LYO · Lyon Confluence, LIL · Lille Centre, WEB · e-commerce</td><td>4 sites</td></tr>
-          <tr><td><code>DIM_PRODUCT</code></td><td>SKU001 à SKU006, libellés, prix catalogue TTC et taux de TVA</td><td>6 produits</td></tr>
-          <tr><td><code>SALES_HISTORY_HOURLY</code></td><td>Une ligne par heure UTC, site et produit ; du 15/12/2025 au 14/12/2026 inclus</td><td>210 240 lignes</td></tr>
-          <tr><td><code>SALES_TARGET_RATE</code></td><td>Un objectif par couple site/produit, avec la remise prévue</td><td>24 objectifs</td></tr>
-          <tr><td><code>CAMPAIGN</code></td><td>La date du workshop, le scénario attendu et le brief synthétique</td><td>1 campagne</td></tr>
-        </tbody></table>
-      </div>
-      <p class="note"><strong>Préparation organisateurs uniquement.</strong> Les CSV et les scripts <code>01_setup.sql</code> / <code>02_load_reference_history.sql</code> sont conservés dans le dépôt pour préparer ou reproduire le lab en amont. Ils ne font pas partie du parcours du binôme.</p>
-      <p class="note"><strong>Aucun rejeu de ventes dans le kit.</strong> L’historique et les objectifs sont des références synthétiques de préparation, pas un export réel d’un système client. L’historique peut contenir des dates futures par rapport au jour où le kit a été généré. Les objectifs proviennent d’une calibration locale de 30 minutes du mode promotion, sans pénalisation de Lille ; ce ne sont pas des mesures cloud.</p>
-    </section>
+        <section id="decouvrir">
+          <h2>1. Découvrir les assets Fabric et Snowflake <span class="meta">· 15 min</span></h2>
+          <h3>Ouvrir les assets Fabric</h3>
+          <p>Le SE Microsoft guide la visite ; le SE Snowflake repère où sont les ventes.</p>
+          <ol>
+            <li>Ouvrez le lien <strong>Workspace Fabric du groupe</strong> de la fiche : la liste des éléments est votre point de départ pour les exercices.</li>
+            <li>Dans ce workspace, ouvrez le <strong>Task flow</strong> s’il est disponible : ses blocs situent les assets dans le parcours, sans exécuter les traitements ; sinon, utilisez la liste des éléments.</li>
+            <li>Ouvrez <strong>RetailLiveEvents</strong> : le diagramme Eventstream montre le flux entrant qui alimente les ventes du lab.</li>
+            <li>Ouvrez l’<strong>Eventhouse du groupe → RetailOperations → Tables</strong>, puis prévisualisez <strong>RetailEvents</strong>, <strong>RetailCatalog</strong> et <strong>RetailStock</strong> : vous retrouvez les événements, les produits et les stocks à lire ensuite depuis Snowflake.</li>
+            <li>Ouvrez le dashboard RTI <strong>Retail Omnichannel Live</strong> depuis la fiche et sélectionnez <strong>Lille</strong> : les graphiques situent les ventes et leur période avant la comparaison.
+              <figure class="screenshot">
+                <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-rti-dashboard.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-rti-dashboard.png" alt="Capture réelle du dashboard Retail Omnichannel Live : période Last 30 minutes, indicateurs, courbes des ventes et carte des magasins." width="2000" height="1250" loading="lazy" decoding="async"></a>
+                <figcaption>Dashboard du lab : vérifiez la période affichée et le rendu des graphiques dans votre session. Les chiffres évoluent. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-rti-dashboard.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+              </figure>
+            </li>
+            <li>Ouvrez le <strong>modèle sémantique Power BI en DirectQuery</strong> indiqué sur la fiche : les tables et mesures montrent le vocabulaire utilisé par le rapport, sans rien modifier.</li>
+            <li>Ouvrez séparément le rapport <strong>Retail Live — pilotage des ventes</strong> et sélectionnez <strong>Lille</strong> : ses indicateurs fournissent un second écran de lecture du fil rouge.</li>
+            <li>Ouvrez <strong>RetailReference → Tables → snowflake_live</strong> : les raccourcis <strong>RetailEvents</strong>, <strong>RetailCatalog</strong> et <strong>RetailStock</strong> seront le point d’entrée de Snowflake dans OneLake.</li>
+            <li>Ouvrez l’agent <strong>Retail Live Analyst</strong> depuis la fiche, sans envoyer de message : il apportera les faits de ventes dans la partie 4.</li>
+          </ol>
+          <p class="result"><strong>À vérifier :</strong> vous savez retrouver une vente et la période affichée. Un rapport inaccessible ou sans rendu est à signaler ; sa présence ne valide pas les accès participants.</p>
 
-    <section id="correlation" aria-labelledby="correlation-title">
-      <p class="eyebrow">04 / Comment les chiffres se rejoignent</p><h2 id="correlation-title">Les mêmes clés et la même durée.</h2>
-      <p class="muted">Il n’est pas nécessaire d’envoyer un fichier historique dans le simulateur. La corrélation se fait dans Snowflake, avec les clés déjà présentes dans le flux.</p>
-      <div class="table-wrap" role="region" aria-label="Correspondances des champs" tabindex="0">
-        <table><thead><tr><th>Dans le flux du simulateur</th><th>Dans le kit Snowflake</th><th>Pourquoi</th></tr></thead><tbody>
-          <tr><td><code>storeId = 'LIL'</code></td><td><code>STORE_ID = 'LIL'</code></td><td>Identifier le même magasin, sans jointure sur son libellé.</td></tr>
-          <tr><td><code>lineItems[].sku = 'SKU001'</code></td><td><code>SKU = 'SKU001'</code></td><td>Comparer le même produit : le casque audio.</td></tr>
-          <tr><td><code>runId</code> et <code>scenarioVersion</code></td><td>La configuration <code>LAB_RUN</code></td><td>Ne pas mélanger deux sessions ni deux activations du scénario.</td></tr>
-          <tr><td>L’heure calibrée dans Fabric</td><td><code>[START_UTC, AS_OF_UTC)</code></td><td>Utiliser une fenêtre commune, début inclus et fin exclue.</td></tr>
-          <tr><td>Montants par ligne en centimes EUR</td><td>Objectifs TTC après remise</td><td>Ne pas mélanger centimes/euros, HT/TTC ou prix catalogue/prix payé.</td></tr>
-        </tbody></table>
-      </div>
-      <div class="formula">Objectif TTC écoulé = objectif en unités/minute × secondes observées ÷ 60 × prix TTC remisé</div>
-      <div class="grid">
-        <article class="card"><h3>Après dix minutes…</h3><p>On compare les ventes de ces dix minutes à un objectif correspondant à dix minutes. Pas à un objectif d’une journée ni à des ventes historiques sur une durée différente.</p><p>La remise de 10 % est <strong>déjà intégrée dans l’objectif</strong> : on ne la compte pas une seconde fois comme explication de l’écart à cet objectif.</p></article>
-        <article class="card"><h3>… au niveau de chaque produit</h3><p>SQL calcule les écarts par produit, puis leur contribution au total de Lille. Les volumes historiques sont convertis en une quantité sur la même durée à partir des 28 jours complets précédant le run.</p><p>Ce rapprochement quantifie les faits. Il ne démontre pas à lui seul une cause commerciale.</p></article>
-      </div>
-      <details><summary>Deux points de modélisation importants</summary><p><strong>Pas de CampaignId natif.</strong> La table <code>LAB_RUN</code> associe explicitement la campagne à un run et une version réellement observés. Les 24 objectifs définissent les couples site/produit concernés.</p><p><strong>Pas de double comptage.</strong> Dédupliquer les événements, puis éclater <code>lineItems</code> en une ligne par <code>EventId + index</code>. Additionner les montants des lignes, pas le montant global du ticket répété pour chaque produit. L’historique horaire est agrégé séparément avant comparaison.</p></details>
-    </section>
+          <h3>Ouvrir les assets Snowflake</h3>
+          <p>Le SE Snowflake guide la visite ; le SE Microsoft repère où sont les objectifs.</p>
+          <ol>
+            <li>Ouvrez le lien <strong>Snowsight</strong> de la fiche, puis <strong>Data → Databases → base du kit → KIT</strong> : ce schéma contient les références déjà chargées, sans import à effectuer.</li>
+            <li>Dans <strong>Tables</strong>, ouvrez l’aperçu de <strong>DIM_STORE</strong> et <strong>DIM_PRODUCT</strong> : les mêmes magasins et produits permettront de rapprocher les deux plateformes.</li>
+            <li>Prévisualisez <strong>SALES_TARGET_RATE</strong>, <strong>SALES_HISTORY_HOURLY</strong> et <strong>CAMPAIGN</strong> : vous retrouvez les objectifs par minute, l’historique horaire et le brief de campagne nécessaires à l’explication.</li>
+            <li>Ouvrez le lien <strong>Cortex Agent du groupe</strong>, sans envoyer de message : il apportera les objectifs et le contexte historique en partie 4.</li>
+          </ol>
+          <p class="result"><strong>À vérifier :</strong> les ventes viennent de Fabric ; les objectifs et l’historique sont déjà dans Snowflake. Vous n’avez encore créé aucune connexion.</p>
+        </section>
 
-    <section id="installation" aria-labelledby="installation-title">
-      <p class="eyebrow">05 / Les deux tuyauteries</p><h2 id="installation-title">Raccorder la data, puis les agents.</h2>
-      <p class="muted"><strong>Le lab dure 1 h 30.</strong> Aucun CSV à charger, compte à créer, consentement Entra ou déploiement d’agent à effectuer. Le SE Microsoft et le SE Snowflake travaillent ensemble sur l’interopérabilité, puis répondent à la question sur Lille.</p>
-      <div class="note"><strong>À récupérer au départ :</strong> les liens des assets, le rôle de configuration et le warehouse Snowflake, la base/schema, le tenant ID, le workspace ID et le Lakehouse ID. La fiche donne aussi l’application Snowflake autorisée, les noms réservés au catalogue/volume <strong>que vous allez créer</strong>, la base native inverse et les agents. Remplacer <code>G01</code> par les noms du groupe. Les autorisations administrateur sont gérées par l’organisateur, pas par l’agent.</div>
-      <ol class="steps">
-        <li><h3>0–15 min · Découvrir et ouvrir les assets des deux côtés</h3>
-          <p><strong>SE Microsoft :</strong> ouvrir le workspace du groupe. Ouvrir <code>RetailLiveEvents</code> et repérer le chemin d’ingestion ; ouvrir <code>RetailEventhouse → RetailOperations → Tables</code> et prévisualiser <code>RetailEvents</code>, <code>RetailCatalog</code> et <code>RetailStock</code>. Repérer <code>EventId</code>, <code>RunId</code>, <code>ScenarioVersion</code> et les montants en centimes.</p>
-          <p>Ouvrir le dashboard RTI <strong>Retail Omnichannel Live</strong>, puis le rapport Power BI <strong>Retail Live — pilotage des ventes</strong>. Choisir Lille et repérer ventes, période et fraîcheur. Ouvrir <code>RetailReference → Tables → snowflake_live</code> pour voir les trois raccourcis. Ouvrir enfin le Fabric Data Agent <strong>Retail Live Analyst</strong> et l’élément natif <strong>Snowflake database</strong> du workspace d’écriture fourni.</p>
-          <p><strong>SE Snowflake :</strong> ouvrir Snowsight, activer le rôle et le warehouse fournis, puis explorer <code>RETAIL_CROSS_LAB_KIT_V2 → KIT → Tables</code>. Prévisualiser <code>DIM_STORE</code>, <code>DIM_PRODUCT</code>, <code>CAMPAIGN</code>, <code>SALES_TARGET_RATE</code> et quelques lignes de <code>SALES_HISTORY_HOURLY</code>. Repérer la base native d’écriture, puis ouvrir Cortex Agent. Montrer au binôme où sont les objectifs et où sont les ventes réelles.</p>
-          <p><strong>À deux :</strong> ouvrir le simulateur et l’hôte commun depuis la fiche. L’animateur gère <strong>Campagne Lille</strong> et le flux commun ; ne pas changer le scénario d’un autre groupe. Reformuler la question et expliquer ce que chaque plateforme apporte.</p>
-        </li>
-        <li id="rti-snowflake-lab"><h3>15–40 min · Construire pas à pas la connexion RTI → Snowflake</h3>
-          <p><strong>Point de départ :</strong> les événements existent dans Fabric et les raccourcis sont visibles dans <code>RetailReference → Tables → snowflake_live</code>. Le catalogue Delta, le volume de lecture et les tables Snowflake de l’exercice <strong>ne sont pas précréés</strong>.</p>
-          <p><strong>1. Ouvrir la feuille SQL.</strong> Dans Snowsight, sélectionner le rôle de configuration du lab, puis ouvrir une feuille SQL et sélectionner le warehouse fourni. Ouvrir <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql"><code>00_connect_rti_onelake_TEMPLATE.sql</code></a> et y copier les noms du groupe. Exécuter seulement <strong>STEP 1</strong>. Vérifier <code>CURRENT_ACCOUNT()</code>, <code>CURRENT_ROLE()</code> et <code>CURRENT_WAREHOUSE()</code> : ils doivent correspondre à la fiche.</p>
-          <p><strong>2. Identifier la source ensemble.</strong> Le SE Microsoft ouvre <code>RetailReference → Tables → snowflake_live</code> et montre les raccourcis <code>RetailEvents</code>, <code>RetailCatalog</code> et <code>RetailStock</code>. Reporter les trois identifiants de la fiche dans <code>&lt;TENANT_ID&gt;</code>, <code>&lt;WORKSPACE_ID&gt;</code> et <code>&lt;LAKEHOUSE_ID&gt;</code>. Attention : le chemin utilise le <strong>Lakehouse ID, pas le KQL Database ID</strong>.</p>
-          <p><strong>3. Créer le catalogue Delta.</strong> Exécuter la première instruction de <strong>STEP 2</strong> :</p>
-          <pre class="formula" style="white-space:pre-wrap"><code>CREATE CATALOG INTEGRATION RETAIL_G01_DELTA_CATALOG
+        <section id="rti-snowflake-lab">
+          <h2>2. Lire les données RTI dans Snowflake <span class="meta">· 25 min</span></h2>
+          <p><strong>Aux commandes : SE Snowflake.</strong> Le SE Microsoft retrouve la source OneLake et compare les événements avec vous.</p>
+          <p>Vous allez créer le catalogue, le volume de lecture et les trois tables Snowflake. Les raccourcis OneLake vus à la partie 1 existent déjà.</p>
+          <p>Les événements passent par <strong>Eventstream → Eventhouse → OneLake → Snowflake</strong> : vous ne créez pas de connecteur direct entre Eventstream et Snowflake.</p>
+          <h3>Ouvrir une feuille SQL et créer le catalogue</h3>
+          <ol>
+            <li>Dans Snowsight : <strong>Projects → Workspaces → My Workspace → + Add New → SQL File</strong>. Nommez le fichier <strong>lecture_fabric.sql</strong>, puis sélectionnez le <strong>rôle</strong> et le <strong>warehouse</strong> du lab dans l’éditeur.</li>
+            <li>Collez les commandes suivantes, sélectionnez-les, puis appuyez sur <strong>Ctrl + Entrée</strong> (<strong>Cmd + Entrée</strong> sur Mac). Lisez le panneau <strong>Results</strong> :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="sf-context">Copier</button></div><pre id="sf-context"><code>USE WAREHOUSE COMPUTE_WH;
+USE DATABASE RETAIL_CROSS_LAB_KIT_V2;
+USE SCHEMA KIT;
+ALTER SESSION SET TIMEZONE = 'UTC';
+SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> le compte, le rôle et le warehouse correspondent aux paramètres du groupe. Exécutez les blocs suivants de la même façon, dans ce fichier.</p>
+            </li>
+            <li>Exécutez la création du catalogue :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="create-catalog">Copier</button></div><pre id="create-catalog"><code>CREATE CATALOG INTEGRATION RETAIL_G01_DELTA_CATALOG
   CATALOG_SOURCE = OBJECT_STORE
   TABLE_FORMAT = DELTA
-  ENABLED = TRUE;</code></pre>
-          <p>Résultat attendu : création réussie. Ce catalogue explique à Snowflake comment lire les métadonnées Delta ; il ne copie pas les ventes.</p>
-          <p><strong>4. Créer le volume OneLake en lecture seule.</strong> Exécuter la seconde instruction de <strong>STEP 2</strong>, après remplacement des identifiants :</p>
-          <pre class="formula" style="white-space:pre-wrap"><code>CREATE EXTERNAL VOLUME RETAIL_G01_ONELAKE_VOLUME
+  ENABLED = TRUE;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> Snowflake confirme la création du catalogue.</p>
+            </li>
+          </ol>
+
+          <h3>Créer le volume OneLake en lecture seule</h3>
+          <ol>
+            <li>Dans le même fichier SQL, remplacez les trois paramètres entre chevrons, puis exécutez :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="create-read-volume">Copier</button></div><pre id="create-read-volume"><code>CREATE EXTERNAL VOLUME RETAIL_G01_ONELAKE_VOLUME
   STORAGE_LOCATIONS = ((
     NAME = 'retail-g01-onelake'
     STORAGE_PROVIDER = 'AZURE'
     STORAGE_BASE_URL = 'azure://onelake.dfs.fabric.microsoft.com/&lt;WORKSPACE_ID&gt;/&lt;LAKEHOUSE_ID&gt;/Tables/'
     AZURE_TENANT_ID = '&lt;TENANT_ID&gt;'
   ))
-  ALLOW_WRITES = FALSE;</code></pre>
-          <p>Résultat attendu : volume créé, pointant vers <code>Tables/</code> du Lakehouse du groupe. Garder <code>ALLOW_WRITES=FALSE</code> : Snowflake n’écrit pas dans le RTI.</p>
-          <p><strong>5. Contrôler l’identité avant de lire.</strong> Exécuter <strong>STEP 3</strong> : <code>DESC EXTERNAL VOLUME RETAIL_G01_ONELAKE_VOLUME;</code>. Retrouver <code>AZURE_MULTI_TENANT_APP_NAME</code> et le comparer à l’application de la fiche. Le SE Microsoft vérifie Viewer, lecture du schéma Lakehouse et <code>ReadAll</code> sur la base KQL source. Si le consentement ou un droit manque, faire intervenir l’organisateur via l’annexe ci-dessous ; ne pas promouvoir l’application en Contributor et ne pas diffuser l’URL de consentement.</p>
-          <p><strong>6. Enregistrer les trois tables.</strong> Exécuter les trois <code>CREATE ICEBERG TABLE</code> de <strong>STEP 4</strong>. Les chemins sont respectivement <code>snowflake_live/RetailEvents/</code>, <code>snowflake_live/RetailCatalog/</code> et <code>snowflake_live/RetailStock/</code>. Exemple pour les événements :</p>
-          <pre class="formula" style="white-space:pre-wrap"><code>CREATE ICEBERG TABLE RETAIL_EVENTS_ONELAKE
+  ALLOW_WRITES = FALSE;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> le volume est créé. Conservez <code>ALLOW_WRITES = FALSE</code> ; le chemin utilise le Lakehouse, pas la base KQL.</p>
+            </li>
+            <li>Exécutez le contrôle suivant :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="describe-volume">Copier</button></div><pre id="describe-volume"><code>DESC EXTERNAL VOLUME RETAIL_G01_ONELAKE_VOLUME;</code></pre></div>
+            </li>
+            <li><strong>Faites intervenir l’organisateur avant de poursuivre.</strong> Montrez-lui <code>AZURE_MULTI_TENANT_APP_NAME</code> dans le résultat ; il doit confirmer qu’il s’agit de l’application déjà autorisée.</li>
+          </ol>
+          <p class="note"><strong>Point de contrôle organisateur :</strong> l’application doit disposer de Workspace Viewer, de la lecture limitée au schéma Lakehouse et de <strong>ReadAll sur la base KQL source</strong>. Si l’identité, le consentement ou un droit manque, l’organisateur le traite ; ne changez pas les permissions vous-même.</p>
+
+          <h3>Créer les tables et lire les données</h3>
+          <ol>
+            <li>Après confirmation de l’organisateur, exécutez ces trois créations :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="create-read-tables">Copier</button></div><pre id="create-read-tables"><code>CREATE ICEBERG TABLE RETAIL_EVENTS_ONELAKE
   EXTERNAL_VOLUME = 'RETAIL_G01_ONELAKE_VOLUME'
   CATALOG = 'RETAIL_G01_DELTA_CATALOG'
   BASE_LOCATION = 'snowflake_live/RetailEvents/'
   AUTO_REFRESH = TRUE;
-SELECT COUNT(*) FROM RETAIL_EVENTS_ONELAKE;
-DESCRIBE TABLE RETAIL_EVENTS_ONELAKE;</code></pre>
-          <p><strong>7. Prouver la lecture des données réelles.</strong> Exécuter <strong>STEP 5</strong> : les trois <code>COUNT(*)</code>, <code>DESCRIBE TABLE</code> et l’aperçu des événements. Les requêtes doivent réussir ; le nombre d’événements dépend du flux, pas d’une valeur imposée. Retrouver un même <code>EventId</code> dans Fabric et Snowflake et comparer run/version et montants. Aucun CSV de ventes n’a été chargé : Snowflake lit les fichiers OneLake.</p>
-          <p><strong>8. Raccorder le contrat métier.</strong> À <strong>STEP 6</strong>, adapter <code>03_fabric_adapter_TEMPLATE.sql</code> au vrai nom de table et aux colonnes retournées, casse comprise. Exécuter <code>03</code>, puis <code>04_select_actual_run.sql</code> pour sélectionner le vrai <code>ScenarioChanged</code>. Le début d’analyse est cette heure + 60 secondes ; ne pas inventer d’identifiant.</p>
-          <p><strong>9. Comparer les ventes aux objectifs.</strong> Exécuter <code>05_realtime_analysis.sql</code>, puis <code>07_quality_checks.sql</code> et <code>06_business_questions.sql</code>. Conserver la fenêtre minimale de 300 secondes et la fraîcheur maximale de 120 secondes. Relever le CA réel, l’objectif écoulé et la contribution par SKU pour la même période. Si un contrôle bloque, ne pas forcer une conclusion.</p>
-          <p><strong>Si une étape échoue :</strong> droits de création refusés → rôle de configuration à vérifier avec l’organisateur ; objet déjà existant → vérifier son propriétaire, ne pas le remplacer ; HTTP 403 → application/source <code>ReadAll</code> ; <code>SELECT</code> refusé → rôle lecteur Snowflake. Ne pas exécuter le fichier entier pour contourner l’erreur.</p>
-        </li>
-        <li id="snowflake-onelake-native"><h3>40–55 min · Écrire depuis Snowflake et relire dans OneLake</h3>
-          <p><strong>1.</strong> Ouvrir la base native Snowflake indiquée sur la fiche. Son élément Fabric, son volume OneLake par défaut et sa connexion sont <strong>déjà prêts</strong>. Ouvrir <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql"><code>00b_native_snowflake_onelake_TEMPLATE.sql</code></a> et remplacer les noms du groupe.</p>
-          <p><strong>2.</strong> Exécuter la création <code>CATALOG='SNOWFLAKE'</code> et l’insertion des trois lignes. Cette fois, Snowflake écrit les fichiers Iceberg dans OneLake : c’est le sens inverse du test RTI.</p>
-          <p><strong>3.</strong> Dans Fabric, ouvrir l’élément <strong>Snowflake database</strong> du groupe, puis <strong>SQL analytics endpoint</strong>. Exécuter :</p>
-          <pre class="formula" style="white-space:pre-wrap"><code>SELECT * FROM [PUBLIC].[RETAIL_PROBE] ORDER BY ID;</code></pre>
-          <p><strong>4.</strong> Comparer les trois lignes avec Snowflake. Exécuter ensuite l’<code>UPDATE</code> et le nouvel <code>INSERT</code> du script ; relancer la requête Fabric après propagation. Vérifier exactement quatre lignes, avec <code>ID=1 → AMOUNT_CENTS=5290</code> et <code>ID=4 → AMOUNT_CENTS=2490</code>. Cette sonde synthétique n’est pas une vente RTI et ne rejoint pas <code>LAB_RUN</code>.</p>
-        </li>
-        <li><h3>55–80 min · Faire contribuer les agents préparés</h3>
-          <p><strong>1. Fabric Data Agent.</strong> Ouvrir <strong>Retail Live Analyst</strong>. Copier les vrais run/version et bornes UTC relevés à l’étape data, puis demander : <em>« Sur ce run/version et cette période UTC, compare les ventes de Lille aux autres sites. Donne le CA TTC en centimes EUR, les volumes et la remise par SKU, avec la source et la dernière heure d’événement. »</em></p>
-          <p><strong>2. Cortex Agent.</strong> Ouvrir l’agent Snowflake du groupe. Demander : <em>« Pour la campagne CAMP_LILLE_20261215 et la même période UTC, donne les objectifs écoulés de Lille par SKU et le contexte historique comparable. Cite les tables utilisées ; n’invente pas de ventes manquantes. »</em> Comparer ces faits avec les résultats SQL.</p>
-          <p><strong>3. Hôte commun.</strong> Ouvrir l’hôte déjà raccordé aux deux agents, depuis la fiche du groupe, et démarrer une conversation neuve. Poser : <em>« Pourquoi Lille est-il sous son objectif malgré la campagne, sur ce run/version et ces bornes UTC ? Vérifie d’abord si l’écart existe. Fais contribuer Fabric et Snowflake, attribue chaque fait à sa source et distingue observation et hypothèse. Si les données sont insuffisantes ou trop anciennes, indique-le. »</em></p>
-          <p><strong>4. Vérifier l’interopérabilité agentique.</strong> Afficher les traces : les deux agents doivent réellement être appelés. Retrouver la période, les faits et les sources de chaque contribution. Une seule réponse non sourcée ou une comparaison manuelle de deux conversations ne prouve pas l’orchestration. Aucun agent, modèle, compte ou consentement n’est à créer pendant cette étape.</p>
-        </li>
-        <li><h3>80–90 min · Répondre et restituer en croisé</h3><p>Répondre à la question avec la période, le CA réel, l’objectif et les SKU contributeurs. Montrer une preuve de lecture RTI dans Snowflake, une preuve d’écriture native relue dans Fabric et la trace des deux agents. Le SE Snowflake présente Fabric ; le SE Microsoft présente Snowflake. Si Lille n’est pas sous l’objectif ou si les contrôles bloquent, le dire : aucune réponse métier n’est imposée.</p></li>
-      </ol>
-      <div class="note"><strong>Avant le 15 décembre :</strong> activer explicitement <code>ALLOW_PREWORK_TEST = TRUE</code> dans <code>LAB_RUN</code>. Pour le workshop, le remettre à <code>FALSE</code> et sélectionner le nouveau run/version. Une nouvelle activation du scénario ou un redémarrage impose de vérifier cette configuration ; il ne doit y avoir qu’une seule ligne de run sélectionné.</div>
-      <details id="rti-snowflake-access">
-        <summary>Annexe organisateurs uniquement · préparation des droits et diagnostic 403</summary>
-        <p><strong>Le chemin data :</strong> Eventstream → Eventhouse → disponibilité OneLake → raccourcis Lakehouse → tables Iceberg dans Snowflake. Les données restent dans OneLake ; aucun pipeline de copie supplémentaire n’est nécessaire. Ce chemin est distinct de l’intégration native <strong>Snowflake → OneLake</strong>, dont le succès ne prouve pas l’accès aux données RTI.</p>
-        <p><strong>Compte requis pour les droits :</strong> l’organisateur Admin du workspace du lab. L’identité qui lit les fichiers est <strong>l’application Snowflake du volume externe</strong>, pas le compte humain connecté à Snowsight. Vérifier le tenant, le workspace et les identifiants des objets fournis pour votre équipe ; ne pas recopier ceux d’un autre environnement.</p>
-        <ol class="steps">
-          <li><h3>Vérifier la disponibilité des tables RTI dans OneLake</h3><p>Sur les tables de la KQL Database, vérifier <strong>OneLake availability</strong> et les fichiers Delta. Une activation au niveau des tables peut exister même si le réglage par défaut de la base est désactivé. Les organisateurs peuvent régler <code>TargetLatencyInMinutes=5</code> sur les tables concernées et contrôler <code>.show table RetailEvents mirroring operations</code>. Ne pas désactiver puis réactiver la disponibilité pour résoudre un problème de droits : cela supprime temporairement la représentation OneLake.</p></li>
-          <li><h3>Identifier et autoriser la bonne application Snowflake</h3><p>Dans Snowflake, exécuter <code>DESC EXTERNAL VOLUME &lt;volume_du_lab&gt;</code> et relever <code>AZURE_MULTI_TENANT_APP_NAME</code>. Si nécessaire, un administrateur Entra effectue le consentement dans le tenant du lab ; ne pas publier l’URL de consentement ni aucun secret. Ajouter cette application comme <strong>Viewer</strong> du workspace prévu. Vérifier avec l’administrateur que l’accès OneLake depuis les applications externes à Fabric est autorisé. Le volume de lecture RTI reste configuré avec <code>ALLOW_WRITES=FALSE</code>.</p></li>
-          <li><h3>Autoriser les raccourcis ET leur source</h3><p>Dans le Lakehouse préparé, vérifier que les raccourcis <code>RetailEvents</code>, <code>RetailCatalog</code> et <code>RetailStock</code> ciblent bien la KQL Database de votre équipe. Accorder à l’application une lecture OneLake sur le schéma dédié qui ne contient que ces raccourcis, par exemple <code>Tables/snowflake_live</code>. Cette autorisation ne donne <strong>pas</strong> automatiquement accès à la cible : le même appelant doit aussi pouvoir lire la base RTI sous-jacente.</p></li>
-          <li><h3>Accorder le droit manquant sur la KQL Database source</h3><p>Depuis le workspace Fabric, sur <strong>la KQL Database source</strong> : <strong>More options → Manage permissions → Direct access</strong>. Attendre la liste ; si elle reste vide, recharger cette page. Repérer l’application Snowflake identifiée à l’étape précédente. Sur <strong>sa ligne uniquement</strong> : <strong>More options → Add ReadAll</strong>. Ne pas modifier le rôle workspace et ne pas créer de lien pour toute l’organisation. Le dialogue de partage par lien n’est pas le parcours à utiliser ici pour l’application technique.</p></li>
-          <li><h3>Recharger et contrôler les droits persistés</h3><p>L’application reste <strong>Workspace Viewer</strong>. Avant l’ajout, la liste affiche <code>Read, ReadData</code> ; après, vérifier <code>ReadAll</code>, sans <code>Write</code> ni <code>Reshare</code>. Dans notre test, l’action native a aussi ajouté <code>SubscribeOneLakeEvents</code>. Ce couplage n’accorde pas l’écriture. <strong>ReadAll porte sur toute la KQL Database</strong> : employer une base dédiée au lab, pas une base client contenant d’autres données.</p></li>
-          <li><h3>Prouver la lecture avec le rôle technique Snowflake</h3><p>Relancer la création Iceberg si elle avait échoué ; si la table existe déjà et que ses liaisons sont correctes, exécuter <code>ALTER ICEBERG TABLE &lt;table_du_lab&gt; REFRESH</code>. Requêter les trois tables réelles, pas seulement le catalogue produits. Adapter les noms ci-dessous à votre équipe. Un changement de droits affiché dans Fabric ne remplace pas ce test de données.</p></li>
-        </ol>
-        <pre class="formula" style="white-space:pre-wrap"><code>SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();
-SELECT COUNT(*) FROM RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_EVENTS_ONELAKE;
-SELECT COUNT(*) FROM RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_CATALOG_ONELAKE;
-SELECT COUNT(*) FROM RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_STOCK_ONELAKE;
 
-SELECT RUNID, SCENARIOVERSION,
-       COUNT(*) AS ROWS_READ,
-       COUNT(DISTINCT EVENTID) AS DISTINCT_EVENTS,
-       MAX(TIMESTAMP) AS LAST_EVENT_UTC
-FROM RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_EVENTS_ONELAKE
-GROUP BY RUNID, SCENARIOVERSION;</code></pre>
-        <h3>Aperçu Snowsight : vérifier aussi le rôle lecteur Snowflake</h3>
-        <p>Le rôle technique qui crée et lit les tables n’est pas nécessairement le rôle actif dans votre navigateur. Le droit Fabric <code>ReadAll</code> ne donne pas <code>SELECT</code> dans Snowflake ; ne pas supposer que <code>ACCOUNTADMIN</code> hérite du rôle technique. Si l’aperçu indique <code>Insufficient privileges</code> et demande <code>SELECT</code>, faire exécuter les commandes suivantes par le propriétaire des tables ou un administrateur autorisé. Remplacer <code>YOUR_SNOWFLAKE_READ_ROLE</code> par le rôle Snowflake existant prévu pour l’utilisateur.</p>
-        <pre class="formula" style="white-space:pre-wrap"><code>GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_EVENTS_ONELAKE TO ROLE YOUR_SNOWFLAKE_READ_ROLE;
-GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_CATALOG_ONELAKE TO ROLE YOUR_SNOWFLAKE_READ_ROLE;
-GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_STOCK_ONELAKE TO ROLE YOUR_SNOWFLAKE_READ_ROLE;</code></pre>
-        <p>Le rôle lecteur doit aussi avoir <code>USAGE</code> sur la base, le schéma et le warehouse fournis. Contrôler <code>CURRENT_ROLE()</code>, vérifier le rôle sélectionné dans Snowsight, puis relancer l’aperçu. <strong>Ne pas attribuer ACCOUNTADMIN au compte technique</strong> et ne pas élargir les droits Fabric pour corriger un manque de <code>SELECT</code> dans Snowflake.</p>
-        <p><strong>Critère de réussite :</strong> les vrais EventIds et les montants des <code>SaleCompleted</code> correspondent à Eventhouse pour le même <code>RunId</code> et la même <code>ScenarioVersion</code>, sans doublons contradictoires. Comparer les montants en centimes EUR, puis mesurer l’écart entre l’heure UTC et le dernier événement. Un simple <code>COUNT(*)</code> positif prouve une lecture, pas la parité, la fraîcheur ni un flux actuellement actif.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Symptôme</th><th>Vérification et action</th></tr></thead>
-            <tbody>
-              <tr><td><code>091003</code> / HTTP <code>403</code> sur le chemin OneLake de la KQL Database</td><td>Vérifier <code>ReadAll</code> sur <strong>cette base source</strong>. Un droit sur le Lakehouse, son schéma ou le raccourci seul ne suffit pas. Ne pas contourner en donnant Contributor au workspace.</td></tr>
-              <tr><td><code>Failed to load preview</code> / <code>Insufficient privileges</code> demandant <code>SELECT</code> sur une table Iceberg</td><td>Faire accorder <code>SELECT</code> sur cette table au rôle actif ou à un rôle secondaire autorisé dans Snowflake, puis relancer l’aperçu. La réussite du compte technique ne valide pas les droits du compte humain ; ne pas modifier OneLake pour cette erreur.</td></tr>
-              <tr><td>Le catalogue produits fonctionne, pas les événements RTI</td><td>Les produits matérialisés dans le Lakehouse et les raccourcis vers Eventhouse n’ont pas la même cible de sécurité. Tester séparément les tables RTI avec l’application Snowflake.</td></tr>
-              <tr><td>L’application n’apparaît pas dans Direct access</td><td>Attendre le chargement puis recharger. Vérifier son consentement, le bon tenant et son rôle Viewer dans le workspace. Ne pas sélectionner une autre application au nom similaire.</td></tr>
-              <tr><td>Les tables sont lisibles mais les événements sont anciens</td><td>Contrôler le simulateur, l’ingestion Eventhouse, les opérations de mirroring et le rafraîchissement Snowflake. La latence minimale configurable du mirroring est de <strong>5 minutes</strong>, et le réglage par défaut peut atteindre <strong>3 heures</strong>. Ce n’est pas une garantie à 120 secondes : conserver les garde-fous du kit et bloquer la conclusion si elle est trop ancienne.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p><strong>Références officielles :</strong> <a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/query-onelake-from-snowflake" target="_blank" rel="noopener noreferrer">lecture RTI/OneLake depuis Snowflake</a>, <a href="https://learn.microsoft.com/en-us/fabric/fundamentals/share-items#grant-and-manage-access-directly" target="_blank" rel="noopener noreferrer">gestion des accès directs</a>, <a href="https://learn.microsoft.com/en-us/fabric/onelake/security/data-access-control-model#shortcuts" target="_blank" rel="noopener noreferrer">sécurité des raccourcis</a> et <a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-house-onelake-availability" target="_blank" rel="noopener noreferrer">disponibilité et latence OneLake</a>. Le <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-iceberg-in-onelake/" target="_blank" rel="noopener noreferrer">guide Snowflake Iceberg/OneLake</a> complète les scénarios d’interopérabilité ; ne pas confondre leurs sens de lecture et d’écriture.</p>
-      </details>
-    </section>
+CREATE ICEBERG TABLE RETAIL_CATALOG_ONELAKE
+  EXTERNAL_VOLUME = 'RETAIL_G01_ONELAKE_VOLUME'
+  CATALOG = 'RETAIL_G01_DELTA_CATALOG'
+  BASE_LOCATION = 'snowflake_live/RetailCatalog/'
+  AUTO_REFRESH = TRUE;
 
-    <section aria-labelledby="time-title">
-      <p class="eyebrow">06 / Le jour du workshop</p><h2 id="time-title">L’heure réelle reste la référence.</h2>
-      <div class="grid">
-        <article class="card"><h3>15 décembre 2026</h3><p>Le simulateur utilise toujours l’heure réelle de génération. On ne force pas ses événements au jour du workshop pendant la préparation.</p><p>Le 15 décembre, <strong>17 h à Paris = 16 h UTC</strong>. L’historique s’arrête au 14 décembre inclus et les calculs utilisent UTC.</p></article>
-        <article class="card"><h3>Temps réel ne veut pas dire sans délai</h3><p><code>AS_OF_UTC</code> est la dernière heure d’événement visible, plafonnée à maintenant. Le délai Eventhouse → OneLake → Snowflake doit être observé et affiché.</p><p>Par défaut : retard maximal de <strong>120 secondes</strong>, fenêtre minimale de <strong>300 secondes</strong>. Ce contrôle de fraîcheur n’est pas une garantie transactionnelle de complétude.</p></article>
-      </div>
-      <p class="note"><strong>Une donnée absente n’est pas une vente à zéro.</strong> Un produit manquant reste <code>NULL</code>. Une source ancienne, une fenêtre trop courte, une mauvaise date ou un run incorrect doivent bloquer la conclusion. Les anciens paniers encore finalisés sans la remise attendue sont signalés par les contrôles, pas supprimés des résultats.</p>
-    </section>
+CREATE ICEBERG TABLE RETAIL_STOCK_ONELAKE
+  EXTERNAL_VOLUME = 'RETAIL_G01_ONELAKE_VOLUME'
+  CATALOG = 'RETAIL_G01_DELTA_CATALOG'
+  BASE_LOCATION = 'snowflake_live/RetailStock/'
+  AUTO_REFRESH = TRUE;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> les trois tables sont créées dans votre schéma Snowflake.</p>
+            </li>
+            <li>Exécutez les lectures suivantes :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="read-fabric">Copier</button></div><pre id="read-fabric"><code>SELECT COUNT(*) FROM RETAIL_EVENTS_ONELAKE;
+SELECT COUNT(*) FROM RETAIL_CATALOG_ONELAKE;
+SELECT COUNT(*) FROM RETAIL_STOCK_ONELAKE;
+SELECT * FROM RETAIL_EVENTS_ONELAKE LIMIT 10;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> les trois lectures renvoient des données et la dernière affiche des événements Fabric.</p>
+            </li>
+            <li>Relevez un <strong>EventId</strong> et son montant ; retrouvez ce même événement dans l’aperçu <strong>RetailEvents</strong> de Fabric avec le binôme.</li>
+          </ol>
+          <p class="result"><strong>Preuve à conserver :</strong> le même événement est lisible dans les deux plateformes. Une lecture réussie ne prouve pas à elle seule la fraîcheur ni la complétude.</p>
+          <p class="warning note">Si un objet existe déjà, arrêtez et appelez l’organisateur. Ne le supprimez pas et ne le remplacez pas.</p>
+        </section>
 
-    <section id="restitution" aria-labelledby="result-title">
-      <p class="eyebrow">07 / La preuve attendue</p><h2 id="result-title">Montrer les faits, pas une réponse attendue.</h2>
-      <div class="grid">
-        <article class="card"><h3>Le binôme doit montrer</h3><ul class="checklist"><li><strong>La preuve data :</strong> les ventes Fabric effectivement lues dans Snowflake.</li><li>La période commune, le run/version et le retard de lecture.</li><li>L’écart réel à l’objectif et les produits qui y contribuent.</li><li>La remise observée par rapport à la remise prévue.</li><li><strong>La preuve agentique :</strong> les appels aux deux agents et les sources de leurs contributions.</li><li>La réponse commune et la restitution croisée des deux plateformes.</li></ul></article>
-        <article class="card"><h3>Deux ponts, deux preuves</h3><p><strong>Déjà préparé ne veut pas dire déjà connecté.</strong> Les assets et les données constituent le point de départ du workshop. Les connexions data et agentiques sont le travail du binôme.</p><p>Voir des ventes dans Snowflake ne prouve pas que les agents coopèrent. Obtenir une réponse d’un agent ne prouve pas qu’il utilise le flux live. Montrer les deux chaînes de bout en bout.</p><p>La restitution porte sur l’interopérabilité réalisée, pas sur la création des environnements ou le chargement des données.</p></article>
-      </div>
-    </section>
+        <section id="snowflake-mirroring">
+          <h2>3. Répliquer les objectifs Snowflake dans Fabric <span class="meta">· 15 min</span></h2>
+          <p><strong>Aux commandes : SE Microsoft.</strong> Le SE Snowflake vérifie avec vous la base et les deux tables sélectionnées.</p>
+          <p>Vous allez créer une <strong>base miroir</strong> de deux tables natives déjà chargées dans Snowflake. Cette réplication apporte les objectifs au Data Agent ; elle ne recopie pas les ventes Fabric de la partie 2.</p>
+          <h3>Créer la base miroir</h3>
+          <ol>
+            <li>Revenez au <strong>workspace Fabric du groupe</strong>. Sélectionnez <strong>Create</strong>, puis <strong>Mirrored Snowflake</strong>.</li>
+            <li>Saisissez le nom réservé sur la fiche, par exemple <code>RetailSnowflake_G01</code>, puis sélectionnez <strong>Create</strong>.</li>
+            <li>Choisissez la <strong>connexion Snowflake de mirroring</strong> indiquée sur la fiche, puis la base du kit, par exemple <code>RETAIL_CROSS_LAB_KIT_V2</code>.</li>
+            <li>Dans <strong>Configure mirroring</strong>, désactivez <strong>Mirror all data</strong>. Dans le schéma <strong>KIT</strong>, cochez uniquement <strong>SALES_TARGET_RATE</strong> et <strong>DIM_PRODUCT</strong>.</li>
+            <li>Sélectionnez <strong>Connect</strong>, confirmez le nom du miroir, puis <strong>Create mirrored database</strong>.</li>
+          </ol>
+          <p class="note"><strong>Ne sélectionnez pas les tables Iceberg RTI.</strong> Excluez <code>RETAIL_EVENTS_ONELAKE</code>, <code>RETAIL_CATALOG_ONELAKE</code> et <code>RETAIL_STOCK_ONELAKE</code> : elles viennent déjà de Fabric. L’historique et les autres tables restent facultatifs.</p>
+          <p class="result"><strong>Résultat attendu :</strong> la base miroir est créée et la réplication des deux tables démarre. Si la connexion fournie est absente ou refusée, appelez l’organisateur ; ne créez pas de nouveaux identifiants.</p>
 
-    <footer class="footer">
-      <p><strong>90 minutes :</strong> découverte 15 min, connexions dans les deux sens 40 min, agents 25 min, restitution 10 min. <strong>Commandes obligatoires du binôme :</strong> blocs A/B/C du script 00, création et première lecture du script 00b, puis lecture dans Fabric. <strong>Validation organisateur/avancée :</strong> <code>03 → 04 → 05 → 07 → 06</code>, fraîcheur et parité ; mise à jour inverse facultative. <strong>Avant le lab :</strong> <code>01</code>, <code>02</code>, CSV, sources Fabric, droits, infrastructure native inverse, dashboards et agents. Le fichier <code>README.md</code> donne les liens des deux guides.</p>
-      <p>Document autonome, sans dépendance réseau, stockage navigateur ni données confidentielles. Les liens externes ne sont pas nécessaires à sa lecture. Dans un aperçu hébergé, l’ouverture du simulateur et de la présentation peut nécessiter un nouvel onglet ouvert manuellement.</p>
-      <span class="url">Simulateur, accès authentifié : https://retail-simulator-swc-412553.azurewebsites.net/#raw</span>
-      <span class="url">Présentation : https://retail-simulator-swc-412553.azurewebsites.net/labs/Track-1-Retail-Fabric-Snowflake.html</span>
-    </footer>
-    </details>
-  </main>
+          <h3>Contrôler la réplication et lire les tables</h3>
+          <ol>
+            <li>Dans la base miroir, ouvrez <strong>Monitor replication</strong>. Attendez l’état <strong>Running</strong> pour les deux tables et une date dans <strong>Last refresh</strong> ; actualisez le panneau si nécessaire.</li>
+            <li>Sélectionnez <strong>SQL analytics endpoint</strong>, puis <strong>New SQL query</strong>. Exécutez :
+              <div class="codeblock"><div class="codebar"><span>T-SQL · Fabric</span><button class="copy" type="button" data-copy="check-mirror">Copier</button></div><pre id="check-mirror"><code>SELECT COUNT(*) AS OBJECTIFS FROM [KIT].[SALES_TARGET_RATE];
+SELECT COUNT(*) AS PRODUITS FROM [KIT].[DIM_PRODUCT];
+
+SELECT SKU, TARGET_UNITS_PER_MINUTE, PLANNED_DISCOUNT_BPS
+FROM [KIT].[SALES_TARGET_RATE]
+WHERE STORE_ID = 'LIL'
+  AND CAMPAIGN_ID = 'CAMP_LILLE_20261215'
+ORDER BY SKU;</code></pre></div>
+            </li>
+            <li>Comparez les résultats avec les aperçus Snowflake de la partie 1.</li>
+          </ol>
+          <p class="result"><strong>Résultat attendu :</strong> 24 objectifs, 6 produits et 6 objectifs pour Lille. Leurs valeurs correspondent à Snowflake.</p>
+          <p class="note"><strong>Attente indicative :</strong> la documentation propose de vérifier après 2 à 5 minutes, sans garantie. Tant que les tables ne sont pas interrogeables, n’ajoutez pas une source supposée prête à l’agent. Mirroring utilise du staging et du compute Snowflake ; ce n’est ni une lecture sans copie ni une promesse de gratuité.</p>
+          <p class="meta">Préparation organisateur nécessaire : rôle Snowflake autorisé à créer des streams, lire/lister/décrire ces tables, réseau, warehouse et capacité existants. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, la storage integration autorisée doit déjà être préparée ; ne contournez pas cette politique.</p>
+        </section>
+
+        <section id="agents">
+          <h2>4. Ajouter la source et interroger les deux agents <span class="meta">· 25 min</span></h2>
+          <p><strong>Aux commandes : SE Microsoft pour le Data Agent, puis SE Snowflake pour Cortex.</strong> Les deux agents existent déjà ; seul l’ajout du miroir reste à faire.</p>
+          <h3>Ajouter la base miroir au Data Agent existant</h3>
+          <ol>
+            <li>Ouvrez <strong>Retail Live Analyst</strong> en mode édition depuis le workspace du groupe. <strong>Conservez sa source KQL existante</strong> et ses fonctions publiées, notamment <code>RetailSales()</code>.</li>
+            <li>Dans <strong>Explorer</strong>, sélectionnez <strong>+ Data source</strong>. Dans le catalogue OneLake, choisissez la <strong>base miroir créée en partie 3</strong>, puis <strong>Add</strong>.</li>
+            <li>Dépliez cette nouvelle source et cochez uniquement <strong>KIT.SALES_TARGET_RATE</strong> et <strong>KIT.DIM_PRODUCT</strong>. Si elles n’apparaissent pas, ouvrez le menu <strong>… → Refresh</strong> de la source, puis vérifiez de nouveau.</li>
+            <li>Dans <strong>Data agent instructions</strong>, ajoutez les lignes suivantes <strong>sans effacer les consignes existantes</strong> :
+              <div class="codeblock"><div class="codebar"><span>Instructions complémentaires</span><button class="copy" type="button" data-copy="agent-instructions">Copier</button></div><pre id="agent-instructions">Pour les ventes, conserve la source KQL et les fonctions publiées, notamment RetailSales().
+Pour les objectifs, interroge la base miroir ajoutée : KIT.SALES_TARGET_RATE et KIT.DIM_PRODUCT, jointes sur SKU.
+STORE_ID='LIL' désigne Lille. TARGET_UNITS_PER_MINUTE est un rythme, pas un objectif journalier.
+PLANNED_DISCOUNT_BPS est en points de base ; les montants sont en centimes EUR TTC.
+Cite les sources et la période. Ne suppose pas que l'historique Snowflake est disponible dans ce miroir.</pre></div>
+            </li>
+            <li>Dans le chat de test, envoyez la question suivante :
+              <div class="codeblock"><div class="codebar"><span>Message · Test de la nouvelle source</span><button class="copy" type="button" data-copy="mirror-prompt">Copier</button></div><pre id="mirror-prompt">Dans la base miroir ajoutée, combien d'objectifs sont définis pour Lille pour CAMP_LILLE_20261215 ? Donne le rythme et la remise prévue par SKU. Cite la table et montre la requête exécutée.</pre></div>
+            </li>
+            <li>Dépliez les <strong>étapes de la réponse</strong> : vérifiez une requête T-SQL sur la base miroir et comparez ses chiffres au contrôle SQL précédent.</li>
+            <li>Sélectionnez <strong>Publish</strong>, complétez la description demandée et confirmez la publication. Ouvrez ensuite la version publiée dans une nouvelle conversation et rejouez la question.</li>
+          </ol>
+          <p class="result"><strong>Résultat attendu :</strong> l’agent trouve les 6 objectifs de Lille et cite la source miroir, tout en conservant la source KQL. Une réponse dans le brouillon seul ne valide pas la version publiée.</p>
+          <p class="note">Une base miroir Snowflake est une source SQL prise en charge par le Data Agent via son endpoint SQL ; un simple dossier OneLake ne l’est pas. L’ajout de source ne donne aucun droit de lecture aux autres utilisateurs. Si l’édition, la publication ou la lecture est refusée, faites intervenir l’organisateur.</p>
+          <h3>Utiliser une période commune</h3>
+          <ol>
+            <li>Demandez à l’organisateur la <strong>période de comparaison</strong> correspondant aux événements réellement lus, avec le run/version et le statut des contrôles.</li>
+            <li>Joignez ce même bloc de contexte à chacun des trois messages ci-dessous ; conservez les unités et les sources retournées.</li>
+          </ol>
+          <p class="note"><strong>Si les contrôles ne passent pas :</strong> les lectures et les appels peuvent être montrés, mais la conclusion métier doit rester « non validée ». Le mirroring à 5 minutes ne garantit pas une fraîcheur à 120 secondes.</p>
+          <h3>Comparer les faits de ventes et les objectifs</h3>
+          <ol>
+            <li>Ouvrez <strong>Retail Live Analyst</strong> depuis la fiche, puis une <strong>nouvelle conversation</strong>.</li>
+            <li>Collez le message suivant, ajoutez le contexte commun, puis sélectionnez <strong>Envoyer</strong> :
+              <div class="codeblock"><div class="codebar"><span>Message · Fabric Data Agent</span><button class="copy" type="button" data-copy="fabric-prompt">Copier</button></div><pre id="fabric-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur le run/version et la période UTC joints ? Vérifie d'abord si cet écart existe. Récupère les ventes avec les fonctions publiées, notamment RetailSales(), et les objectifs dans la base miroir ajoutée. Compare-les sur la même durée par SKU, en centimes EUR TTC après remise. Cite les deux sources, les calculs et la dernière heure disponible. Ne prétends pas avoir exécuté une jointure entre endpoints. Distingue faits et hypothèses ; si un contrôle bloque, ne conclus pas.</pre></div>
+            </li>
+          </ol>
+          <p class="result"><strong>Résultat attendu :</strong> des faits de ventes sourcés, ou une limite explicite ; l’agent utilise les fonctions publiées, pas un accès supposé aux tables brutes.</p>
+          <h3>Poser la même question métier à Cortex Agent</h3>
+          <ol>
+            <li>Ouvrez le lien <strong>Cortex Agent du groupe</strong> et démarrez une nouvelle conversation.</li>
+            <li>Envoyez ce message avec le même contexte :
+              <div class="codeblock"><div class="codebar"><span>Message · Cortex Agent</span><button class="copy" type="button" data-copy="snowflake-prompt">Copier</button></div><pre id="snowflake-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur le run/version et la période UTC joints ? Vérifie d'abord si cet écart est vérifiable avec tes outils. Donne les objectifs écoulés de Lille par SKU pour CAMP_LILLE_20261215 et le contexte historique comparable. Cite les tables et unités. Si tes outils ne donnent pas accès aux ventes live, indique-le sans inventer d'écart ni de cause.</pre></div>
+            </li>
+          </ol>
+          <p class="result"><strong>Résultat attendu :</strong> des objectifs et un historique natifs sourcés. L’agent Cortex préparé sur les seules données natives ne prouve pas l’écart live ; le Data Agent Fabric peut utiliser ventes KQL et objectifs miroir. Comparez les sources et les limites, pas seulement la formulation des réponses.</p>
+          <h3>Facultatif : faire répondre les deux agents dans l’hôte commun</h3>
+          <p>Seulement si cet hôte est fourni et validé par l’organisateur ; ne le configurez pas pendant le lab.</p>
+          <ol>
+            <li>Ouvrez le lien <strong>Hôte commun</strong> de la fiche et démarrez une nouvelle conversation.</li>
+            <li>Envoyez la question métier avec le même contexte :
+              <div class="codeblock"><div class="codebar"><span>Message · Hôte commun</span><button class="copy" type="button" data-copy="joint-prompt">Copier</button></div><pre id="joint-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur le run/version et la période UTC joints ? Vérifie d’abord si cet écart existe. Fais contribuer Fabric et Snowflake. Cite la source de chaque fait. Distingue observation et hypothèse. Si les données sont insuffisantes ou trop anciennes, indique-le.</pre></div>
+            </li>
+            <li>Affichez la <strong>trace des appels</strong> dans l’hôte prévu pour le lab et retrouvez une contribution de chaque agent.</li>
+          </ol>
+          <p class="result"><strong>Résultat attendu pour cette extension :</strong> les deux agents ont réellement été appelés et leurs sources sont identifiables. Deux conversations séparées ne prouvent pas cette coopération ; le test obligatoire reste l’accès du Data Agent à sa nouvelle source miroir.</p>
+        </section>
+
+        <section id="restitution">
+          <h2>5. Comparer et restituer <span class="meta">· 10 min</span></h2>
+          <ol>
+            <li>Montrez le même événement Fabric lu dans Snowflake, puis les objectifs Snowflake répliqués dans Fabric.</li>
+            <li>Montrez une requête du Data Agent sur la nouvelle source miroir et les contributions sourcées des agents.</li>
+            <li>Répondez à la question avec la période, les ventes, l’objectif et les produits contributeurs ; si l’écart n’existe pas ou si les contrôles bloquent, dites-le.</li>
+            <li>Présentez en croisé : <strong>le SE Snowflake présente Fabric ; le SE Microsoft présente Snowflake</strong>.</li>
+          </ol>
+          <p class="result"><strong>À remettre :</strong> les deux preuves de lecture, la preuve d’utilisation du miroir par l’agent et une conclusion sourcée — y compris ses limites.</p>
+        </section>
+
+        <section id="snowflake-onelake-native">
+          <h2>Bonus : écrire nativement depuis Snowflake dans OneLake</h2>
+          <p><strong>Facultatif, hors des 90 minutes.</strong> Ce second chemin ne remplace pas le mirroring du parcours principal. Il utilise la base native, l’élément Fabric Snowflake database, le volume d’écriture et la connexion de métadonnées préparés par l’organisateur.</p>
+          <ol>
+            <li>Dans Snowsight : <strong>Projects → Workspaces → My Workspace → + Add New → SQL File</strong>. Sélectionnez le rôle d’écriture et le warehouse fournis pour le bonus, puis exécutez ce contexte avec le nom de votre base native :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="write-context">Copier</button></div><pre id="write-context"><code>USE WAREHOUSE COMPUTE_WH;
+USE DATABASE RETAIL_G01_ONELAKE_NATIVE;
+USE SCHEMA PUBLIC;
+SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();</code></pre></div>
+            </li>
+            <li>Créez la table et ses trois lignes :
+              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="write-probe">Copier</button></div><pre id="write-probe"><code>CREATE ICEBERG TABLE RETAIL_PROBE (
+  ID INT, LABEL STRING, AMOUNT_CENTS NUMBER(18, 0)
+)
+CATALOG = 'SNOWFLAKE';
+
+INSERT INTO RETAIL_PROBE VALUES
+  (1, 'probe-1', 5990), (2, 'probe-2', 3490), (3, 'probe-3', 1990);
+SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
+            </li>
+            <li>Dans le workspace d’écriture de la fiche, ouvrez l’élément <strong>Snowflake database → SQL analytics endpoint → New SQL query</strong>. Exécutez :
+              <div class="codeblock"><div class="codebar"><span>T-SQL · Fabric</span><button class="copy" type="button" data-copy="read-probe">Copier</button></div><pre id="read-probe"><code>SELECT * FROM [PUBLIC].[RETAIL_PROBE] ORDER BY ID;</code></pre></div>
+            </li>
+            <li>Après propagation, comparez les mêmes lignes : <strong>1 / probe-1 / 5990 ; 2 / probe-2 / 3490 ; 3 / probe-3 / 1990</strong>.</li>
+          </ol>
+          <p class="result"><strong>Résultat attendu :</strong> la table créée dans Snowflake est lisible depuis Fabric avec les mêmes valeurs. L’UPDATE puis la quatrième ligne du script <code>00b</code> sont une extension de ce bonus.</p>
+          <p>Cette sonde n’est pas une vente du scénario. Ce bonus ne présume pas que l’élément natif soit sélectionnable directement dans le Data Agent : le parcours principal utilise la source miroir, explicitement prise en charge.</p>
+        </section>
+
+        <section id="depannage">
+          <h2>Dépannage et références</h2>
+          <span id="rti-snowflake-access"></span>
+          <div class="table-wrap"><table><thead><tr><th>Vous constatez…</th><th>Action</th></tr></thead><tbody>
+            <tr><td>Un lien ou un rapport ne s’ouvre pas.</td><td>Signalez-le à l’organisateur ; ne changez pas votre identité ou les permissions.</td></tr>
+            <tr><td>Un objet Snowflake existe déjà.</td><td>Arrêtez la création et faites vérifier le nom du groupe. Ne supprimez et ne remplacez rien.</td></tr>
+            <tr><td>Une erreur <code>403</code> / <code>091003</code> bloque OneLake.</td><td>Demandez le contrôle de l’application et de ses droits sur la source KQL, pas seulement sur le Lakehouse.</td></tr>
+            <tr><td>La lecture est vide, ancienne ou différente entre les deux plateformes.</td><td>Faites vérifier la propagation, la période et le run. Ne concluez pas à zéro vente.</td></tr>
+            <tr><td>Le miroir ne passe pas à Running ou n’apparaît pas dans l’agent.</td><td>Vérifiez la réplication et l’endpoint SQL avec l’organisateur, puis les droits et Refresh dans l’agent. N’ajoutez pas de Lakehouse intermédiaire ni de tables Iceberg pour contourner.</td></tr>
+            <tr><td>Un agent ou l’hôte commun ne répond pas.</td><td>Gardez les preuves disponibles et signalez la limite ; ne créez pas un nouvel agent.</td></tr>
+          </tbody></table></div>
+          <p>Pour la validation métier, l’organisateur utilise les scripts avancés <code>03 → 04 → 05 → 07 → 06</code> avec le vrai run/version. Les seuils restent <strong>300 secondes de fenêtre minimale</strong> et <strong>120 secondes de retard maximal</strong>. La cible Delta Eventhouse → OneLake à 5 minutes n’en garantit pas la réussite ; ne pas abaisser les seuils pour conclure.</p>
+          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> se limite à l’installation des références et au test Cortex avant le lab.</p>
+          <ul>
+            <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql">Script 00 : connexion de lecture Fabric → Snowflake</a>.</li>
+            <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql">Script 00b : table native Snowflake → OneLake</a>.</li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/query-onelake-from-snowflake">Microsoft Learn : interroger OneLake depuis Snowflake</a> — référence produit ; les commandes ci-dessus sont adaptées au kit et à la lecture seule.</li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/onelake/snowflake/create-snowflake-database-item">Microsoft Learn : intégration native Snowflake / OneLake</a> — configuration organisateur.</li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-tutorial">Microsoft Learn : créer un miroir Snowflake</a> — dans ce lab, Mirror all data reste désactivé.</li>
+            <li><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-add-datasources">Sources SQL du Data Agent, dont les bases miroir Snowflake</a> ; <a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent">ajout, sélection et publication</a>.</li>
+          </ul>
+        </section>
+        <footer>Lecture et commandes disponibles hors ligne dans la copie autonome du tutoriel. Les liens vers les plateformes nécessitent les accès du groupe ; ce document ne certifie pas leur disponibilité.</footer>
+      </article>
+    </main>
+  </div>
   <script>
-    const actions = Array.from(document.querySelectorAll(".action"));
-    const controls = document.querySelector(".journey-nav");
-    let active = 0;
-    function showAction(index, focus) {
-      active = index;
-      actions.forEach((action, i) => { action.hidden = i !== active; });
-      document.getElementById("position").textContent =
-        `${active + 1}/${actions.length} · ${actions[active].dataset.chapter}`;
-      document.getElementById("previous").disabled = active === 0;
-      document.getElementById("next").disabled = active === actions.length - 1;
-      if (focus) actions[active].querySelector("h2").focus();
-    }
-    document.documentElement.classList.add("guided");
-    controls.hidden = false;
-    showAction(0, false);
-    document.getElementById("previous").addEventListener("click", () => {
-      if (active > 0) showAction(active - 1, true);
-    });
-    document.getElementById("next").addEventListener("click", () => {
-      if (active < actions.length - 1) showAction(active + 1, true);
-    });
     document.querySelectorAll("[data-copy]").forEach(button => {
       button.addEventListener("click", async () => {
         const source = document.getElementById(button.dataset.copy);
@@ -528,25 +365,9 @@ GRANT SELECT ON TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_STOCK_ONELAKE TO ROLE Y
           range.selectNodeContents(source);
           selection.removeAllRanges();
           selection.addRange(range);
-          button.textContent = "Texte sélectionné — Ctrl+C";
+          button.textContent = "Sélectionné — Ctrl+C";
         }
       });
-    });
-    // Ouvrir les annexes lors d'un lien direct vers un diagnostic.
-    function revealAnchor() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (!target) return;
-      let node = target;
-      while (node) {
-        if (node.tagName === "DETAILS") node.open = true;
-        node = node.parentElement;
-      }
-    }
-    window.addEventListener("hashchange", revealAnchor);
-    revealAnchor();
-    document.getElementById("theme").addEventListener("click", () => {
-      const root = document.documentElement;
-      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
   </script>
 </body>

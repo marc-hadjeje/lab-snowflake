@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1500" viewBox="0 0 1380 1500" role="img" aria-labelledby="title desc">
+<title id="title">MCD du kit Retail Snowflake</title>
+<desc id="desc">Cinq entités des CSV : campagne, magasin, produit, objectif et historique horaire. Cinq associations logiques avec cardinalités, sans foreign keys dans le DDL. Les objets de run et les vues live sont décrits à part.</desc>
+<rect width="1380" height="1500" fill="#ffffff"/>
+<text data-id="mcd-title" x="40" y="36" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#000000">
+<tspan x="40" dy="0">Retail Snowflake — données natives du kit</tspan>
+</text>
+<rect data-id="campaign" x="480" y="70" width="420" height="230" rx="6" stroke="#5C2D91" fill="#E8DAEF" stroke-width="2"/>
+<text data-id="campaign-text" x="498" y="104" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="498" dy="0">Campagne · CAMPAIGN</tspan>
+<tspan x="498" dy="40.0">Clé : CAMPAIGN_ID</tspan>
+<tspan x="498" dy="40.0">WORKSHOP_DATE</tspan>
+<tspan x="498" dy="40.0">1 ligne par campagne</tspan>
+</text>
+<rect data-id="target" x="480" y="400" width="420" height="280" rx="6" stroke="#107C10" fill="#DFF6DD" stroke-width="2"/>
+<text data-id="target-text" x="498" y="434" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="498" dy="0">Objectif · SALES_TARGET_RATE</tspan>
+<tspan x="498" dy="40.0">Clé : CAMPAIGN_ID + STORE_ID + SKU</tspan>
+<tspan x="498" dy="40.0">TARGET_UNITS_PER_MINUTE</tspan>
+<tspan x="498" dy="40.0">PLANNED_DISCOUNT_BPS</tspan>
+<tspan x="498" dy="40.0">UNIT_LIST_GROSS_CENTS</tspan>
+<tspan x="498" dy="40.0">1 rythme par campagne / site / produit</tspan>
+</text>
+<rect data-id="store" x="40" y="460" width="340" height="250" rx="6" stroke="#0078D4" fill="#CFE4FA" stroke-width="2"/>
+<text data-id="store-text" x="58" y="494" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="58" dy="0">Magasin · DIM_STORE</tspan>
+<tspan x="58" dy="40.0">Clé : STORE_ID</tspan>
+<tspan x="58" dy="40.0">STORE_NAME</tspan>
+<tspan x="58" dy="40.0">CHANNEL</tspan>
+<tspan x="58" dy="40.0">1 ligne par site</tspan>
+</text>
+<rect data-id="product" x="1000" y="460" width="340" height="250" rx="6" stroke="#0078D4" fill="#CFE4FA" stroke-width="2"/>
+<text data-id="product-text" x="1018" y="494" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="1018" dy="0">Produit · DIM_PRODUCT</tspan>
+<tspan x="1018" dy="40.0">Clé : SKU</tspan>
+<tspan x="1018" dy="40.0">PRODUCT_NAME</tspan>
+<tspan x="1018" dy="40.0">UNIT_GROSS_CENTS</tspan>
+<tspan x="1018" dy="40.0">1 ligne par produit</tspan>
+</text>
+<rect data-id="history" x="480" y="900" width="420" height="280" rx="6" stroke="#107C10" fill="#DFF6DD" stroke-width="2"/>
+<text data-id="history-text" x="498" y="934" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="498" dy="0">Historique · SALES_HISTORY_HOURLY</tspan>
+<tspan x="498" dy="40.0">Grain : HOUR_START_UTC</tspan>
+<tspan x="498" dy="40.0">        + STORE_ID + SKU</tspan>
+<tspan x="498" dy="40.0">QUANTITY, GROSS_CENTS</tspan>
+<tspan x="498" dy="40.0">1 ligne par heure UTC / site / produit</tspan>
+<tspan x="498" dy="40.0">Pas de clé primaire déclarée dans 01</tspan>
+</text>
+<polyline data-id="campaign-target" points="690,300 690,400" fill="none" stroke="#1e1e1e" stroke-width="2"/>
+<text data-id="campaign-target-card-0" x="620" y="321" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="620" dy="0">0,N</tspan>
+</text>
+<text data-id="campaign-target-card-1" x="620" y="371" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="620" dy="0">1,1</tspan>
+</text>
+<polyline data-id="store-target" points="380,555 480,555" fill="none" stroke="#1e1e1e" stroke-width="2"/>
+<text data-id="store-target-card-0" x="385" y="521" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="385" dy="0">0,N</tspan>
+</text>
+<text data-id="store-target-card-1" x="425" y="591" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="425" dy="0">1,1</tspan>
+</text>
+<polyline data-id="product-target" points="1000,555 900,555" fill="none" stroke="#1e1e1e" stroke-width="2"/>
+<text data-id="product-target-card-0" x="950" y="521" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="950" dy="0">0,N</tspan>
+</text>
+<text data-id="product-target-card-1" x="905" y="591" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="905" dy="0">1,1</tspan>
+</text>
+<polyline data-id="store-history" points="210,710 210,1030 480,1030" fill="none" stroke="#1e1e1e" stroke-width="2"/>
+<text data-id="store-history-card-0" x="145" y="751" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="145" dy="0">0,N</tspan>
+</text>
+<text data-id="store-history-card-1" x="415" y="996" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="415" dy="0">1,1</tspan>
+</text>
+<polyline data-id="product-history" points="1170,710 1170,1030 900,1030" fill="none" stroke="#1e1e1e" stroke-width="2"/>
+<text data-id="product-history-card-0" x="1190" y="751" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="1190" dy="0">0,N</tspan>
+</text>
+<text data-id="product-history-card-1" x="920" y="996" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000000">
+<tspan x="920" dy="0">1,1</tspan>
+</text>
+<rect data-id="runtime-note" x="40" y="1210" width="1300" height="260" rx="6" stroke="#1e1e1e" fill="transparent" stroke-width="2"/>
+<text data-id="runtime-note-text" x="58" y="1242" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#000000">
+<tspan x="58" dy="0">Liens logiques : aucune FK SQL. 0,N = zéro à plusieurs ; 1,1 = exactement une occurrence liée.</tspan>
+<tspan x="58" dy="35.0">Les PK déclarées des tables standard Snowflake sont informatives ; les CSV sont contrôlés séparément.</tspan>
+<tspan x="58" dy="35.0">Après raccordement : LAB_RUN (CONFIG_ID) associe une campagne à un run/version ; une seule ligne active attendue.</tspan>
+<tspan x="58" dy="35.0">V_LIVE_SALES_LINES : vue de ventes Fabric au grain EVENT_ID + LINE_NUMBER, avec STORE_ID et SKU.</tspan>
+<tspan x="58" dy="35.0">V_LIVE_PRODUCT_COMPARISON agrège puis rapproche objectifs, historique et live par site / SKU et même durée.</tspan>
+</text>
+</svg>
