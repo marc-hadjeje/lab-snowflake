@@ -16,7 +16,7 @@
     aside ol{padding-left:19px;margin:0}aside li{margin:8px 0}aside a{text-decoration:none}
     h1,h2,h3{line-height:1.25;font-weight:650}h1{font-size:36px;margin:0 0 12px;letter-spacing:-.02em}
     h2{font-size:27px;margin:44px 0 18px;padding-top:8px;border-top:1px solid #ddd;scroll-margin-top:16px}
-    h3{font-size:21px;margin:28px 0 12px}p{margin:12px 0}.meta{color:#616161;font-size:14px}
+    h3{font-size:21px;margin:28px 0 12px}h4{font-size:18px;line-height:1.3;margin:24px 0 12px}p{margin:12px 0}.meta{color:#616161;font-size:14px}
     article{min-width:0}article ol,article ul{padding-left:25px}article li{margin:12px 0}li>p{margin:8px 0}
     .note{border-left:4px solid #0078d4;background:#f2f7fc;padding:12px 16px;margin:20px 0}
     .warning{border-left-color:#8a6100;background:#fff8e6}.result{font-size:15px;color:#3b3b3b}
@@ -43,9 +43,8 @@
         <p>Dans cet article</p>
         <a href="#prerequis">Prérequis</a>
         <ol>
-          <li><a href="#decouvrir">Découvrir les assets Fabric et Snowflake</a></li>
-          <li><a href="#rti-snowflake-lab">Lire les données RTI dans Snowflake</a></li>
-          <li><a href="#snowflake-mirroring">Répliquer les objectifs Snowflake dans Fabric</a></li>
+          <li><a href="#decouvrir">Fabric : ventes, agent et mirroring Snowflake</a></li>
+          <li><a href="#rti-snowflake-lab">Snowsight : lire les ventes Fabric</a></li>
           <li><a href="#agents">Ajouter la source à l’agent et comparer</a></li>
           <li><a href="#restitution">Comparer et restituer</a></li>
         </ol>
@@ -58,8 +57,8 @@
         <header>
           <h1>Connecter les données Retail entre Fabric et Snowflake</h1>
           <p class="meta">Tutoriel participant · 90 minutes · Un SE Microsoft + un SE Snowflake</p>
-          <p class="meta">Découverte 15 min · Lecture RTI 25 min · Miroir 15 min · Agents 25 min · Restitution 10 min. Bonus natif hors chrono.</p>
-          <p>Dans ce tutoriel, vous lisez les ventes Fabric dans Snowflake, puis répliquez les objectifs Snowflake dans Fabric pour les ajouter au Data Agent. Vous comparez ensuite les réponses à la question : <strong>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</strong></p>
+          <p class="meta">Fabric et miroir 30 min · Snowsight 25 min · Agents 25 min · Restitution 10 min. Bonus natif hors chrono.</p>
+          <p>Commencez dans Fabric : observez les ventes de Lille, testez le Data Agent et répliquez les objectifs Snowflake. Passez ensuite dans Snowsight pour y lire les ventes Fabric. Vous rapprochez enfin les faits et les objectifs pour répondre à la question : <strong>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</strong></p>
         </header>
 
         <figure aria-label="Les deux sens de circulation des données du lab">
@@ -82,7 +81,7 @@
         </section>
 
         <section id="decouvrir">
-          <h2>1. Découvrir les assets Fabric et Snowflake <span class="meta">· 15 min</span></h2>
+          <h2>1. Fabric : observer les ventes et apporter les objectifs <span class="meta">· 30 min</span></h2>
           <h3>Ouvrir les assets Fabric</h3>
           <p>Le SE Microsoft guide la visite ; le SE Snowflake repère où sont les ventes. Votre premier repère métier : <strong>combien Lille a-t-il vendu, et sur quelle période ?</strong></p>
           <ol>
@@ -164,23 +163,88 @@ N'invente pas d'objectif Snowflake : le miroir n'est pas encore ajouté.</pre></
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-trace.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-trace.png" alt="Sortie réelle de l’outil Kusto dans la trace du Fabric Data Agent : StoreId, SalesCount, GrossCentsTotal et heure de lecture." width="1012" height="457" loading="lazy" decoding="async"></a>
             <figcaption>Dans l’étape dépliée, <strong>Output</strong> montre les données réellement retournées. Ici, <code>GrossCentsTotal</code> reste en centimes : divisez par 100 pour le comparer au tableau en euros. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-trace.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
-          <p class="result"><strong>Votre premier constat :</strong> « Sur ce run et cette période, Lille a vendu … pour … € TTC. » Gardez-le comme référence. En partie 4, vous demanderez à l’agent d’y ajouter les objectifs, pas de réinventer ces ventes.</p>
+          <p class="result"><strong>Votre premier constat :</strong> « Sur ce run et cette période, Lille a vendu … pour … € TTC. » Gardez-le comme référence. En partie 3, vous demanderez à l’agent d’y ajouter les objectifs, pas de réinventer ces ventes.</p>
 
-          <h3>Ouvrir les assets Snowflake</h3>
-          <p>Le SE Snowflake guide la visite ; le SE Microsoft repère où sont les objectifs.</p>
+          <h3 id="snowflake-mirroring">Répliquer les objectifs Snowflake dans Fabric</h3>
+          <p><strong>Aux commandes : SE Microsoft.</strong> Restez dans Fabric. Le SE Snowflake confirme la base et les deux tables à sélectionner, sans ouvrir Snowsight à ce stade.</p>
+          <p>Vous allez créer une <strong>base miroir</strong> de deux tables natives déjà chargées dans Snowflake. Cette réplication apporte les objectifs au Data Agent ; elle ne recopie pas les ventes Fabric.</p>
+          <p><strong>But métier :</strong> apporter la cible manquante pour vérifier si Lille est réellement en retard, sur la durée étudiée.</p>
+          <h4>Créer la base miroir</h4>
           <ol>
-            <li>Ouvrez le lien <strong>Snowsight</strong> de la fiche, puis <strong>Data → Databases → base du kit → KIT</strong> : ce schéma contient les références déjà chargées, sans import à effectuer.</li>
-            <li>Dans <strong>Tables</strong>, ouvrez l’aperçu de <strong>DIM_STORE</strong> et <strong>DIM_PRODUCT</strong> : les mêmes magasins et produits permettront de rapprocher les deux plateformes.</li>
-            <li>Prévisualisez <strong>SALES_TARGET_RATE</strong>, <strong>SALES_HISTORY_HOURLY</strong> et <strong>CAMPAIGN</strong> : vous retrouvez les objectifs par minute, l’historique horaire et le brief de campagne nécessaires à l’explication.</li>
-            <li>Ouvrez le lien <strong>Cortex Agent du groupe</strong>, sans envoyer de message : il apportera les objectifs et le contexte historique en partie 4.</li>
+            <li>Revenez au <strong>workspace Fabric du groupe</strong>. Sélectionnez <strong>Create</strong>, puis <strong>Mirrored Snowflake</strong>.</li>
+            <li>Saisissez le nom réservé sur la fiche, par exemple <code>RetailSnowflake_G01</code>, puis sélectionnez <strong>Create</strong>.</li>
+            <li>Choisissez la <strong>connexion Snowflake de mirroring</strong> indiquée sur la fiche, puis la base du kit, par exemple <code>RETAIL_CROSS_LAB_KIT_V2</code>.</li>
+            <li>Dans <strong>Choose data</strong>, dépliez <strong>Tables</strong> et cochez uniquement <strong>KIT.SALES_TARGET_RATE</strong> et <strong>KIT.DIM_PRODUCT</strong>. Laissez <strong>Automatically mirror future tables</strong> décoché. Selon la version, cet écran s’appelle <strong>Configure mirroring</strong> : désactivez alors <strong>Mirror all data</strong> avant la sélection.</li>
+            <li>Sélectionnez <strong>Connect</strong>, confirmez le nom du miroir, puis <strong>Create mirrored database</strong>.</li>
           </ol>
-          <p class="result"><strong>À vérifier :</strong> les ventes viennent de Fabric ; les objectifs et l’historique sont déjà dans Snowflake. Vous n’avez encore créé aucune connexion.</p>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" alt="Sélection réelle du miroir : seules KIT.DIM_PRODUCT et KIT.SALES_TARGET_RATE sont cochées ; Automatically mirror future tables reste décoché." width="1360" height="880" loading="lazy" decoding="async"></a>
+            <figcaption>Sélection vérifiée dans <strong>Configure replication → Choose data</strong> sur le miroir personnel de répétition. À la création, gardez le même périmètre : deux tables natives, pas toutes les tables. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
+          <p class="note"><strong>Ne sélectionnez pas les tables Iceberg RTI.</strong> Excluez <code>RETAIL_EVENTS_ONELAKE</code>, <code>RETAIL_CATALOG_ONELAKE</code> et <code>RETAIL_STOCK_ONELAKE</code> : elles viennent déjà de Fabric. L’historique et les autres tables restent facultatifs.</p>
+          <p class="result"><strong>Résultat attendu :</strong> la base miroir est créée et la réplication des deux tables démarre. Si la connexion fournie est absente ou refusée, appelez l’organisateur ; ne créez pas de nouveaux identifiants.</p>
+
+          <h4>Contrôler la réplication et lire les tables</h4>
+          <ol>
+            <li>Si la fenêtre <strong>Welcome to Mirrored database</strong> apparaît, sélectionnez <strong>Skip tour for now</strong>. Dans la base miroir, retrouvez <strong>Monitor replication</strong> et sélectionnez <strong>Refresh</strong>. Attendez <strong>Running</strong> sur chacune des deux lignes, <strong>24</strong> et <strong>6</strong> dans <strong>Rows replicated</strong>, ainsi qu’une date dans <strong>Last completed</strong> (ou <strong>Last refresh</strong> selon la version). Le seul statut global Running ne suffit pas.</li>
+            <li>Sélectionnez <strong>Query in T-SQL</strong> pour ouvrir le <strong>SQL analytics endpoint</strong>, puis <strong>New SQL query</strong>. Collez le bloc complet et sélectionnez <strong>Run</strong> :
+              <div class="codeblock"><div class="codebar"><span>T-SQL · Fabric</span><button class="copy" type="button" data-copy="check-mirror">Copier</button></div><pre id="check-mirror"><code>SELECT COUNT(*) AS OBJECTIFS FROM [KIT].[SALES_TARGET_RATE];
+SELECT COUNT(*) AS PRODUITS FROM [KIT].[DIM_PRODUCT];
+
+SELECT SKU, TARGET_UNITS_PER_MINUTE, PLANNED_DISCOUNT_BPS
+FROM [KIT].[SALES_TARGET_RATE]
+WHERE STORE_ID = 'LIL'
+  AND CAMPAIGN_ID = 'CAMP_LILLE_20261215'
+ORDER BY SKU;</code></pre></div>
+            </li>
+            <li>Dans <strong>Results</strong>, utilisez le menu <strong>Result: 1 / 2 / 3</strong> : le premier résultat doit afficher <strong>24</strong>, le deuxième <strong>6</strong> et le troisième les <strong>six lignes de Lille</strong>.</li>
+            <li>Conservez les six rythmes et remises de Lille : vous les comparerez à leur source dans Snowsight en partie 2. <code>1000</code> points de base correspondent à <strong>10 %</strong> de remise prévue ; un rythme par minute n’est pas un objectif journalier.</li>
+          </ol>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" alt="Moniteur réel de réplication : SALES_TARGET_RATE Running avec 24 lignes et DIM_PRODUCT Running avec 6 lignes, dates Last completed renseignées." width="1295" height="390" loading="lazy" decoding="async"></a>
+            <figcaption>Réplication réellement aboutie sur le miroir personnel : deux tables, 24 objectifs et 6 produits, sans avertissement. L’heure affichée par le portail est locale ; ce n’est pas la fenêtre UTC des ventes. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-sql.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-sql.png" alt="Requête T-SQL réellement exécutée dans Fabric : Result 3 affiche les six SKU de Lille, leurs rythmes et 1000 points de base de remise prévue." width="1993" height="1305" loading="lazy" decoding="async"></a>
+            <figcaption>Les six valeurs retournées dans Fabric ont été comparées à la source Snowflake : elles correspondent. Cette lecture valide les objectifs, pas encore l’écart aux ventes ni l’accès du Data Agent à cette nouvelle source. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-sql.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
+          <p class="result"><strong>Résultat attendu :</strong> 24 objectifs, 6 produits et 6 objectifs pour Lille. Leurs valeurs doivent correspondre à Snowflake.</p>
+          <p class="note"><strong>Attente indicative :</strong> la documentation propose de vérifier après 2 à 5 minutes, sans garantie. Tant que les tables ne sont pas interrogeables, n’ajoutez pas une source supposée prête à l’agent. Mirroring utilise du staging et du compute Snowflake ; ce n’est ni une lecture sans copie ni une promesse de gratuité.</p>
+          <p class="meta">Préparation organisateur nécessaire : rôle Snowflake autorisé à créer des streams, lire/lister/décrire ces tables ; <code>CHANGE_TRACKING = TRUE</code> déjà activé sur les deux tables par leur propriétaire ; réseau, warehouse et capacité existants. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, la storage integration autorisée doit déjà être préparée ; ne contournez pas cette politique.</p>
+          <details>
+            <summary>Dépannage organisateur : Running with warnings, zéro ligne et CHANGE_TRACKING</summary>
+            <p><strong>Le participant reste dans Fabric.</strong> S’il voit un avertissement, ouvrez le détail de la ligne. Lors de la répétition, l’erreur était <code>Insufficient privileges to operate on stream source without CHANGE_TRACKING enabled</code> : le rôle de connexion avait déjà SELECT et CREATE STREAM, mais le suivi des modifications n’était pas activé sur les tables source.</p>
+            <p><strong>À exécuter uniquement par le propriétaire des tables Snowflake</strong>, avant le lab de préférence. Adaptez la base si la fiche du groupe en indique une autre ; ne donnez ni ACCOUNTADMIN ni la propriété des tables au rôle du participant ou de l’agent.</p>
+            <div class="codeblock"><div class="codebar"><span>SQL · Organisateur / propriétaire Snowflake</span><button class="copy" type="button" data-copy="mirror-change-tracking">Copier</button></div><pre id="mirror-change-tracking"><code>ALTER TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.SALES_TARGET_RATE
+  SET CHANGE_TRACKING = TRUE;
+ALTER TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.DIM_PRODUCT
+  SET CHANGE_TRACKING = TRUE;
+
+SHOW TABLES LIKE 'SALES_TARGET_RATE'
+  IN SCHEMA RETAIL_CROSS_LAB_KIT_V2.KIT;
+SHOW TABLES LIKE 'DIM_PRODUCT'
+  IN SCHEMA RETAIL_CROSS_LAB_KIT_V2.KIT;</code></pre></div>
+            <ol>
+              <li>Dans chacun des deux résultats SHOW TABLES, vérifiez <strong>change_tracking = ON</strong>.</li>
+              <li>Revenez au <strong>miroir du groupe concerné</strong> dans Fabric et sélectionnez <strong>Refresh</strong>. Si l’ancienne erreur persiste après la correction, sélectionnez <strong>Stop replication</strong>, attendez l’arrêt effectif, puis <strong>Start replication</strong>. Cette relance a été nécessaire pendant la répétition.</li>
+              <li>Contrôlez de nouveau chaque table, ses 24/6 lignes et sa date de synchronisation ; rejouez les trois SELECT. Ne supprimez ni le miroir ni les tables pour contourner l’incident.</li>
+            </ol>
+            <p>Pour une autre erreur, conservez son texte et faites vérifier le droit ou la politique concernés. Ne modifiez pas les règles réseau, les restrictions de staging ou les privilèges globaux au hasard.</p>
+          </details>
+          <p class="result"><strong>Fin de la partie Fabric :</strong> vous avez observé les ventes, vérifié l’agent sur ces faits et rendu les objectifs Snowflake lisibles dans Fabric. Passez maintenant dans Snowsight avec le SE Snowflake.</p>
         </section>
 
         <section id="rti-snowflake-lab">
-          <h2>2. Lire les données RTI dans Snowflake <span class="meta">· 25 min</span></h2>
+          <h2>2. Snowsight : lire les ventes Fabric dans Snowflake <span class="meta">· 25 min</span></h2>
           <p><strong>Aux commandes : SE Snowflake.</strong> Le SE Microsoft retrouve la source OneLake et compare les événements avec vous.</p>
-          <p>Vous allez créer le catalogue, le volume de lecture et les trois tables Snowflake. Les raccourcis OneLake vus à la partie 1 existent déjà.</p>
+          <h3>Découvrir les références et retrouver les objectifs</h3>
+          <ol>
+            <li>Ouvrez le lien <strong>Snowsight</strong> de la fiche, puis <strong>Data → Databases → base du kit → KIT</strong> : les références sont déjà chargées.</li>
+            <li>Prévisualisez <strong>DIM_STORE</strong> et <strong>DIM_PRODUCT</strong> pour retrouver les mêmes magasins et produits.</li>
+            <li>Dans <strong>SALES_TARGET_RATE</strong>, retrouvez les objectifs de <strong>LIL</strong> pour <strong>CAMP_LILLE_20261215</strong> et comparez les six lignes aux valeurs lues dans Fabric.</li>
+            <li>Repérez <strong>SALES_HISTORY_HOURLY</strong> et <strong>CAMPAIGN</strong> : ces tables apportent l’historique et le brief de campagne ; elles ne sont pas incluses dans le miroir à deux tables.</li>
+          </ol>
+          <p>Vous allez maintenant créer le catalogue, le volume de lecture et les trois tables Snowflake. Les raccourcis OneLake vus à la partie 1 existent déjà.</p>
           <p><strong>But métier :</strong> retrouver dans Snowflake les mêmes ventes observées dans Fabric, pas une seconde version des faits.</p>
           <p>Les événements passent par <strong>Eventstream → Eventhouse → OneLake → Snowflake</strong> : vous ne créez pas de connecteur direct entre Eventstream et Snowflake.</p>
           <h3>Ouvrir une feuille SQL et créer le catalogue</h3>
@@ -258,44 +322,8 @@ SELECT * FROM RETAIL_EVENTS_ONELAKE LIMIT 10;</code></pre></div>
           <p class="warning note">Si un objet existe déjà, arrêtez et appelez l’organisateur. Ne le supprimez pas et ne le remplacez pas.</p>
         </section>
 
-        <section id="snowflake-mirroring">
-          <h2>3. Répliquer les objectifs Snowflake dans Fabric <span class="meta">· 15 min</span></h2>
-          <p><strong>Aux commandes : SE Microsoft.</strong> Le SE Snowflake vérifie avec vous la base et les deux tables sélectionnées.</p>
-          <p>Vous allez créer une <strong>base miroir</strong> de deux tables natives déjà chargées dans Snowflake. Cette réplication apporte les objectifs au Data Agent ; elle ne recopie pas les ventes Fabric de la partie 2.</p>
-          <p><strong>But métier :</strong> apporter la cible manquante pour vérifier si Lille est réellement en retard, sur la durée étudiée.</p>
-          <h3>Créer la base miroir</h3>
-          <ol>
-            <li>Revenez au <strong>workspace Fabric du groupe</strong>. Sélectionnez <strong>Create</strong>, puis <strong>Mirrored Snowflake</strong>.</li>
-            <li>Saisissez le nom réservé sur la fiche, par exemple <code>RetailSnowflake_G01</code>, puis sélectionnez <strong>Create</strong>.</li>
-            <li>Choisissez la <strong>connexion Snowflake de mirroring</strong> indiquée sur la fiche, puis la base du kit, par exemple <code>RETAIL_CROSS_LAB_KIT_V2</code>.</li>
-            <li>Dans <strong>Configure mirroring</strong>, désactivez <strong>Mirror all data</strong>. Dans le schéma <strong>KIT</strong>, cochez uniquement <strong>SALES_TARGET_RATE</strong> et <strong>DIM_PRODUCT</strong>.</li>
-            <li>Sélectionnez <strong>Connect</strong>, confirmez le nom du miroir, puis <strong>Create mirrored database</strong>.</li>
-          </ol>
-          <p class="note"><strong>Ne sélectionnez pas les tables Iceberg RTI.</strong> Excluez <code>RETAIL_EVENTS_ONELAKE</code>, <code>RETAIL_CATALOG_ONELAKE</code> et <code>RETAIL_STOCK_ONELAKE</code> : elles viennent déjà de Fabric. L’historique et les autres tables restent facultatifs.</p>
-          <p class="result"><strong>Résultat attendu :</strong> la base miroir est créée et la réplication des deux tables démarre. Si la connexion fournie est absente ou refusée, appelez l’organisateur ; ne créez pas de nouveaux identifiants.</p>
-
-          <h3>Contrôler la réplication et lire les tables</h3>
-          <ol>
-            <li>Dans la base miroir, ouvrez <strong>Monitor replication</strong>. Attendez l’état <strong>Running</strong> pour les deux tables et une date dans <strong>Last refresh</strong> ; actualisez le panneau si nécessaire.</li>
-            <li>Sélectionnez <strong>SQL analytics endpoint</strong>, puis <strong>New SQL query</strong>. Exécutez :
-              <div class="codeblock"><div class="codebar"><span>T-SQL · Fabric</span><button class="copy" type="button" data-copy="check-mirror">Copier</button></div><pre id="check-mirror"><code>SELECT COUNT(*) AS OBJECTIFS FROM [KIT].[SALES_TARGET_RATE];
-SELECT COUNT(*) AS PRODUITS FROM [KIT].[DIM_PRODUCT];
-
-SELECT SKU, TARGET_UNITS_PER_MINUTE, PLANNED_DISCOUNT_BPS
-FROM [KIT].[SALES_TARGET_RATE]
-WHERE STORE_ID = 'LIL'
-  AND CAMPAIGN_ID = 'CAMP_LILLE_20261215'
-ORDER BY SKU;</code></pre></div>
-            </li>
-            <li>Comparez les résultats avec les aperçus Snowflake de la partie 1.</li>
-          </ol>
-          <p class="result"><strong>Résultat attendu :</strong> 24 objectifs, 6 produits et 6 objectifs pour Lille. Leurs valeurs correspondent à Snowflake.</p>
-          <p class="note"><strong>Attente indicative :</strong> la documentation propose de vérifier après 2 à 5 minutes, sans garantie. Tant que les tables ne sont pas interrogeables, n’ajoutez pas une source supposée prête à l’agent. Mirroring utilise du staging et du compute Snowflake ; ce n’est ni une lecture sans copie ni une promesse de gratuité.</p>
-          <p class="meta">Préparation organisateur nécessaire : rôle Snowflake autorisé à créer des streams, lire/lister/décrire ces tables, réseau, warehouse et capacité existants. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, la storage integration autorisée doit déjà être préparée ; ne contournez pas cette politique.</p>
-        </section>
-
         <section id="agents">
-          <h2>4. Ajouter la source et interroger les deux agents <span class="meta">· 25 min</span></h2>
+          <h2>3. Ajouter la source et interroger les deux agents <span class="meta">· 25 min</span></h2>
           <p><strong>Aux commandes : SE Microsoft pour le Data Agent, puis SE Snowflake pour Cortex.</strong> Les deux agents existent déjà ; seul l’ajout du miroir reste à faire.</p>
           <h3>Ajouter la base miroir au Data Agent existant</h3>
           <figure class="screenshot">
@@ -304,7 +332,7 @@ ORDER BY SKU;</code></pre></div>
           </figure>
           <ol>
             <li>Ouvrez <strong>Retail Live Analyst</strong> en mode édition depuis le workspace du groupe. <strong>Conservez sa source KQL existante</strong> et ses fonctions publiées, notamment <code>RetailSales()</code>.</li>
-            <li>Dans <strong>Explorer</strong>, sélectionnez <strong>Add sources</strong>. Dans le catalogue OneLake, choisissez la <strong>base miroir créée en partie 3</strong>, puis <strong>Add</strong>.</li>
+            <li>Dans <strong>Explorer</strong>, sélectionnez <strong>Add sources</strong>. Dans le catalogue OneLake, choisissez la <strong>base miroir créée en partie 1</strong>, puis <strong>Add</strong>.</li>
             <li>Dépliez cette nouvelle source et cochez uniquement <strong>KIT.SALES_TARGET_RATE</strong> et <strong>KIT.DIM_PRODUCT</strong>. Si elles n’apparaissent pas, ouvrez le menu <strong>… → Refresh</strong> de la source, puis vérifiez de nouveau.</li>
             <li>Dans <strong>Agent instructions</strong>, conservez les consignes de lecture seule et de fiabilité. Si une ancienne consigne interdit tout objectif Snowflake, actualisez ce seul périmètre : les objectifs du miroir sont désormais disponibles, pas l’historique non répliqué. Ajoutez ensuite :
               <div class="codeblock"><div class="codebar"><span>Instructions complémentaires</span><button class="copy" type="button" data-copy="agent-instructions">Copier</button></div><pre id="agent-instructions">Pour les ventes, conserve la source KQL et les fonctions publiées, notamment RetailSales().
@@ -356,7 +384,7 @@ Cite les sources et la période. Ne suppose pas que l'historique Snowflake est d
         </section>
 
         <section id="restitution">
-          <h2>5. Comparer et restituer <span class="meta">· 10 min</span></h2>
+          <h2>4. Comparer et restituer <span class="meta">· 10 min</span></h2>
           <ol>
             <li>Montrez le même événement Fabric lu dans Snowflake, puis les objectifs Snowflake répliqués dans Fabric.</li>
             <li>Montrez une requête du Data Agent sur la nouvelle source miroir et les contributions sourcées des agents.</li>
