@@ -15,6 +15,8 @@ dans ce depot, sans archive ZIP.
 - [Presentation existante du lab](https://retail-simulator-swc-412553.azurewebsites.net/labs/Track-1-Retail-Fabric-Snowflake.html)
   (distincte du nouveau tutoriel, non refondue ici).
 - [Donnees synthetiques](data/) et [scripts SQL Snowflake](sql/).
+- [Preparation Cortex reproductible](CORTEX_PREPARATION.md) : creation SQL de
+  l'agent, controles sans inference et recette conversationnelle separee.
 
 Pour recuperer les fichiers directement :
 
@@ -85,6 +87,10 @@ est distinct du parcours principal : il n'est pas une seconde methode obligatoir
   du run reel, analyses et controles.
 - `sql/08_prepare_cortex_native.sql` : **avant le lab**, deux semantic views
   sur les seules tables natives pour les outils Analyst de Cortex Agent.
+- `sql/09_create_cortex_agent.sql` : definition de l'agent natif et de ses deux
+  outils Analyst, sans appel au modele ni changement de politique regionale.
+- `sql/10_validate_cortex_preparation.sql` : controles SQL et metadonnees sans inference.
+- `CORTEX_PREPARATION.md` : ordre d'installation, resultats attendus et limites.
 - `docs/assets/mcd-retail-snowflake.svg` et `.excalidraw` : MCD des cinq CSV,
   rendu et source editable, integres avant l'installation dans la preparation.
 - `data_contract.json` : dates, grains et limites.
@@ -101,9 +107,13 @@ les sources autorisees et leur contrat. Tester avec les comptes participants.
 L'acces administrateur seul ne prouve pas l'acces des participants.
 
 **Cortex Agent doit etre cree, configure et teste AVANT le lab par le SE Snowflake.**
-Apres `01` et `02`, executer `08` (semantic views natives), creer l'agent dans
-Snowsight, ajouter les deux outils Analyst sur le warehouse existant, puis
-tester objectifs et historique sous l'identite participante.
+Apres `01` et `02`, executer `08` (semantic views natives), puis `09`
+(agent et deux outils Analyst sur le warehouse existant) et `10`
+(controles sans inference). La [procedure Cortex](CORTEX_PREPARATION.md)
+detaille l'adaptation des noms et les validations. La creation manuelle dans
+Snowsight reste possible ; choisir une seule methode pour ne pas creer de doublon.
+Tester ensuite objectifs et historique sous l'identite participante,
+uniquement apres autorisation du cout et de la residence des traitements.
 Le [pas-a-pas Cortex](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex)
 donne les menus, roles, noms, questions et resultats attendus.
 Le script `08` ne cree ni agent ni objet externe RTI : ne pas executer `00`
@@ -139,9 +149,10 @@ sur une fiche d'acces privee.
    pas de `CREATE OR REPLACE`, de suppression ou de modification d'un ancien lab.
 3. Dans Snowsight, ouvrir le stage interne `KIT_FILES` et televerser les cinq
    fichiers `data/*.csv` a sa racine, sans renommer ni compresser. Executer `02`.
-4. Executer `08_prepare_cortex_native.sql`, creer Cortex Agent avec les deux
-   semantic views comme outils Analyst, puis tester sous l'identite participante.
-   Attendu : 6 objectifs Lille/remise 10%, historique 210240 lignes.
+4. Executer `08_prepare_cortex_native.sql`, puis `09_create_cortex_agent.sql`
+   et `10_validate_cortex_preparation.sql`. Apres autorisation, tester l'agent
+   sous l'identite participante. Attendu : 6 objectifs Lille/remise 10%,
+   historique 210240 lignes. Les scripts ne lancent aucun appel au modele.
 
 Cette preparation doit etre terminee avant le lab. Les fichiers CSV restent
 dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier.
