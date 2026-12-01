@@ -6,7 +6,8 @@
   <title>Préparer le kit Snowflake · Lab Fabric × Snowflake</title>
   <style>
     :root{font-family:Segoe UI,Arial,sans-serif;color:#17233a;background:#f4f7fb}*{box-sizing:border-box}main{max-width:1100px;margin:36px auto;padding:24px}h1{font-size:clamp(32px,5vw,48px);line-height:1.15}h2{margin-top:42px}h3{margin-top:24px}p,li{line-height:1.7}li+li{margin-top:8px}a{color:#174fb5}.eyebrow{font-weight:700;color:#2459c4;letter-spacing:.08em}.note,section{background:white;border:1px solid #dce4ef;border-radius:14px;padding:24px;margin-top:24px}pre{background:#15233d;color:#eef4ff;padding:20px;border-radius:10px;overflow:auto;white-space:pre-wrap}code{font-family:Consolas,monospace}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dce4ef}th{background:#eef3fb}.warning{border-left:5px solid #b87100}.links{display:flex;flex-wrap:wrap;gap:20px}@media print{body{background:white}main{margin:0;padding:0}section{break-inside:avoid}a{color:inherit}}
-    .mcd-scroll{overflow-x:auto;background:#fff}.mcd-scroll img{display:block;width:100%;height:auto}figure{margin:18px 0 0}figcaption{font-size:13px;line-height:1.6;margin-top:12px;color:#41516a}figcaption a{white-space:nowrap}@media(max-width:700px){.mcd-scroll img{min-width:900px}}
+    .mcd-scroll{overflow-x:auto;background:#fff}.mcd-scroll img{display:block;width:100%;height:auto}.screenshot img{display:block;max-width:100%;height:auto}figure{margin:18px 0 0}figcaption{font-size:13px;line-height:1.6;margin-top:12px;color:#41516a}figcaption a{white-space:nowrap}@media(max-width:700px){.mcd-scroll img{min-width:900px}}
+    code{overflow-wrap:anywhere}
   </style>
 </head>
 <body>
@@ -14,7 +15,7 @@
   <p class="eyebrow">AVANT LE LAB · GUIDE DU SE SNOWFLAKE</p>
   <h1>Installer le kit Snowflake.<br>Livrer un lab prêt à travailler.</h1>
   <p>Ce guide s’adresse au SE qui prépare l’atelier, <strong>pas au binôme pendant les 90 minutes</strong>. Charger le contexte et préparer Cortex Agent côté Snowflake. Les assets Fabric sont déjà disponibles dans l’environnement de prérequis. Le binôme réalisera les connexions et le mirroring ; il n’aura ni CSV à charger, ni identité ou infrastructure à créer.</p>
-  <nav class="links"><a href="index.html">Les deux guides</a><a href="#mcd">MCD du kit</a><a href="#cortex">Cortex avant le lab</a><a href="participant.html">Parcours du binôme</a><a href="https://github.com/marc-hadjeje/lab-snowflake">Dépôt du kit</a></nav>
+  <nav class="links"><a href="index.html">Les deux guides</a><a href="#mcd">MCD du kit</a><a href="#cortex">Cortex avant le lab</a><a href="#foundry">Foundry / Fabric IQ</a><a href="#oauth-cortex">OAuth Cortex</a><a href="participant.html">Parcours du binôme</a><a href="https://github.com/marc-hadjeje/lab-snowflake">Dépôt du kit</a></nav>
   <div class="note warning"><strong>Deux validations distinctes.</strong> Le kit de références peut être installé alors que le lab n’est pas encore prêt. Vérifier les données et Cortex sous le compte participant ; leur installation ne prouve pas les connexions du lab.</div>
 
   <section id="mcd">
@@ -101,12 +102,12 @@ SELECT * FROM LAB_RUN;</code></pre>
 
     <h3>Créer l’agent et ajouter les deux outils Analyst</h3>
     <ol>
-      <li>Dans Snowsight : <strong>AI &amp; ML → Agents → Create agent</strong>. Renseignez la base et le schéma du kit, l’<strong>Agent object name</strong> réservé (exemple <code>RETAIL_CORTEX_G01</code>) et le <strong>Display name</strong>, puis <strong>Create agent</strong>.</li>
+      <li>Dans Snowsight : <strong>AI → Agent Studio</strong> (ou <strong>AI &amp; ML → Agents</strong> selon l’interface), puis <strong>Create agent</strong>. Renseignez la base et le schéma du kit, l’<strong>Agent object name</strong> réservé (exemple <code>RETAIL_CORTEX_G01</code>) et le <strong>Display name</strong>, puis <strong>Create agent</strong>. Autre méthode, à ne pas cumuler : le script <code>09_create_cortex_agent.sql</code>.</li>
       <li>Dans <strong>Configuration → Tools → Cortex Analyst → + Add</strong>, choisissez <strong>Semantic view → RETAIL_TARGETS_NATIVE</strong>, le <strong>Warehouse</strong> existant et le <strong>Query timeout</strong> approuvé (exemple : 60 secondes). Décrivez « objectifs synthétiques par minute, pas ventes live », puis <strong>Add</strong>.</li>
       <li>Ajoutez de même <strong>RETAIL_HISTORY_NATIVE</strong>, décrit comme « historique synthétique horaire, pas ventes live ».</li>
       <li>Dans <strong>Orchestration</strong>, conservez le modèle autorisé par le compte et sa politique régionale. Copiez le <strong>MODE INITIAL</strong> de <code>CORTEX_INSTRUCTIONS.txt</code> dans les instructions de planification/réponse, définissez les limites approuvées, puis <strong>Save</strong>.</li>
     </ol>
-    <p><strong>Résultat attendu :</strong> l’agent a deux outils Analyst sur le warehouse prévu, sans Search, MCP ou orchestrateur externe à ajouter.</p>
+    <p><strong>Résultat attendu :</strong> l’agent natif a deux outils Analyst sur le warehouse prévu, sans Cortex Search ni appel à un agent externe. Son exposition à Foundry par un serveur MCP est une <a href="#oauth-cortex">étape distincte</a> ; elle n’ajoute pas de boucle de retour vers Foundry.</p>
 
     <h3>Tester sous l’identité qui sera utilisée pendant le lab</h3>
     <ol>
@@ -117,7 +118,87 @@ SELECT * FROM LAB_RUN;</code></pre>
       <li>Conservez le lien de l’agent et la preuve du test : rôle, warehouse, heure, outils, requêtes et résultats. Le statut reste <strong>NON TESTÉ</strong> tant que ces preuves manquent.</li>
     </ol>
     <p><strong>Frontière pendant le lab :</strong> Cortex apporte le contexte natif déjà testé ; le Data Agent Fabric recevra le miroir Snowflake et conservera les fonctions de ventes <code>RetailSales()</code>. Un éventuel outil Cortex live ne peut être raccordé qu’après la connexion RTI de l’exercice 2 et reste facultatif.</p>
+    <p class="note"><strong>Référence payante, 1er décembre 2026 :</strong> deux réponses d’objectifs Cortex ont réussi via Foundry / OAuth, après un premier échec de permissions corrigé. Les six rythmes correspondent au CSV ; les 210 240 lignes d’historique sont vérifiées en SQL seulement. L’ancien refus du compte trial (<code>399504</code>) n’est pas le statut du compte payant. Ces résultats ne valident pas les identités participantes.</p>
     <p class="meta">Références : <a href="https://docs.snowflake.com/en/sql-reference/sql/create-semantic-view">semantic views</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-manage">création, outils et test Cortex</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-setup">rôles et autorisations</a>.</p>
+  </section>
+  <section id="foundry">
+    <h2>6. Préparer l’extension Foundry avec Fabric IQ natif</h2>
+    <p><strong>Responsable : organisateur Microsoft, avec le SE Snowflake pour OAuth.</strong> Extension hors des 90 minutes. Elle conserve les données dans leurs plateformes, mais leurs réponses, requêtes et citations sont transmises à Foundry pour synthèse. <strong>Fabric IQ est en preview</strong> : ce montage de démonstration n’est pas une garantie de service de production.</p>
+    <h3>Choisir les identités, le modèle et les sources</h3>
+    <ol>
+      <li>Ouvrir <a href="https://ai.azure.com/">Microsoft Foundry</a> avec le compte organisateur autorisé. Sélectionner explicitement le projet de test <code>proj-crosslab-test</code> dans la ressource de la fiche privée, pas le projet participant proposé par défaut.</li>
+      <li>Réutiliser le déploiement <strong>gpt-5-nano-crosslab</strong>, GPT-5 nano en <strong>DataZoneStandard Europe, 5 000 tokens/minute</strong>. C’est une allocation de débit, pas un plafond de dépense ; aucune augmentation de capacité ni substitution de modèle n’est prévue.</li>
+      <li>Vérifier que <strong>Retail Live Analyst</strong> est publié, et que l’utilisateur a les licences et permissions de lecture de l’agent <strong>et de ses sources</strong>. Un droit de projet Foundry ne donne pas les droits Fabric. La connexion retenue réutilise le contexte Entra utilisateur (<code>UserEntraToken</code>) ; ne pas lui substituer une identité managée et des droits plus larges.</li>
+      <li>Conserver le warehouse Snowflake existant et son dimensionnement. Valider séparément les coûts Cortex et les frontières de traitement : Foundry Europe ne suffit pas à garantir la résidence de la chaîne. Cortex reste <strong>ANY_REGION</strong> dans la référence ; aucune modification globale n’est autorisée par ce tutoriel. Examiner aussi les réglages cross-geo du Data Agent.</li>
+    </ol>
+    <h3>Raccorder le Data Agent par le connecteur natif</h3>
+    <ol>
+      <li>Dans l’agent Foundry : <strong>Tools → Add → Browse all tools → Fabric IQ → Add tool</strong>. Autre point d’entrée pour préparer la connexion : <strong>Build → Tools → Connect a tool → Fabric IQ (OneLake Catalog)</strong>.</li>
+      <li>Ouvrir <strong>OneLake Catalog</strong>, filtrer sur <strong>Data agent</strong>, sélectionner l’agent publié du workspace de la fiche, puis <strong>Add</strong>. Réutiliser la connexion Entra utilisateur existante si elle cible exactement cette source.</li>
+      <li>Vérifier la carte <strong>Fabric IQ (OneLake Catalog)</strong>. Ne pas ajouter le même endpoint comme outil MCP générique et ne pas sélectionner une ancienne version conservant cette configuration.</li>
+      <li>Si la connexion est préparée par SDK, utiliser <code>FabricIQPreviewTool</code> (présent dans <code>azure-ai-projects 2.6.1</code>), soit le type <code>fabric_iq_preview</code>. Fournir l’<strong>ID ARM complet de la connexion du projet</strong> et l’URL publiée du Data Agent ; conserver <code>require_approval="always"</code>. Ce type ne possède pas de champ <code>allowed_tools</code> : borner les outils exposés par la source. La référence n’en expose qu’un, en lecture seule.</li>
+      <li>Pour une découverte directe, utiliser l’<code>auth.audience</code> retourné par Fabric, pas une audience devinée. Dans la référence Data Agent, il s’agit de <code>https://api.fabric.microsoft.com/</code>. La présence de <code>mcp_call</code> ou d’une approbation MCP dans la trace est normale : le protocole interne reste MCP, l’intégration Foundry est native.</li>
+    </ol>
+    <figure class="screenshot">
+      <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/fabric-iq" target="_blank" rel="noopener"><img src="https://learn.microsoft.com/en-us/azure/foundry/agents/media/tools/fabric-iq/select-fabric-iq-tool.png" alt="Capture produit Microsoft Learn montrant la sélection de l’outil natif Fabric IQ dans Foundry ; illustration documentaire, pas le projet du lab." width="656" height="803" loading="lazy" decoding="async"></a>
+      <figcaption><strong>Capture produit de la documentation Microsoft Learn</strong>, chargée depuis Microsoft : repère pour sélectionner le connecteur. Ce n’est ni notre projet ni une preuve d’exécution. <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/fabric-iq">Source et procédure officielle</a>.</figcaption>
+    </figure>
+    <figure class="screenshot">
+      <a href="assets/retail-foundry-fabric-iq-native.png" target="_blank" rel="noopener"><img src="assets/retail-foundry-fabric-iq-native.png" alt="Capture réelle de la version 8 du lab : Cortex Snowflake en MCP et Fabric IQ OneLake Catalog natif, URL privée masquée." width="565" height="133" loading="lazy" decoding="async"></a>
+      <figcaption><strong>Notre configuration réelle</strong>, routeur v8, 1er décembre 2026. Image recadrée, URL du compte Snowflake masquée. Les deux cartes sont natives de l’interface ; aucune réponse ou interface n’a été reconstituée.</figcaption>
+    </figure>
+  </section>
+
+  <section id="oauth-cortex">
+    <h2>7. Exposer uniquement Cortex et préparer OAuth</h2>
+    <p><strong>Responsable : SE Snowflake avec le rôle de préparation approuvé.</strong> Les scripts 08 à 10 ne réalisent pas cette connexion. Les objets de test existent dans la référence : <strong>ne pas les recréer</strong>. Pour un nouveau groupe, réserver des noms et adapter tous les placeholders ci-dessous avant une exécution autorisée.</p>
+    <h3>Un serveur MCP, un outil métier, aucun SQL libre</h3>
+    <pre><code>CREATE MCP SERVER &lt;BASE&gt;.&lt;SCHEMA&gt;.&lt;MCP_SERVER_GROUPE&gt;
+  FROM SPECIFICATION $$
+  tools:
+    - title: "Retail Cortex reference"
+      name: "retail-cortex-reference"
+      type: "CORTEX_AGENT_RUN"
+      identifier: "&lt;BASE&gt;.&lt;SCHEMA&gt;.&lt;AGENT_GROUPE&gt;"
+      description: "Objectifs et historique synthetiques natifs, pas ventes live."
+  $$;</code></pre>
+    <p>Ne pas ajouter <code>OR REPLACE</code>, <code>IF NOT EXISTS</code> pour masquer une collision, <code>SYSTEM_EXECUTE_SQL</code> ou une sélection de tous les agents. Snowflake peut annoncer des outils auxiliaires de statut, résultat et annulation ; l’allowlist du routeur n’autorise que <strong>retail-cortex-reference</strong>. Les annotations « read-only » ne constituent pas une autorisation : les grants font foi.</p>
+    <div class="table-wrap"><table><thead><tr><th>Portée du rôle dédié</th><th>Droits minimaux de la référence</th></tr></thead><tbody>
+      <tr><td>Compute et objets</td><td>USAGE sur le warehouse existant, la base, le schéma, l’agent Cortex et le serveur MCP.</td></tr>
+      <tr><td>Deux semantic views</td><td>SELECT sur RETAIL_TARGETS_NATIVE et RETAIL_HISTORY_NATIVE.</td></tr>
+      <tr><td>Cinq tables exactes</td><td>SELECT sur CAMPAIGN, SALES_TARGET_RATE, DIM_STORE, DIM_PRODUCT et SALES_HISTORY_HOURLY : le SQL produit par Analyst a utilisé ces objets physiques.</td></tr>
+      <tr><td>Fonctions Cortex</td><td>Rôles de base SNOWFLAKE.CORTEX_AGENT_USER et SNOWFLAKE.CORTEX_ANALYST_USER, approuvés par l’administrateur.</td></tr>
+    </tbody></table></div>
+    <p>La référence compte <strong>14 grants explicites</strong>. Aucun DML, ALL/FUTURE grant, changement de rôle par défaut ou déblocage de rôle administrateur. Vérifier les droits avec l’utilisateur du consentement, pas seulement avec le propriétaire des objets.</p>
+    <h3>Connexion OAuth personnalisée et consentement personnel</h3>
+    <ol>
+      <li>Faire préparer une <strong>security integration OAuth custom confidentielle</strong>, initialement désactivée, et la connexion de projet Foundry à l’aide du parcours organisateur. Le rôle autorisé est le rôle dédié à ce périmètre, pas ACCOUNTADMIN.</li>
+      <li>Dans l’assistant de connexion Foundry, relever l’<strong>URL de callback effectivement générée</strong>. La faire enregistrer exactement dans l’intégration Snowflake, puis activer l’intégration après contrôle. Ne pas deviner le callback et ne pas réutiliser celui d’un autre projet.</li>
+      <li>Configurer <code>ALLOWED_ROLES_LIST</code> avec ce seul rôle, <code>OAUTH_USE_SECONDARY_ROLES=NONE</code> et <code>OAUTH_ANY_ROLE_MODE=DISABLE</code>. La référence utilise un accès de 600 secondes et un refresh de 86 400 secondes ; la politique approuvée de votre groupe prévaut.</li>
+      <li>Utiliser les endpoints Snowflake <code>https://&lt;org&gt;-&lt;account&gt;.snowflakecomputing.com/oauth/authorize</code> et <code>/oauth/token-request</code> pour les jetons et leur renouvellement. Le scope est <code>refresh_token session:role:&lt;ROLE_DEDIE&gt;</code>, pas le scope Microsoft <code>offline_access</code>. Le nom d’hôte utilise des tirets, pas des underscores.</li>
+      <li>Saisir les identifiants client uniquement dans le stockage sécurisé de la connexion Foundry. Ne mettre ni secret, JWT, refresh token, URL de consentement ou sortie de récupération de secrets dans le dépôt, une capture ou un prompt.</li>
+      <li>Raccorder le serveur <code>https://&lt;org&gt;-&lt;account&gt;.snowflakecomputing.com/api/v2/databases/&lt;BASE&gt;/schemas/&lt;SCHEMA&gt;/mcp-servers/&lt;MCP_SERVER_GROUPE&gt;</code>, restreindre les outils à <code>retail-cortex-reference</code> et conserver l’approbation par appel. Réaliser le consentement dans le navigateur officiel <strong>pour chaque utilisateur</strong> qui testera.</li>
+    </ol>
+    <p class="warning"><strong>Permission ≠ consentement.</strong> Les 45 comptes Entra et leurs droits Fabric / Foundry ne créent pas 45 utilisateurs Snowflake. L’accès plateforme, le rôle source et le consentement personnel doivent tous être vérifiés. Ne pas contourner une erreur avec une autre identité, un cookie copié ou un rôle plus large.</p>
+    <p>Références : <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp">serveur MCP Snowflake et sécurité</a> · <a href="https://docs.snowflake.com/en/user-guide/oauth-custom">OAuth custom Snowflake</a>.</p>
+  </section>
+
+  <section id="recette-foundry">
+    <h2>8. Vérifier sans surdéclarer la disponibilité</h2>
+    <ol>
+      <li>Conserver les preuves privées : version de l’agent, identité, outils, arguments, approvals, résultats, sources et horodatages. Configurer le raisonnement <strong>low</strong> dans la définition enregistrée, pas dans chaque requête à l’agent lié.</li>
+      <li>Exécuter séparément les <a href="participant.html#foundry">prompts Fabric, Cortex et croisé</a>, seulement après autorisation des coûts. Une seule contribution utile par spécialiste et par question ; un refus ou une donnée absente doit rester visible, sans réponse de secours inventée.</li>
+      <li>Vérifier les sémantiques : <code>RetailSales()</code> compte les tickets, <code>RetailSaleLines()</code> fournit les articles ; objectif en unités/minute, remise en BPS et montants en centimes EUR TTC. La date de début n’est pas déductible de l’identifiant de campagne. Ne pas créer de zéro implicite pour une ligne absente.</li>
+      <li>Pour une recette métier live, imposer le même run/version, une fenêtre d’au moins <strong>300 secondes</strong> et une fraîcheur maximale de <strong>120 secondes</strong>. Un appel technique réussi ou une archive ne valide pas ces contrôles.</li>
+      <li>Tester ensuite la première connexion et le MFA d’un utilisateur de chaque groupe, ses consentements personnels et un refus hors périmètre. Une absence d’accès ne se répare pas en faisant de tous les groupes des administrateurs de toutes les ressources.</li>
+    </ol>
+    <div class="table-wrap"><table><thead><tr><th>État au 1er décembre 2026</th><th>Statut</th><th>Identité et preuve</th><th>Reste à faire</th></tr></thead><tbody>
+      <tr><td>Fabric IQ natif, v8</td><td>READY WITH CAVEAT</td><td>Opérateur organisateur : un appel approuvé, PAR 2 / WEB 2 tickets sur 18:12:58–18:27:58 UTC, source RetailSales().</td><td>Recette avec les identités participantes.</td></tr>
+      <tr><td>Cortex OAuth / MCP</td><td>READY WITH CAVEAT</td><td>Opérateur organisateur : six objectifs puis une référence SKU ; deux réponses de données réussies, après un échec de permissions.</td><td>Historique conversationnel et identités participantes.</td></tr>
+      <tr><td>Routage croisé natif v8</td><td>NOT TESTED</td><td>Non rejoué. L’ancien exemple v7 en MCP générique était sous supervision.</td><td>Nouvelle conversation, deux sources et calcul signé correct, sans correction manuelle.</td></tr>
+      <tr><td>Dix projets participants / web / Copilot</td><td>NOT TESTED</td><td>Accès provisionnés, pas de déploiement du routeur ni de validation de ces expériences.</td><td>Déploiement approuvé, tests de persona et de refus avant ouverture.</td></tr>
+    </tbody></table></div>
+    <p><strong>L’atelier n’est pas déclaré prêt de bout en bout par cette mise à jour.</strong> Les captures illustrent la sélection produit et notre configuration réelle ; les chiffres archivés sont des données synthétiques, pas une preuve de fraîcheur du prochain atelier.</p>
   </section>
   <p style="margin-top:32px"><a href="participant.html"><strong>Ouvrir le tutoriel participant · 90 minutes →</strong></a></p>
 </main>

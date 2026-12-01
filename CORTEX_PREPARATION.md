@@ -110,16 +110,64 @@ Apres autorisation, tester dans une nouvelle conversation avec l'identite du lab
 
 Verifier les appels Analyst et les vrais resultats SQL, pas seulement la
 formulation de la reponse. La creation de l'agent, les controles SQL et le test
-conversationnel sont trois validations distinctes. Les controles SQL natifs
-ont ete executes dans un environnement de reference ; l'inference de cet
-environnement n'a pas ete lancee. Cela ne valide pas les comptes participants.
+conversationnel sont trois validations distinctes.
+
+### Etat mesure au 1er decembre 2026
+
+Dans le **compte payant de reference**, trois appels MCP Cortex ont ete
+executes via Foundry et OAuth : un echec initial de lecture des tables,
+puis deux reponses de donnees reussies (six objectifs LIL et reference SKU001).
+Les six rythmes ont ete compares au CSV. La correction a ajoute uniquement
+SELECT sur les cinq tables natives exactes : le SQL Analyst les utilise,
+et les SELECT sur les seules semantic views n'etaient pas suffisants.
+
+Les **210 240 lignes historiques sont verifiees en SQL**, pas encore par
+un nouvel appel conversationnel d'historique. L'ancien refus du compte trial
+`399504` ne decrit pas le compte payant. Aucun de ces tests organisateurs
+ne valide les identites participantes.
+
+## Extension Foundry : Fabric IQ natif et Cortex OAuth
+
+La [preparation illustree Foundry](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry)
+detaille le connecteur natif **Fabric IQ (OneLake Catalog)**, puis
+l'[exposition Cortex et OAuth](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#oauth-cortex).
+Ces etapes organisateurs sont distinctes des scripts 08 a 10 et hors des
+90 minutes. Ne pas ajouter Fabric comme outil MCP generique.
+
+- Reference Foundry : `retail-crosslab-router` **v8**, projet organisateur
+  explicitement selectionne, modele **GPT-5 nano**, deploiement
+  `gpt-5-nano-crosslab`, **DataZoneStandard Europe, 5 000 tokens/minute**.
+  Cette allocation n'est pas un budget financier.
+- Fabric IQ utilise le contexte utilisateur Entra ; la source publiee et
+  ses donnees doivent etre lisibles. Un appel natif v8 a reussi, avec une
+  approbation et sans correction de la reponse finale.
+- Cortex reste expose par un MCP Snowflake natif, outil unique
+  `retail-cortex-reference` de type `CORTEX_AGENT_RUN`, pas un executeur SQL
+  libre. Role dedie, 14 grants explicites, OAuth custom confidentiel avec
+  allowlist de ce seul role, sans roles secondaires ni changement de role.
+- Copier le callback effectivement genere dans Foundry ; ne jamais publier
+  secrets, jetons ou URL de consentement. Chaque utilisateur realise son
+  propre consentement et dispose des droits source.
+- La politique Cortex reste **ANY_REGION** : traitement possible hors Europe,
+  modele Cortex facture separement. Aucun changement de cette politique ni
+  nouveau modele n'est demande par cette documentation.
+- Le **scenario croise natif v8 reste NOT TESTED**. L'archive v7, Fabric en
+  MCP generique, etait une comparaison sous supervision ; elle ne prouve pas
+  le routage autonome actuel. Le routeur n'est pas replique dans les dix
+  projets participants ; MFA, consentements et isolation restent a verifier.
+
+Le [pas-a-pas et les prompts Foundry](https://marc-hadjeje.github.io/lab-snowflake/participant.html#foundry)
+separent les appels unitaires, la recette croisee a rejouer et les preuves
+historiques. Les captures distinguent la documentation produit de notre
+configuration reelle v8, avec l'URL privee du compte masquee.
 
 ## Suite du lab
 
 Continuer avec le [guide participant](https://marc-hadjeje.github.io/lab-snowflake/participant.html).
 La lecture OneLake, le miroir et l'extension du Fabric Data Agent restent
 les exercices du binome. Creer cet agent natif ne realise pas une connexion
-MCP avec Foundry, une jointure distribuee ni une orchestration entre agents.
+MCP avec Foundry, une jointure distribuee ni une orchestration entre agents :
+suivre la preparation specifique ci-dessus pour cette extension.
 
 References :
 [CREATE AGENT](https://docs.snowflake.com/en/sql-reference/sql/create-agent),

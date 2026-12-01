@@ -49,6 +49,7 @@
           <li><a href="#restitution">Comparer et restituer</a></li>
         </ol>
         <p style="margin-top:16px"><a href="#depannage">Dépannage et références</a></p>
+        <p><a href="#foundry">Extension : Foundry et Fabric IQ natif</a></p>
         <p><a href="#snowflake-onelake-native">Bonus : écriture native dans OneLake</a></p>
       </nav>
     </aside>
@@ -58,6 +59,7 @@
           <h1>Connecter les données Retail entre Fabric et Snowflake</h1>
           <p class="meta">Tutoriel participant · 90 minutes · Un SE Microsoft + un SE Snowflake</p>
           <p class="meta">Fabric et miroir 30 min · Snowsight 25 min · Agents 25 min · Restitution 10 min. Bonus natif hors chrono.</p>
+          <p class="meta">Mise à jour du 1er décembre 2026 : <a href="#foundry">extension Foundry avec Fabric IQ natif et Cortex OAuth</a>, hors des 90 minutes et préparée par les organisateurs.</p>
           <p>Commencez dans Fabric : observez les ventes de Lille, testez le Data Agent et répliquez les objectifs Snowflake. Passez ensuite dans Snowsight pour y lire les ventes Fabric. Vous rapprochez enfin les faits et les objectifs pour répondre à la question : <strong>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</strong></p>
         </header>
 
@@ -76,6 +78,7 @@
             <li><strong>Cortex Agent créé, configuré et testé avant le lab</strong> par le SE Snowflake sur les tables natives ; son lien est sur la fiche. Vous ne le construisez pas pendant les 90 minutes.</li>
             <li>Des accès déjà testés par l’organisateur. Si un lien ne s’ouvre pas, demandez son intervention ; ne reconfigurez ni compte ni droits.</li>
           </ul>
+          <p class="warning note"><strong>Accès préparés ≠ parcours validé.</strong> Le provisionnement global couvre 40 participants et 5 organisateurs, 11 groupes, 11 workspaces Fabric et 11 projets Foundry. Les participants sont <strong>Admin de leur propre workspace</strong> ; les organisateurs sont Admin des 11 workspaces. Dans Foundry, les groupes participants sont Project Manager de leur projet et Reader des métadonnées de la ressource parente. Aucun de ces droits ne crée un utilisateur Snowflake, ne donne un rôle administrateur Entra ou ne remplace le consentement OAuth. Les premières connexions, MFA et tests de refus entre groupes restent à vérifier. Les comptes et mots de passe sont remis séparément, jamais dans ce tutoriel public.</p>
           <p>Les exemples SQL utilisent <code>G01</code>, <code>COMPUTE_WH</code> et <code>RETAIL_CROSS_LAB_KIT_V2.KIT</code>. Remplacez-les par vos noms si différents, et remplacez les valeurs entre <code>&lt;…&gt;</code> dans le volume. <strong>Toutes les commandes utiles sont ci-dessous.</strong> Ne publiez pas vos valeurs privées.</p>
           <p class="note"><strong>Assets Fabric déjà disponibles dans l’environnement de prérequis.</strong> Le simulateur est déjà hébergé. Vous ne les déployez pas : vous les découvrez, puis exécutez une requête KQL et une première question à l’agent.</p>
         </section>
@@ -432,29 +435,21 @@ Pour une comparaison métier, exige le même run/version, une fenêtre d'au moin
           </ol>
           <p class="result"><strong>Résultat attendu :</strong> des faits de ventes sourcés, ou une limite explicite ; l’agent utilise les fonctions publiées, pas un accès supposé aux tables brutes.</p>
           <h3>Poser la même question métier à Cortex Agent</h3>
-          <p class="warning note"><strong>Limite constatée pendant la répétition :</strong> l’agent de test et ses deux vues natives ont été créés, mais son appel réel avec le rôle technique retourne <code>Access denied for trial accounts.</code> (code <code>399504</code>). Aucune réponse Cortex réussie n’est présentée ici. L’organisateur doit fournir un compte autorisant Cortex et valider le rôle participant avant l’atelier ; ne passez pas le compte en payant et ne changez pas ses droits pendant l’exercice.</p>
+          <p class="note"><strong>État au 1er décembre 2026 :</strong> sur le <strong>compte payant de référence</strong>, Cortex a réellement retourné les six objectifs de Lille et une référence LIL / SKU001 via Foundry avec OAuth. Trois appels MCP Cortex ont été exécutés : deux réponses de données réussies et un échec initial de lecture des tables, corrigé. Cela ne valide ni le rôle de votre groupe ni une réponse conversationnelle sur l’historique. L’ancien compte d’essai reste un cas distinct : il avait refusé l’inférence avec <code>Access denied for trial accounts.</code> (<code>399504</code>). Ne changez ni facturation ni droits pendant l’exercice.</p>
           <ol>
             <li>Après confirmation de l’organisateur, ouvrez le lien <strong>Cortex Agent du groupe</strong> et démarrez une nouvelle conversation. Dans la nouvelle navigation Snowsight, les agents sont sous <strong>AI → Agent Studio</strong> ; l’accès à une liste d’agents ne prouve pas le droit de les exécuter.</li>
             <li>Commencez par un contrôle simple :
               <div class="codeblock"><div class="codebar"><span>Message · Contrôle des outils natifs Cortex</span><button class="copy" type="button" data-copy="cortex-native-check">Copier</button></div><pre id="cortex-native-check">Exécute tes outils natifs : donne les 6 objectifs de Lille pour CAMP_LILLE_20261215, avec rythme par minute et remise BPS par SKU ; puis compte les lignes de l'historique horaire, pas les unités vendues. Cite les sources et le SQL réellement exposé par les outils. Rappelle que l'historique est synthétique et n'est pas le flux live.</pre></div>
-              <p class="result"><strong>Attendu, à valider sur le compte compatible :</strong> les mêmes 6 objectifs que dans Snowsight et 210 240 lignes historiques. Vérifiez les appels aux vues <code>RETAIL_TARGETS_NATIVE</code> et <code>RETAIL_HISTORY_NATIVE</code>, pas seulement le texte de la réponse.</p>
+              <p class="result"><strong>Attendu :</strong> les mêmes 6 objectifs que dans Snowsight et 210 240 lignes historiques. Les six rythmes ont été vérifiés via Cortex dans la référence payante ; les 210 240 lignes ont été contrôlées en SQL, pas encore par un nouvel appel conversationnel d’historique. Vérifiez vos propres appels à <code>RETAIL_TARGETS_NATIVE</code> et <code>RETAIL_HISTORY_NATIVE</code>, pas seulement le texte de la réponse.</p>
             </li>
             <li>Envoyez ce message avec le même contexte :
               <div class="codeblock"><div class="codebar"><span>Message · Cortex Agent</span><button class="copy" type="button" data-copy="snowflake-prompt">Copier</button></div><pre id="snowflake-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur le run/version et la période UTC joints ? Vérifie d'abord si cet écart est vérifiable avec tes outils. Donne les objectifs écoulés de Lille par SKU pour CAMP_LILLE_20261215 et le contexte historique comparable. Cite les tables et unités. Si tes outils ne donnent pas accès aux ventes live, indique-le sans inventer d'écart ni de cause.</pre></div>
             </li>
           </ol>
-          <p class="result"><strong>Résultat attendu après levée du blocage :</strong> des objectifs et un historique natifs sourcés. L’agent Cortex préparé sur les seules données natives ne prouve pas l’écart live ; le Data Agent Fabric peut utiliser ventes KQL et objectifs miroir. Comparez les sources et les limites, pas seulement la formulation des réponses.</p>
+          <p class="result"><strong>Résultat attendu avec votre identité autorisée :</strong> des références natives sourcées, ou une limite explicite. Cortex préparé sur les seules données natives ne prouve pas l’écart live ; le Data Agent Fabric peut utiliser ventes KQL et objectifs miroir. Comparez les sources et les limites, pas seulement la formulation des réponses.</p>
           <p class="note"><strong>Si Cortex reste bloqué :</strong> notez le volet agent « non validé », conservez les lectures SQL natives de la partie 2 et poursuivez la restitution en distinguant clairement SQL exécuté et appel d’agent refusé. Ne remplacez pas ce test par une réponse inventée. La préparation des vues reste décrite dans le <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/08_prepare_cortex_native.sql" target="_blank" rel="noopener">script organisateur 08</a>.</p>
           <h3>Facultatif : faire répondre les deux agents dans l’hôte commun</h3>
-          <p>Seulement si cet hôte est fourni et validé par l’organisateur ; ne le configurez pas pendant le lab.</p>
-          <ol>
-            <li>Ouvrez le lien <strong>Hôte commun</strong> de la fiche et démarrez une nouvelle conversation.</li>
-            <li>Envoyez la question métier avec le même contexte :
-              <div class="codeblock"><div class="codebar"><span>Message · Hôte commun</span><button class="copy" type="button" data-copy="joint-prompt">Copier</button></div><pre id="joint-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur le run/version et la période UTC joints ? Vérifie d’abord si cet écart existe. Fais contribuer Fabric et Snowflake. Cite la source de chaque fait. Distingue observation et hypothèse. Si les données sont insuffisantes ou trop anciennes, indique-le.</pre></div>
-            </li>
-            <li>Affichez la <strong>trace des appels</strong> dans l’hôte prévu pour le lab et retrouvez une contribution de chaque agent.</li>
-          </ol>
-          <p class="result"><strong>Résultat attendu pour cette extension :</strong> les deux agents ont réellement été appelés et leurs sources sont identifiables. Deux conversations séparées ne prouvent pas cette coopération ; le test obligatoire reste l’accès du Data Agent à sa nouvelle source miroir.</p>
+          <p>L’hôte de référence est maintenant <strong>Microsoft Foundry</strong>. Le <a href="#foundry">pas-à-pas illustré de l’extension</a> utilise <strong>Fabric IQ (OneLake Catalog)</strong> côté Fabric et Cortex avec OAuth côté Snowflake. Il reste hors des 90 minutes et ne doit être ouvert au groupe qu’après sa recette d’accès. Le test obligatoire du parcours principal reste l’utilisation du miroir par le Data Agent.</p>
         </section>
 
         <section id="restitution">
@@ -466,6 +461,78 @@ Pour une comparaison métier, exige le même run/version, une fenêtre d'au moin
             <li>Présentez en croisé : <strong>le SE Snowflake présente Fabric ; le SE Microsoft présente Snowflake</strong>.</li>
           </ol>
           <p class="result"><strong>À remettre :</strong> les deux preuves de lecture, la preuve d’utilisation du miroir par l’agent et une conclusion sourcée — y compris ses limites.</p>
+        </section>
+
+        <section id="foundry">
+          <h2>Extension : orchestrer avec Foundry et Fabric IQ natif</h2>
+          <p><strong>Hors des 90 minutes · environnement organisateur de référence.</strong> Les dix projets participants ne disposent pas encore d’une copie validée de ce routeur. Ne créez pas de ressource, de modèle ou de connexion pendant l’exercice ; utilisez le lien privé fourni après confirmation de l’organisateur.</p>
+          <figure aria-label="Routage natif des deux spécialistes dans Foundry">
+            <p><strong>Foundry → Fabric IQ (OneLake Catalog) → Retail Live Analyst :</strong> ventes et fenêtres UTC observées dans Fabric.</p>
+            <p><strong>Foundry → MCP Snowflake avec OAuth → Cortex Agent :</strong> objectifs et références synthétiques natifs.</p>
+            <figcaption>Fabric est raccordé par le <strong>connecteur natif Fabric IQ</strong>, pas par un outil MCP générique ajouté à la main. Fabric IQ utilise lui-même MCP en interne. Cette orchestration ne copie pas les tables pour les joindre : les résultats autorisés quittent leurs plateformes et sont transmis à Foundry.</figcaption>
+          </figure>
+
+          <h3>1. Retrouver la bonne version et les connecteurs</h3>
+          <ol>
+            <li>Ouvrez <a href="https://ai.azure.com/" target="_blank" rel="noopener">Microsoft Foundry</a> avec l’identité de la fiche. Sélectionnez explicitement <strong>le projet organisateur <code>proj-crosslab-test</code></strong>, puis <strong>Build → Agents → retail-crosslab-router</strong>. N’utilisez pas le projet participant ouvert par défaut.</li>
+            <li>Dans <strong>Version</strong>, sélectionnez <strong>8</strong> ou la version ultérieure validée par l’organisateur. Si l’écran montre encore la version 1, actualisez la page <strong>seulement en l’absence de modifications non enregistrées</strong>.</li>
+            <li>Vérifiez le modèle <strong>gpt-5-nano-crosslab</strong> : GPT-5 nano, déploiement <strong>DataZoneStandard Europe, allocation de 5 000 tokens/minute</strong>. Ne déployez pas de modèle de remplacement. Cette allocation n’est pas un budget financier.</li>
+            <li>Sous <strong>Tools</strong>, retrouvez la carte <strong>Fabric IQ (OneLake Catalog)</strong> et la carte Cortex Snowflake en MCP. Si Fabric apparaît comme <strong>Model Context Protocol (MCP)</strong> générique, ne poursuivez pas avec cette configuration ancienne : demandez la bonne version.</li>
+          </ol>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-foundry-fabric-iq-native.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-foundry-fabric-iq-native.png" alt="Capture réelle des deux outils du routeur Foundry v8 : Snowflake en MCP et Fabric IQ (OneLake Catalog) natif ; adresse du compte Snowflake masquée." width="565" height="133" loading="lazy" decoding="async"></a>
+            <figcaption>Capture réelle du projet organisateur, <strong>version 8, 1er décembre 2026</strong>. Extrait recadré ; seule l’adresse privée du compte Snowflake est masquée par un bandeau. Cette image prouve la configuration affichée, pas l’exécution du scénario croisé.</figcaption>
+          </figure>
+          <p>La création de cette configuration, réservée aux organisateurs, est décrite dans la <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">préparation Foundry / OAuth</a>.</p>
+
+          <h3>2. Tester Fabric IQ seul</h3>
+          <ol>
+            <li>Dans <strong>Playground</strong>, ouvrez une <strong>New chat</strong> et envoyez :
+              <div class="codeblock"><div class="codebar"><span>Message · Fabric IQ natif uniquement</span><button class="copy" type="button" data-copy="foundry-fabric-prompt">Copier</button></div><pre id="foundry-fabric-prompt">Interroge uniquement Fabric via Fabric IQ et Retail Live Analyst.
+Donne le dernier horodatage de ventes disponible et le nombre de tickets
+par magasin sur les 15 dernières minutes disponibles, avec RetailSales().
+Précise les bornes UTC et l'heure de lecture. N'appelle pas Snowflake.
+N'invente pas de zéro pour un magasin absent du résultat.</pre></div>
+            </li>
+            <li>Examinez la demande d’approbation : uniquement <strong>Retail Live Analyst</strong>, avec cette question en lecture seule. Approuvez cet appel ; refusez un appel à Cortex ou un périmètre différent. Si un consentement est demandé, suivez le parcours officiel avec votre identité autorisée, sans partager son URL.</li>
+            <li>Dans les détails d’exécution, contrôlez l’outil appelé, sa réponse, la fonction <strong>RetailSales()</strong> et les bornes UTC. La réponse finale doit reprendre ces faits sans nouvel appel inutile. Ne comparez pas ces tickets à un objectif en articles.</li>
+          </ol>
+          <p class="result"><strong>Mesuré dans la référence v8 :</strong> sur la fenêtre du <strong>1er décembre 2026, 18:12:58 à 18:27:58 UTC</strong>, Fabric a retourné <strong>PAR : 2 tickets ; WEB : 2 tickets</strong>, lecture à 18:28:41 UTC. Une approbation, une réponse finale, aucune correction de restitution et aucun nouvel appel Cortex. Ce sont des valeurs archivées et synthétiques, pas les chiffres attendus de votre prochain test ; les magasins absents ne sont pas déclarés à zéro.</p>
+
+          <h3>3. Tester Cortex seul, puis le scénario croisé</h3>
+          <p><strong>Seulement après autorisation des coûts et de la résidence.</strong> Le modèle Foundry utilise la zone de données Europe, sans garantir à lui seul la résidence de toute la chaîne : les réglages cross-geo du Data Agent sont aussi à examiner. Cortex conserve sa politique <strong>ANY_REGION</strong> : ses traitements peuvent sortir d’Europe et son modèle est facturé séparément. Ne changez pas cette politique pendant le lab.</p>
+          <ol>
+            <li>Dans une nouvelle conversation, demandez uniquement la référence Cortex :
+              <div class="codeblock"><div class="codebar"><span>Message · Cortex via OAuth</span><button class="copy" type="button" data-copy="foundry-cortex-prompt">Copier</button></div><pre id="foundry-cortex-prompt">Interroge uniquement Cortex : pour CAMP_LILLE_20261215 et STORE_ID=LIL,
+donne les six SKU, leurs objectifs en unités par minute et les remises prévues.
+Cite RETAIL_TARGETS_NATIVE et le SQL réellement exposé par l'outil.
+Pas de ventes live ni de date de début déduite du nom de la campagne.</pre></div>
+            </li>
+            <li>Si nécessaire, terminez le <strong>consentement OAuth Snowflake personnel</strong> dans le navigateur officiel, avec le compte Snowflake et le rôle de la fiche. Un compte Entra marqué « SE Snowflake » n’est pas automatiquement un compte Snowflake. Ne choisissez pas <code>ACCOUNTADMIN</code> et ne copiez aucun jeton.</li>
+            <li>Après une réponse Cortex vérifiable, ouvrez une nouvelle conversation pour la recette croisée :
+              <div class="codeblock"><div class="codebar"><span>Message · Recette croisée à rejouer sur la version native</span><button class="copy" type="button" data-copy="joint-prompt">Copier</button></div><pre id="joint-prompt">Fais contribuer les deux spécialistes pour STORE_ID=LIL et SKU=SKU001.
+Cortex : objectif en unités par minute pour CAMP_LILLE_20261215.
+Fabric IQ : quantité d'articles vendus via RetailSaleLines() sur les 15 dernières
+minutes disponibles, dernier horodatage observé et bornes UTC.
+Compare uniquement des unités et durées compatibles : référence sur 15 minutes,
+puis écart signé = quantité observée moins référence. Cite les deux sources.
+Pas de confusion entre tickets et articles, pas d'effet de campagne ni de cause
+déduits de cette comparaison à un plan. Si une source manque, ne conclus pas.</pre></div>
+            </li>
+            <li>Approuvez au plus un appel utile à chaque spécialiste après lecture de ses filtres. Refusez les appels de vérification arithmétique ou les répétitions. Si une correction manuelle a été nécessaire, notez <strong>« sous supervision »</strong>, pas « routage autonome validé ».</li>
+          </ol>
+          <p class="warning note"><strong>Ne pas confondre deux versions.</strong> La comparaison archivée <strong>63 articles face à 27,4 unités/minute × 15 = 411 articles, écart signé −348</strong>, fenêtre 17:55:14–18:10:14 UTC le 1er décembre 2026, a été obtenue sous supervision sur l’ancienne <strong>v7 avec Fabric en MCP générique</strong>. Elle ne valide pas le scénario croisé sur la v8 Fabric IQ native. Les corrections de sources et de calcul ont été conservées dans les preuves privées ; elles ne sont pas des réponses acceptables à reproduire.</p>
+          <p class="note"><strong>Limite métier :</strong> la campagne est planifiée ; avant le 15 décembre, ne la présentez pas comme une promotion active. La vue d’objectifs n’expose pas de date de début. Un écart à une référence hypothétique ne mesure pas un effet de campagne, une rupture ou un problème de paiement.</p>
+
+          <h3>État réel de la recette au 1er décembre 2026</h3>
+          <p>Une recette métier live exige le même <strong>run/version</strong>, une fenêtre d’au moins <strong>300 secondes</strong> et une fraîcheur de <strong>120 secondes maximum</strong>. Les appels techniques et chiffres archivés ci-dessous ne valident pas à eux seuls ces contrôles.</p>
+          <div class="table-wrap"><table><thead><tr><th>Périmètre</th><th>État</th><th>Preuve et limite</th></tr></thead><tbody>
+            <tr><td>Fabric IQ natif, routeur v8</td><td>READY WITH CAVEAT</td><td>Appel réel et réponse finale avec le compte opérateur organisateur ; pas une validation des identités participantes.</td></tr>
+            <tr><td>Cortex OAuth / MCP, connexion conservée</td><td>READY WITH CAVEAT</td><td>Deux lectures d’objectifs réussies sur trois appels antérieurs ; six SKU comparés au CSV. L’historique conversationnel reste à tester.</td></tr>
+            <tr><td>Scénario croisé natif v8</td><td>NOT TESTED</td><td>Pas rejoué depuis le remplacement du MCP générique Fabric par Fabric IQ.</td></tr>
+            <tr><td>Comptes des groupes</td><td>NOT TESTED</td><td>Connexions, MFA, consentements personnels et refus entre groupes à vérifier ; routeur non répliqué dans les dix projets participants.</td></tr>
+            <tr><td>Nouvelle interface web ou Copilot</td><td>NOT TESTED</td><td>Aucune publication de cette expérience ; le point d’entrée actuel est Foundry.</td></tr>
+          </tbody></table></div>
         </section>
 
         <section id="snowflake-onelake-native">
@@ -507,9 +574,11 @@ SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
             <tr><td>La lecture est vide, ancienne ou différente entre les deux plateformes.</td><td>Faites vérifier la propagation, la période et le run. Ne concluez pas à zéro vente.</td></tr>
             <tr><td>Le miroir ne passe pas à Running ou n’apparaît pas dans l’agent.</td><td>Vérifiez la réplication et l’endpoint SQL avec l’organisateur, puis les droits et Refresh dans l’agent. N’ajoutez pas de Lakehouse intermédiaire ni de tables Iceberg pour contourner.</td></tr>
             <tr><td>Un agent ou l’hôte commun ne répond pas.</td><td>Gardez les preuves disponibles et signalez la limite ; ne créez pas un nouvel agent.</td></tr>
+            <tr><td>Fabric apparaît comme MCP générique dans Foundry.</td><td>Vérifiez projet et version. L’intégration attendue est <strong>Fabric IQ (OneLake Catalog)</strong> ; son transport interne MCP n’en fait pas un outil générique à configurer à la main.</td></tr>
+            <tr><td>OAuth réussit, mais Cortex signale une erreur de tables.</td><td>L’authentification n’est pas la permission de lecture. Faites vérifier les SELECT explicites des vues et des cinq tables natives, sans ajouter de droit global ni d’outil SQL libre.</td></tr>
           </tbody></table></div>
           <p>Pour la validation métier, l’organisateur utilise les scripts avancés <code>03 → 04 → 05 → 07 → 06</code> avec le vrai run/version. Les seuils restent <strong>300 secondes de fenêtre minimale</strong> et <strong>120 secondes de retard maximal</strong>. La cible Delta Eventhouse → OneLake à 5 minutes n’en garantit pas la réussite ; ne pas abaisser les seuils pour conclure.</p>
-          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> se limite à l’installation des références et au test Cortex avant le lab.</p>
+          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> couvre l’installation et Cortex ; sa <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">section Foundry / OAuth</a> prépare l’extension avant le lab.</p>
           <ul>
             <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql">Script 00 : connexion de lecture Fabric → Snowflake</a>.</li>
             <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql">Script 00b : table native Snowflake → OneLake</a>.</li>
@@ -517,6 +586,7 @@ SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
             <li><a href="https://learn.microsoft.com/en-us/fabric/onelake/snowflake/create-snowflake-database-item">Microsoft Learn : intégration native Snowflake / OneLake</a> — configuration organisateur.</li>
             <li><a href="https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-tutorial">Microsoft Learn : créer un miroir Snowflake</a> — dans ce lab, Mirror all data reste désactivé.</li>
             <li><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-add-datasources">Sources SQL du Data Agent, dont les bases miroir Snowflake</a> ; <a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent">ajout, sélection et publication</a>.</li>
+            <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/fabric-iq">Connecteur natif Fabric IQ dans Foundry</a> ; <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp">MCP Snowflake et gouvernance OAuth</a>.</li>
           </ul>
         </section>
         <footer>Lecture et commandes disponibles hors ligne dans la copie autonome du tutoriel. Les liens vers les plateformes nécessitent les accès du groupe ; ce document ne certifie pas leur disponibilité.</footer>

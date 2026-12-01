@@ -17,6 +17,9 @@ dans ce depot, sans archive ZIP.
 - [Donnees synthetiques](data/) et [scripts SQL Snowflake](sql/).
 - [Preparation Cortex reproductible](CORTEX_PREPARATION.md) : creation SQL de
   l'agent, controles sans inference et recette conversationnelle separee.
+- [Extension illustree Foundry / Fabric IQ natif](https://marc-hadjeje.github.io/lab-snowflake/participant.html#foundry) :
+  appels Fabric et Cortex, consentement OAuth et recette croisee, **hors 90 minutes**.
+  [Preparation organisateur](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry).
 
 Pour recuperer les fichiers directement :
 
@@ -118,8 +121,11 @@ Le [pas-a-pas Cortex](https://marc-hadjeje.github.io/lab-snowflake/preparation-s
 donne les menus, roles, noms, questions et resultats attendus.
 Le script `08` ne cree ni agent ni objet externe RTI : ne pas executer `00`
 pour preparer l'agent, ne pas fabriquer de tables live vides.
-Sa compilation et les appels outils doivent etre verifies dans le compte
-Snowflake ; cette publication documentaire n'en fournit pas une preuve cloud.
+La reference payante a ete testee sur les objectifs via Foundry / OAuth :
+deux reponses de donnees reussies sur trois appels Cortex, apres correction
+des SELECT sur les cinq tables natives. L'historique est verifie en SQL,
+pas encore par un nouvel appel conversationnel. Ces preuves organisateurs
+ne valident pas les comptes participants.
 
 Les organisateurs preparent le compte, le warehouse et la base Snowflake,
 avec le contexte deja charge a l'arrivee des participants. Ils transmettent
@@ -139,6 +145,31 @@ detaille le MCD, l'installation et la creation/test de Cortex avant le lab. Un f
 ou un asset visible ne prouve pas une connexion fonctionnelle. Aucun secret
 n'est inclus dans ce depot ; les noms et liens propres aux groupes sont remis
 sur une fiche d'acces privee.
+
+### Extension Foundry : configuration reelle, disponibilite delimitee
+
+Le routeur `retail-crosslab-router` **v8** utilise **Fabric IQ (OneLake Catalog)**
+pour le Data Agent, pas un outil Fabric MCP generique ; Cortex reste expose
+par le MCP Snowflake natif avec OAuth et un role dedie en lecture seule.
+Le petit modele est **GPT-5 nano**, deploiement `gpt-5-nano-crosslab`,
+**DataZoneStandard Europe, 5 000 tokens/minute** (allocation, pas budget).
+Cortex conserve **ANY_REGION** : residence et facturation restent distinctes.
+
+Un appel Fabric IQ natif v8 a reussi avec l'operateur organisateur. Le
+**scenario croise natif v8 n'a pas ete rejoue** ; l'ancien exemple v7 en MCP
+generique etait sous supervision. Le tutoriel comporte une capture reelle
+de nos cartes d'outils, URL privee masquee, et la preparation renvoie a une
+capture produit Microsoft explicitement identifiee. Une capture de configuration
+n'est pas une preuve d'execution.
+
+Les acces prepares couvrent **40 participants et 5 organisateurs, 11 groupes,
+11 workspaces Fabric et 11 projets Foundry**. Les groupes participants sont
+Admin de leur workspace uniquement et Project Manager de leur projet ;
+les organisateurs sont Admin des 11 workspaces. Aucun role administrateur
+Entra n'est attribue aux participants. Le routeur n'est pas encore replique
+dans les dix projets participants ; premieres connexions, MFA, consentements
+et tests de refus restent a verifier. Les comptes, mots de passe et liens
+prives ne sont pas publies.
 
 <details>
 <summary>Scripts de preparation des organisateurs - hors parcours participant</summary>
