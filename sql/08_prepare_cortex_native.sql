@@ -35,11 +35,12 @@ CREATE SEMANTIC VIEW RETAIL_TARGETS_NATIVE
   )
   METRICS (
     t.target_count AS COUNT(t.SKU),
-    t.target_units_per_minute AS SUM(t.TARGET_UNITS_PER_MINUTE),
-    t.planned_discount_bps AS MAX(t.PLANNED_DISCOUNT_BPS),
+    -- Do not shadow physical column names with aggregate metric names.
+    t.units_per_minute_total AS SUM(t.units_per_minute),
+    t.discount_bps_max AS MAX(t.discount_bps),
     t.target_gross_cents_per_minute AS
-      SUM(t.TARGET_UNITS_PER_MINUTE * t.UNIT_LIST_GROSS_CENTS *
-        (1 - t.PLANNED_DISCOUNT_BPS / 10000.0))
+      SUM(t.units_per_minute * t.list_gross_cents *
+        (1 - t.discount_bps / 10000.0))
   )
   COMMENT = 'Native synthetic targets only. LIL=Lille. Rates per minute, EUR cents TTC after planned discount. Not actual live sales.';
 
@@ -75,6 +76,20 @@ SELECT * FROM SEMANTIC_VIEW(
   DIMENSIONS t.store_id
   METRICS t.target_count
 ) WHERE store_id = 'LIL';
+
+-- Expected: the same six rates and discounts as the native data oracle below.
+SELECT * FROM SEMANTIC_VIEW(
+  RETAIL_TARGETS_NATIVE
+  DIMENSIONS t.campaign_id, t.store_id, t.sku
+  METRICS t.units_per_minute_total, t.discount_bps_max
+) WHERE store_id = 'LIL' AND campaign_id = 'CAMP_LILLE_20261215'
+ORDER BY sku;
+
+-- Expected: 210240; this tests the history semantic view, not only its source.
+SELECT * FROM SEMANTIC_VIEW(
+  RETAIL_HISTORY_NATIVE
+  METRICS h.history_rows
+);
 
 -- Native data oracle for the organizer's Cortex questions.
 -- Expected: 6 rows, all PLANNED_DISCOUNT_BPS=1000 (10%).

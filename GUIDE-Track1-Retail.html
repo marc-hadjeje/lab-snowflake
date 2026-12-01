@@ -247,9 +247,9 @@ SHOW TABLES LIKE 'DIM_PRODUCT'
           <p>Vous allez maintenant créer le catalogue, le volume de lecture et les trois tables Snowflake. Les raccourcis OneLake vus à la partie 1 existent déjà.</p>
           <p><strong>But métier :</strong> retrouver dans Snowflake les mêmes ventes observées dans Fabric, pas une seconde version des faits.</p>
           <p>Les événements passent par <strong>Eventstream → Eventhouse → OneLake → Snowflake</strong> : vous ne créez pas de connecteur direct entre Eventstream et Snowflake.</p>
-          <h3>Ouvrir une feuille SQL et créer le catalogue</h3>
+          <h3>Ouvrir une feuille SQL et retrouver les objectifs de Lille</h3>
           <ol>
-            <li>Dans Snowsight : <strong>Projects → Workspaces → My Workspace → + Add New → SQL File</strong>. Nommez le fichier <strong>lecture_fabric.sql</strong>, puis sélectionnez le <strong>rôle</strong> et le <strong>warehouse</strong> du lab dans l’éditeur.</li>
+            <li>Dans Snowsight : <strong>Workspaces → My Workspace → + Add new → SQL file</strong> ; selon la version, Workspaces est sous <strong>Projects</strong>. Nommez le fichier <strong>lecture_fabric.sql</strong>, puis validez avec <strong>Entrée</strong>. Sélectionnez le <strong>rôle du groupe</strong> et le <strong>warehouse</strong> du lab dans l’éditeur.</li>
             <li>Collez les commandes suivantes, sélectionnez-les, puis appuyez sur <strong>Ctrl + Entrée</strong> (<strong>Cmd + Entrée</strong> sur Mac). Lisez le panneau <strong>Results</strong> :
               <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="sf-context">Copier</button></div><pre id="sf-context"><code>USE WAREHOUSE COMPUTE_WH;
 USE DATABASE RETAIL_CROSS_LAB_KIT_V2;
@@ -258,7 +258,36 @@ ALTER SESSION SET TIMEZONE = 'UTC';
 SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();</code></pre></div>
               <p class="result"><strong>Résultat attendu :</strong> le compte, le rôle et le warehouse correspondent aux paramètres du groupe. Exécutez les blocs suivants de la même façon, dans ce fichier.</p>
             </li>
-            <li>Exécutez la création du catalogue :
+            <li>Vérifiez les données natives qui donnent le contexte métier :
+              <div class="codeblock"><div class="codebar"><span>SQL · Références et historique natifs</span><button class="copy" type="button" data-copy="sf-native-counts">Copier</button></div><pre id="sf-native-counts"><code>SELECT 'DIM_STORE' AS TABLE_NAME, COUNT(*) AS ROWS_READ FROM DIM_STORE
+UNION ALL SELECT 'DIM_PRODUCT', COUNT(*) FROM DIM_PRODUCT
+UNION ALL SELECT 'CAMPAIGN', COUNT(*) FROM CAMPAIGN
+UNION ALL SELECT 'SALES_TARGET_RATE', COUNT(*) FROM SALES_TARGET_RATE
+UNION ALL SELECT 'SALES_HISTORY_HOURLY', COUNT(*) FROM SALES_HISTORY_HOURLY;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> 4 magasins, 6 produits, 1 campagne, 24 objectifs et 210 240 lignes horaires synthétiques. Cet historique n’est pas le flux de ventes live.</p>
+            </li>
+            <li>Retrouvez les objectifs utilisés dans le miroir Fabric :
+              <div class="codeblock"><div class="codebar"><span>SQL · Quels rythmes atteindre à Lille ?</span><button class="copy" type="button" data-copy="sf-lille-targets">Copier</button></div><pre id="sf-lille-targets"><code>SELECT SKU, TARGET_UNITS_PER_MINUTE, PLANNED_DISCOUNT_BPS
+FROM SALES_TARGET_RATE
+WHERE STORE_ID = 'LIL'
+  AND CAMPAIGN_ID = 'CAMP_LILLE_20261215'
+ORDER BY SKU;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> les mêmes 6 SKU et rythmes que dans Fabric ; une remise de <strong>1 000 BPS = 10 %</strong>. Pour calculer un objectif écoulé, multipliez le rythme par la durée réelle en minutes, pas par la durée du lab.</p>
+            </li>
+          </ol>
+          <p class="note"><strong>À propos des captures Snowsight :</strong> elles proviennent de la solution de test, répétée avec le compte organisateur en <code>ACCOUNTADMIN</code>. Utilisez le rôle de votre groupe, pas ce rôle administrateur. Ces captures ne prouvent pas les droits de votre identité ; exécutez les lectures vous-mêmes.</p>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-native-counts.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-native-counts.png" alt="Requête réellement exécutée dans le fichier SQL Snowsight de la solution : quatre magasins, six produits, une campagne, vingt-quatre objectifs et 210240 lignes historiques." width="1700" height="1150" loading="lazy" decoding="async"></a>
+            <figcaption>Contrôle natif exécuté dans Snowsight : distinguez les références et l’historique des événements live. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-native-counts.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-lille-targets.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-lille-targets.png" alt="Six objectifs natifs de Lille réellement lus dans Snowsight, avec rythme par minute et remise de mille points de base pour chaque SKU." width="1700" height="1150" loading="lazy" decoding="async"></a>
+            <figcaption>Les objectifs Snowflake correspondent aux six lignes du miroir Fabric montré en partie 1. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-lille-targets.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
+          <p class="note"><strong>Repères dans l’éditeur :</strong> sélectionnez le bloc entier puis utilisez le bouton bleu <strong>Run selected</strong>. Si une infobulle d’accueil masque ce bouton, fermez-la. Dans la nouvelle navigation, les objets se retrouvent aussi sous <strong>Catalog</strong> ou dans l’onglet <strong>Databases</strong> de Workspaces.</p>
+          <h3>Créer le catalogue pour lire Fabric sans recopier les tables</h3>
+          <ol>
+            <li>Dans le même fichier SQL, exécutez :
               <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="create-catalog">Copier</button></div><pre id="create-catalog"><code>CREATE CATALOG INTEGRATION RETAIL_G01_DELTA_CATALOG
   CATALOG_SOURCE = OBJECT_STORE
   TABLE_FORMAT = DELTA
@@ -312,19 +341,47 @@ CREATE ICEBERG TABLE RETAIL_STOCK_ONELAKE
             <li>Exécutez les lectures suivantes :
               <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="read-fabric">Copier</button></div><pre id="read-fabric"><code>SELECT COUNT(*) FROM RETAIL_EVENTS_ONELAKE;
 SELECT COUNT(*) FROM RETAIL_CATALOG_ONELAKE;
-SELECT COUNT(*) FROM RETAIL_STOCK_ONELAKE;
-SELECT * FROM RETAIL_EVENTS_ONELAKE LIMIT 10;</code></pre></div>
-              <p class="result"><strong>Résultat attendu :</strong> les trois lectures renvoient des données et la dernière affiche des événements Fabric.</p>
+SELECT COUNT(*) FROM RETAIL_STOCK_ONELAKE;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> les trois lectures renvoient des données. Les volumes évoluent avec le simulateur ; le compte brut du catalogue n’est pas nécessairement 6, car plusieurs émissions peuvent être présentes.</p>
             </li>
-            <li>Relevez un <strong>EventId</strong> et son montant ; retrouvez ce même événement dans l’aperçu <strong>RetailEvents</strong> de Fabric avec le binôme.</li>
+            <li>Pour comparer une vente payée, plutôt qu’un événement quelconque, exécutez :
+              <div class="codeblock"><div class="codebar"><span>SQL · Dernières ventes payées lues depuis OneLake</span><button class="copy" type="button" data-copy="sf-paid-events">Copier</button></div><pre id="sf-paid-events"><code>SELECT EVENTID, RUNID, TIMESTAMP, STOREID, GROSSCENTS
+FROM RETAIL_EVENTS_ONELAKE
+WHERE EVENTTYPE = 'SaleCompleted'
+ORDER BY TIMESTAMP DESC
+LIMIT 5;</code></pre></div>
+              <p class="result"><strong>Résultat attendu :</strong> cinq ventes avec leurs identifiants, heure UTC, magasin et montant TTC payé en centimes. Le type exact est <code>SaleCompleted</code>, pas <code>sale</code>.</p>
+            </li>
+            <li>Relevez un <strong>EventId</strong>, son <strong>RunId</strong>, son heure, son magasin et son montant. Dans Fabric, ouvrez <strong>RetailOperations → New KQL queryset</strong>, comme en partie 1. Adaptez ce contrôle à la vente que vous venez de lire :
+              <div class="codeblock"><div class="codebar"><span>KQL · Même vente dans la base source</span><button class="copy" type="button" data-copy="same-paid-event-kql">Copier</button></div><pre id="same-paid-event-kql"><code>RetailSales()
+| where Timestamp &gt;= datetime(2026-12-01T08:40:00Z)
+  and Timestamp &lt; datetime(2026-12-01T08:42:00Z)
+| where RunId == "60574beb-22c2-4b8e-9c17-aa8176ff0c4c"
+| where EventId == "6e78a0f4-48ab-49d3-95f0-25a1eac57027"
+| project EventId, RunId, Timestamp, StoreId, GrossCents
+| take 5</code></pre></div>
+              <p class="note">Les identifiants et dates de ce bloc sont ceux de la capture de répétition : remplacez-les par votre vente et une fenêtre UTC qui l’encadre. <code>RetailSales()</code> sélectionne les ventes payées, déduplique les événements et couvre 24 heures au maximum. Si la vente est plus ancienne, choisissez-en une récente ; n’élargissez pas aveuglément la requête.</p>
+            </li>
           </ol>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" alt="Lectures réellement exécutées dans Snowsight des trois tables exposées depuis OneLake : événements, catalogue et stock." width="1700" height="1150" loading="lazy" decoding="async"></a>
+            <figcaption>Solution de test : les objets de lecture étaient déjà préparés avant cette capture. Elle prouve les lectures, pas une création à refaire dans ce même schéma. Les groupes créent leurs propres objets. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" alt="Cinq ventes SaleCompleted réellement lues depuis OneLake dans Snowsight, dont une vente de Lille à 6282 centimes avec EventId, RunId et heure UTC." width="1700" height="1150" loading="lazy" decoding="async"></a>
+            <figcaption>Exemple à retrouver côté Fabric : la première vente est à Lille, à <strong>6 282 centimes, soit 62,82 € TTC</strong>. Utilisez vos propres identifiants pendant l’atelier. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
           <p class="result"><strong>Preuve à conserver :</strong> le même événement est lisible dans les deux plateformes. Une lecture réussie ne prouve pas à elle seule la fraîcheur ni la complétude.</p>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" alt="Contrôle KQL réellement exécuté dans Fabric retrouvant la vente Snowflake : même EventId et RunId, même heure UTC, magasin LIL et montant de 6282 centimes." width="1910" height="1035" loading="lazy" decoding="async"></a>
+            <figcaption>La requête KQL retrouve exactement la vente montrée dans Snowsight : identifiants, heure, Lille et <strong>6 282 centimes</strong>. C’est une preuve de correspondance historique, pas une validation du seuil de fraîcheur de 120 secondes. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
           <p class="warning note">Si un objet existe déjà, arrêtez et appelez l’organisateur. Ne le supprimez pas et ne le remplacez pas.</p>
         </section>
 
         <section id="agents">
           <h2>3. Ajouter la source et interroger les deux agents <span class="meta">· 25 min</span></h2>
-          <p><strong>Aux commandes : SE Microsoft pour le Data Agent, puis SE Snowflake pour Cortex.</strong> Les deux agents existent déjà ; seul l’ajout du miroir reste à faire.</p>
+          <p><strong>Aux commandes : SE Microsoft pour le Data Agent, puis SE Snowflake pour Cortex.</strong> Le Data Agent est fourni ; vous ajoutez le miroir. Avant le volet Cortex, l’organisateur doit avoir confirmé le lien, les outils et l’accès du groupe sur un compte compatible.</p>
           <h3>Ajouter la base miroir au Data Agent existant</h3>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-sources.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-sources.png" alt="Éditeur réel du Fabric Data Agent avant ajout du miroir : source KQL et fonctions sélectionnées, commandes Add sources et Agent instructions." width="1600" height="1100" loading="lazy" decoding="async"></a>
@@ -332,22 +389,33 @@ SELECT * FROM RETAIL_EVENTS_ONELAKE LIMIT 10;</code></pre></div>
           </figure>
           <ol>
             <li>Ouvrez <strong>Retail Live Analyst</strong> en mode édition depuis le workspace du groupe. <strong>Conservez sa source KQL existante</strong> et ses fonctions publiées, notamment <code>RetailSales()</code>.</li>
-            <li>Dans <strong>Explorer</strong>, sélectionnez <strong>Add sources</strong>. Dans le catalogue OneLake, choisissez la <strong>base miroir créée en partie 1</strong>, puis <strong>Add</strong>.</li>
-            <li>Dépliez cette nouvelle source et cochez uniquement <strong>KIT.SALES_TARGET_RATE</strong> et <strong>KIT.DIM_PRODUCT</strong>. Si elles n’apparaissent pas, ouvrez le menu <strong>… → Refresh</strong> de la source, puis vérifiez de nouveau.</li>
-            <li>Dans <strong>Agent instructions</strong>, conservez les consignes de lecture seule et de fiabilité. Si une ancienne consigne interdit tout objectif Snowflake, actualisez ce seul périmètre : les objectifs du miroir sont désormais disponibles, pas l’historique non répliqué. Ajoutez ensuite :
+            <li>Dans <strong>Explorer</strong>, sélectionnez <strong>Add sources → Data source</strong>. Dans le catalogue OneLake, choisissez la <strong>base miroir créée en partie 1</strong>, vérifiez qu’elle est sélectionnée, puis <strong>Add</strong>.</li>
+            <li>Dépliez <strong>votre base miroir → Schemas → KIT → Tables</strong> et cochez uniquement <strong>SALES_TARGET_RATE</strong> et <strong>DIM_PRODUCT</strong>. Utilisez la flèche d’expansion, pas la case de sélection du dossier. Fermez l’éventuel conseil <strong>Select tables → OK</strong>. Si les tables manquent, actualisez la source avec <strong>Refresh</strong>.</li>
+            <li>Dans <strong>Agent instructions</strong>, conservez les consignes de lecture seule et de fiabilité. Si une ancienne consigne interdit tout objectif Snowflake, <strong>remplacez cette restriction dans les instructions générales et dans celles de la source KQL RetailOperations</strong> : les objectifs du miroir sont désormais disponibles, pas l’historique non répliqué. N’ajoutez pas un texte contradictoire après l’ancienne interdiction. Complétez avec :
               <div class="codeblock"><div class="codebar"><span>Instructions complémentaires</span><button class="copy" type="button" data-copy="agent-instructions">Copier</button></div><pre id="agent-instructions">Pour les ventes, conserve la source KQL et les fonctions publiées, notamment RetailSales().
 Pour les objectifs, interroge la base miroir ajoutée : KIT.SALES_TARGET_RATE et KIT.DIM_PRODUCT, jointes sur SKU.
 STORE_ID='LIL' désigne Lille. TARGET_UNITS_PER_MINUTE est un rythme, pas un objectif journalier.
-PLANNED_DISCOUNT_BPS est en points de base ; les montants sont en centimes EUR TTC.
-Cite les sources et la période. Ne suppose pas que l'historique Snowflake est disponible dans ce miroir.</pre></div>
+PLANNED_DISCOUNT_BPS est en points de base : 1000 = 10 % ; les montants sont en centimes EUR TTC.
+Les objectifs et le catalogue sont statiques : ne les filtre pas sur Timestamp, colonne absente.
+Cite les sources et la période. Ne suppose pas que l'historique Snowflake est disponible dans ce miroir.
+Ne présente jamais une consigne en langage naturel comme du SQL exécuté. Si le SQL interne n'est pas exposé, dis-le.
+Pour une comparaison métier, exige le même run/version, une fenêtre d'au moins 300 secondes et les contrôles de fraîcheur à 120 secondes ; sinon ne conclus pas.</pre></div>
             </li>
             <li>Dans le chat de test, envoyez la question suivante :
-              <div class="codeblock"><div class="codebar"><span>Message · Test de la nouvelle source</span><button class="copy" type="button" data-copy="mirror-prompt">Copier</button></div><pre id="mirror-prompt">Dans la base miroir ajoutée, combien d'objectifs sont définis pour Lille pour CAMP_LILLE_20261215 ? Donne le rythme et la remise prévue par SKU. Cite la table et montre la requête exécutée.</pre></div>
+              <div class="codeblock"><div class="codebar"><span>Message · Test de la nouvelle source</span><button class="copy" type="button" data-copy="mirror-prompt">Copier</button></div><pre id="mirror-prompt">Dans la base miroir ajoutée, combien d'objectifs sont définis pour Lille pour CAMP_LILLE_20261215 ? Donne le rythme et la remise prévue par SKU. Cite la table et montre la requête exécutée si l'outil expose le SQL ; sinon indique explicitement que le SQL interne n'est pas exposé. Une consigne en langage naturel n'est pas du SQL.</pre></div>
             </li>
-            <li>Dépliez les <strong>étapes de la réponse</strong> : vérifiez une requête T-SQL sur la base miroir et comparez ses chiffres au contrôle SQL précédent.</li>
-            <li>Sélectionnez <strong>Publish</strong>, actualisez la description pour mentionner les ventes KQL et les objectifs du miroir, puis confirmez la publication. Ouvrez ensuite la version publiée dans une nouvelle conversation et rejouez la question.</li>
+            <li>Sélectionnez <strong>Expand response → Steps completed</strong>, ou dépliez <strong>1 step completed</strong>. Ouvrez l’étape <strong>Analyzed … MirroredDatabase → Execution and output</strong> : vérifiez la base et les six lignes retournées. Comparez les valeurs au SQL de la partie 1 et à Snowsight. Si la trace ne montre qu’une consigne en langage naturel et les résultats, <strong>le SQL interne n’est pas exposé</strong> ; ne présentez pas cette consigne comme du T-SQL.</li>
+            <li>Sélectionnez <strong>Publish</strong>, actualisez la description pour mentionner les ventes KQL et les objectifs du miroir, puis confirmez <strong>Publish</strong>. Basculez <strong>Draft → Published</strong>, sélectionnez <strong>Clear chat</strong>, confirmez encore <strong>Clear chat</strong>, puis rejouez la question.</li>
           </ol>
           <p class="result"><strong>Résultat attendu :</strong> l’agent trouve les 6 objectifs de Lille et cite la source miroir, tout en conservant la source KQL. Une réponse dans le brouillon seul ne valide pas la version publiée.</p>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-published.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-published.png" alt="Réponse réellement obtenue dans une nouvelle conversation de la version Published du Fabric Data Agent : les six objectifs de Lille et leur remise, depuis le miroir de la solution de test." width="1700" height="1150" loading="lazy" decoding="async"></a>
+            <figcaption>Solution de test, version publiée : les six rythmes correspondent aux lectures SQL Fabric et Snowflake. Le nom du miroir est propre à la solution ; utilisez celui de votre groupe. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-published.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-output.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-output.png" alt="Trace native réelle du Data Agent publié : appel à la base miroir et tableau de sortie des objectifs de Lille." width="1700" height="1150" loading="lazy" decoding="async"></a>
+            <figcaption>La preuve est l’appel à la source miroir et sa sortie, pas une réponse plausible. Contrôlez séparément si le SQL est réellement visible. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-output.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+          </figure>
           <p class="note">Une base miroir Snowflake est une source SQL prise en charge par le Data Agent via son endpoint SQL ; un simple dossier OneLake ne l’est pas. L’ajout de source ne donne aucun droit de lecture aux autres utilisateurs. Si l’édition, la publication ou la lecture est refusée, faites intervenir l’organisateur.</p>
           <h3>Utiliser une période commune</h3>
           <ol>
@@ -364,13 +432,19 @@ Cite les sources et la période. Ne suppose pas que l'historique Snowflake est d
           </ol>
           <p class="result"><strong>Résultat attendu :</strong> des faits de ventes sourcés, ou une limite explicite ; l’agent utilise les fonctions publiées, pas un accès supposé aux tables brutes.</p>
           <h3>Poser la même question métier à Cortex Agent</h3>
+          <p class="warning note"><strong>Limite constatée pendant la répétition :</strong> l’agent de test et ses deux vues natives ont été créés, mais son appel réel avec le rôle technique retourne <code>Access denied for trial accounts.</code> (code <code>399504</code>). Aucune réponse Cortex réussie n’est présentée ici. L’organisateur doit fournir un compte autorisant Cortex et valider le rôle participant avant l’atelier ; ne passez pas le compte en payant et ne changez pas ses droits pendant l’exercice.</p>
           <ol>
-            <li>Ouvrez le lien <strong>Cortex Agent du groupe</strong> et démarrez une nouvelle conversation.</li>
+            <li>Après confirmation de l’organisateur, ouvrez le lien <strong>Cortex Agent du groupe</strong> et démarrez une nouvelle conversation. Dans la nouvelle navigation Snowsight, les agents sont sous <strong>AI → Agent Studio</strong> ; l’accès à une liste d’agents ne prouve pas le droit de les exécuter.</li>
+            <li>Commencez par un contrôle simple :
+              <div class="codeblock"><div class="codebar"><span>Message · Contrôle des outils natifs Cortex</span><button class="copy" type="button" data-copy="cortex-native-check">Copier</button></div><pre id="cortex-native-check">Exécute tes outils natifs : donne les 6 objectifs de Lille pour CAMP_LILLE_20261215, avec rythme par minute et remise BPS par SKU ; puis compte les lignes de l'historique horaire, pas les unités vendues. Cite les sources et le SQL réellement exposé par les outils. Rappelle que l'historique est synthétique et n'est pas le flux live.</pre></div>
+              <p class="result"><strong>Attendu, à valider sur le compte compatible :</strong> les mêmes 6 objectifs que dans Snowsight et 210 240 lignes historiques. Vérifiez les appels aux vues <code>RETAIL_TARGETS_NATIVE</code> et <code>RETAIL_HISTORY_NATIVE</code>, pas seulement le texte de la réponse.</p>
+            </li>
             <li>Envoyez ce message avec le même contexte :
               <div class="codeblock"><div class="codebar"><span>Message · Cortex Agent</span><button class="copy" type="button" data-copy="snowflake-prompt">Copier</button></div><pre id="snowflake-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur le run/version et la période UTC joints ? Vérifie d'abord si cet écart est vérifiable avec tes outils. Donne les objectifs écoulés de Lille par SKU pour CAMP_LILLE_20261215 et le contexte historique comparable. Cite les tables et unités. Si tes outils ne donnent pas accès aux ventes live, indique-le sans inventer d'écart ni de cause.</pre></div>
             </li>
           </ol>
-          <p class="result"><strong>Résultat attendu :</strong> des objectifs et un historique natifs sourcés. L’agent Cortex préparé sur les seules données natives ne prouve pas l’écart live ; le Data Agent Fabric peut utiliser ventes KQL et objectifs miroir. Comparez les sources et les limites, pas seulement la formulation des réponses.</p>
+          <p class="result"><strong>Résultat attendu après levée du blocage :</strong> des objectifs et un historique natifs sourcés. L’agent Cortex préparé sur les seules données natives ne prouve pas l’écart live ; le Data Agent Fabric peut utiliser ventes KQL et objectifs miroir. Comparez les sources et les limites, pas seulement la formulation des réponses.</p>
+          <p class="note"><strong>Si Cortex reste bloqué :</strong> notez le volet agent « non validé », conservez les lectures SQL natives de la partie 2 et poursuivez la restitution en distinguant clairement SQL exécuté et appel d’agent refusé. Ne remplacez pas ce test par une réponse inventée. La préparation des vues reste décrite dans le <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/08_prepare_cortex_native.sql" target="_blank" rel="noopener">script organisateur 08</a>.</p>
           <h3>Facultatif : faire répondre les deux agents dans l’hôte commun</h3>
           <p>Seulement si cet hôte est fourni et validé par l’organisateur ; ne le configurez pas pendant le lab.</p>
           <ol>
