@@ -109,7 +109,7 @@
             </li>
           </ol>
 
-          <p class="note"><strong>Vous avez observé les ventes de Lille en temps réel dans les dashboards. Comparons maintenant ces ventes à l’objectif prévu.</strong> Cet objectif se trouve dans Snowflake : vous allez l’apporter dans Fabric via le <strong>mirroring</strong>, puis utiliser le Data Agent pour lire les deux sources et les comparer. Conservez les bornes UTC de la période observée pour comparer les mêmes durées.</p>
+          <p class="note"><strong>Vous avez observé les ventes de Lille en temps réel dans les dashboards. Comparons maintenant ces ventes à l’objectif prévu.</strong> Cet objectif se trouve dans Snowflake : vous allez l’apporter dans Fabric via le <strong>mirroring</strong>, puis poser la question au Data Agent.</p>
 
           <h3 id="snowflake-mirroring">Répliquer les objectifs Snowflake dans Fabric</h3>
           <p><strong>Aux commandes : SE Microsoft.</strong> Restez dans Fabric. Le SE Snowflake confirme la base et les deux tables à sélectionner, sans ouvrir Snowsight à ce stade.</p>
@@ -184,10 +184,13 @@ SHOW TABLES LIKE 'DIM_PRODUCT'
             <figcaption>Point de départ avant l’ajout : conservez cette source KQL et ses fonctions. La base miroir n’est pas encore présente sur cette capture. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-sources.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
           <ol>
-            <li>Ouvrez <strong>Retail Live Analyst</strong> en mode édition depuis le workspace du groupe. <strong>Conservez sa source KQL existante</strong> et ses fonctions publiées, notamment <code>RetailSales()</code> pour les tickets et <code>RetailSaleLines()</code> pour les quantités d’articles.</li>
-            <li>Dans <strong>Explorer</strong>, sélectionnez <strong>Add sources → Data source</strong>. Dans le catalogue OneLake, choisissez la <strong>base miroir que vous venez de créer</strong>, vérifiez qu’elle est sélectionnée, puis <strong>Add</strong>.</li>
-            <li>Dépliez <strong>votre base miroir → Schemas → KIT → Tables</strong> et cochez uniquement <strong>SALES_TARGET_RATE</strong> et <strong>DIM_PRODUCT</strong>. Utilisez la flèche d’expansion, pas la case de sélection du dossier. Fermez l’éventuel conseil <strong>Select tables → OK</strong>. Si les tables manquent, actualisez la source avec <strong>Refresh</strong>.</li>
-            <li>Dans <strong>Agent instructions</strong>, conservez les consignes de lecture seule et de fiabilité. Si une ancienne consigne interdit tout objectif Snowflake, <strong>remplacez cette restriction dans les instructions générales et dans celles de la source KQL RetailOperations</strong> : les objectifs du miroir sont désormais disponibles, pas l’historique non répliqué. N’ajoutez pas un texte contradictoire après l’ancienne interdiction. Complétez avec :
+            <li>Ouvrez <strong>Retail Live Analyst</strong> en mode édition. Gardez sa source de ventes existante.</li>
+            <li>Sélectionnez <strong>Add sources → Data source</strong>, choisissez <strong>votre base miroir</strong>, puis <strong>Add</strong>.</li>
+            <li>Dans <strong>votre base miroir → Schemas → KIT → Tables</strong>, cochez <strong>SALES_TARGET_RATE</strong> et <strong>DIM_PRODUCT</strong>.</li>
+            <li>Avec le SE Microsoft, adaptez les consignes de l’agent pour utiliser les deux sources, puis sélectionnez <strong>Publish</strong>.
+              <details>
+                <summary>Consignes à copier avec le SE Microsoft</summary>
+                <p>Dans <strong>Agent instructions</strong>, remplacez les anciennes restrictions qui interdisent les objectifs Snowflake, y compris dans les instructions de la source KQL. Conservez les règles de lecture seule et ajoutez :</p>
               <div class="codeblock"><div class="codebar"><span>Instructions complémentaires</span><button class="copy" type="button" data-copy="agent-instructions">Copier</button></div><pre id="agent-instructions">Pour les ventes, conserve la source KQL et les fonctions publiées, notamment RetailSales().
 Pour les objectifs, interroge la base miroir ajoutée : KIT.SALES_TARGET_RATE et KIT.DIM_PRODUCT, jointes sur SKU.
 STORE_ID='LIL' désigne Lille. TARGET_UNITS_PER_MINUTE est un rythme, pas un objectif journalier.
@@ -195,14 +198,26 @@ PLANNED_DISCOUNT_BPS est en points de base : 1000 = 10 % ; les montants sont en 
 Les objectifs et le catalogue sont statiques : ne les filtre pas sur Timestamp, colonne absente.
 Cite les sources et la période. Ne suppose pas que l'historique Snowflake est disponible dans ce miroir.
 Ne présente jamais une consigne en langage naturel comme du SQL exécuté. Si le SQL interne n'est pas exposé, dis-le.
-Pour une comparaison métier, exige le même run/version, une fenêtre d'au moins 300 secondes et les contrôles de fraîcheur à 120 secondes ; sinon ne conclus pas.</pre></div>
+Pour une comparaison métier, exige le même run/version, une fenêtre d'au moins 300 secondes et les contrôles de fraîcheur à 120 secondes ; sinon ne conclus pas.
+Pour comparer les quantités vendues, utilise RetailSaleLines(), pas le nombre de tickets de RetailSales().
+Pour Lille, utilise les objectifs de CAMP_LILLE_20261215.
+Pour les 15 dernières minutes disponibles, fixe la fin au dernier horodatage de ventes et le début 15 minutes avant.
+Calcule par SKU : objectif = TARGET_UNITS_PER_MINUTE × durée en minutes ; écart = quantité vendue moins objectif.
+Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne absente en zéro et n'attribue pas une cause à l'écart.</pre></div>
+              </details>
             </li>
-            <li>Dans le chat de test, vérifiez d’abord la nouvelle source :
-              <div class="codeblock"><div class="codebar"><span>Message · Test de la nouvelle source</span><button class="copy" type="button" data-copy="mirror-prompt">Copier</button></div><pre id="mirror-prompt">Dans la base miroir ajoutée, combien d'objectifs sont définis pour Lille pour CAMP_LILLE_20261215 ? Donne le rythme et la remise prévue par SKU. Cite la table et montre la requête exécutée si l'outil expose le SQL ; sinon indique explicitement que le SQL interne n'est pas exposé. Une consigne en langage naturel n'est pas du SQL.</pre></div>
-            </li>
-            <li>Sélectionnez <strong>Expand response → Steps completed</strong>, ou dépliez <strong>1 step completed</strong>. Ouvrez l’étape <strong>Analyzed … MirroredDatabase → Execution and output</strong> : vérifiez la base et les six lignes retournées. Comparez les valeurs au SQL du miroir ci-dessus. Si la trace ne montre qu’une consigne en langage naturel et les résultats, <strong>le SQL interne n’est pas exposé</strong> ; ne présentez pas cette consigne comme du T-SQL.</li>
-            <li>Sélectionnez <strong>Publish</strong>, actualisez la description pour mentionner les ventes KQL et les objectifs du miroir, puis confirmez <strong>Publish</strong>. Basculez <strong>Draft → Published</strong>, sélectionnez <strong>Clear chat</strong>, confirmez encore <strong>Clear chat</strong>, puis rejouez la question.</li>
           </ol>
+          <h4>Poser la question à l’agent</h4>
+          <p>Ouvrez une nouvelle conversation de la version <strong>Published</strong> et envoyez :</p>
+          <div class="codeblock"><div class="codebar"><span>Message · Ventes et objectifs</span><button class="copy" type="button" data-copy="fabric-prompt">Copier</button></div><pre id="fabric-prompt">Sur les 15 dernières minutes disponibles, Lille a-t-il atteint ses objectifs de vente ?
+Présente par produit les quantités vendues, l'objectif et l'écart.
+Cite tes sources et précise la période utilisée.</pre></div>
+          <p class="result"><strong>À lire dans la réponse :</strong> les produits en avance ou en retard sur leur objectif. L’agent doit utiliser les ventes temps réel Fabric et les objectifs Snowflake miroir, ou signaler ce qui l’empêche de les comparer.</p>
+          <details>
+            <summary>Si besoin : vérifier la source miroir et les appels de l’agent</summary>
+            <p>Pour tester uniquement la lecture des objectifs, envoyez :</p>
+              <div class="codeblock"><div class="codebar"><span>Message · Test de la nouvelle source</span><button class="copy" type="button" data-copy="mirror-prompt">Copier</button></div><pre id="mirror-prompt">Dans la base miroir ajoutée, combien d'objectifs sont définis pour Lille pour CAMP_LILLE_20261215 ? Donne le rythme et la remise prévue par SKU. Cite la table et montre la requête exécutée si l'outil expose le SQL ; sinon indique explicitement que le SQL interne n'est pas exposé. Une consigne en langage naturel n'est pas du SQL.</pre></div>
+            <p>Dépliez <strong>Steps completed → Execution and output</strong>. Pour la comparaison, retrouvez un appel à la source KQL et un appel à la base miroir. Le SE Microsoft vérifie la période, les unités et la fraîcheur. Une consigne en langage naturel n’est pas du SQL exécuté.</p>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-published.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-published.png" alt="Réponse réellement obtenue dans une nouvelle conversation de la version Published du Fabric Data Agent : les six objectifs de Lille et leur remise, depuis le miroir de la solution de test." width="1700" height="1150" loading="lazy" decoding="async"></a>
             <figcaption>Solution de test, version publiée : les six rythmes correspondent aux lectures SQL Fabric et Snowflake. Cette capture vérifie les objectifs du miroir, pas encore leur comparaison aux ventes. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-published.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
@@ -211,31 +226,9 @@ Pour une comparaison métier, exige le même run/version, une fenêtre d'au moin
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-output.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-output.png" alt="Trace native réelle du Data Agent publié : appel à la base miroir et tableau de sortie des objectifs de Lille." width="1700" height="1150" loading="lazy" decoding="async"></a>
             <figcaption>La preuve est l’appel à la source miroir et sa sortie, pas une réponse plausible. Contrôlez séparément si le SQL est réellement visible. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-mirror-output.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
-          <p class="note">Une base miroir Snowflake est une source SQL prise en charge par le Data Agent via son endpoint SQL ; un simple dossier OneLake ne l’est pas. L’ajout de source ne donne aucun droit de lecture aux autres utilisateurs. Si l’édition, la publication ou la lecture est refusée, faites intervenir l’organisateur.</p>
-          <h4>Poser une question qui utilise les deux sources</h4>
-          <ol>
-            <li>Reprenez les <strong>bornes UTC fixes</strong> de la période observée dans le dashboard, d’au moins cinq minutes. L’organisateur confirme le périmètre de simulation et les contrôles de fraîcheur ; deux fenêtres glissantes consultées à des heures différentes ne sont pas la même période.</li>
-            <li>Dans une nouvelle conversation de la version <strong>Published</strong>, envoyez ce message avec ces bornes :
-              <div class="codeblock"><div class="codebar"><span>Message · Ventes Fabric et objectifs Snowflake miroir</span><button class="copy" type="button" data-copy="fabric-prompt">Copier</button></div><pre id="fabric-prompt">Sur la fenêtre UTC jointe (début inclus, fin exclue), compare les quantités
-d'articles vendus à Lille aux objectifs prévus pour CAMP_LILLE_20261215.
-Ventes : utilise RetailSaleLines(), filtre le magasin Lille (LIL)
-et agrège les quantités d'articles par SKU.
-Objectifs : utilise KIT.SALES_TARGET_RATE dans la base miroir ajoutée,
-filtre STORE_ID='LIL' et la campagne, puis utilise KIT.DIM_PRODUCT pour les libellés.
-Pour chaque SKU, calcule la référence = TARGET_UNITS_PER_MINUTE × durée réelle
-en minutes, puis l'écart signé = quantité observée moins référence.
-Présente les quantités observées, la référence et l'écart, en articles.
-Ne compare pas des tickets ou un CA à un objectif en unités.
-Cite les deux sources, les bornes UTC, les calculs et le dernier horodatage disponible.
-Ne prétends pas avoir exécuté une jointure entre endpoints.
-N'invente pas de zéro pour un SKU absent ni de cause à un écart.
-La campagne est une référence planifiée : cette comparaison ne prouve pas son effet.
-Si le périmètre ou un contrôle de fraîcheur manque, indique la limite sans conclure.</pre></div>
-            </li>
-            <li>Dans <strong>Steps completed → Execution and output</strong>, retrouvez <strong>un appel à la source KQL pour les ventes</strong> et <strong>un appel à la base miroir pour les objectifs</strong>. Contrôlez le magasin, les SKU, les unités et la durée. Une réponse qui ne lit qu’une source ne suffit pas.</li>
-          </ol>
-          <p class="result"><strong>Résultat attendu :</strong> une comparaison sourcée des ventes observées et des objectifs prévus, ou une limite explicite si les données ou contrôles manquent. Les captures d’objectifs ci-dessus ne constituent pas une preuve d’exécution de cette comparaison à deux sources.</p>
-          <p class="result"><strong>Fin de la partie Fabric :</strong> vous avez observé les ventes, répliqué les objectifs Snowflake, puis demandé au Data Agent d’utiliser les deux sources. Gardez la réponse et les traces pour la restitution. Passez maintenant dans Snowsight avec le SE Snowflake.</p>
+            <p>Ces captures réelles valident la lecture des objectifs, pas encore la comparaison à deux sources. En cas d’accès refusé ou de source manquante, faites intervenir l’organisateur.</p>
+          </details>
+          <p class="result"><strong>Fin de la partie Fabric :</strong> gardez la réponse pour la restitution. Passez maintenant dans Snowsight avec le SE Snowflake.</p>
         </section>
 
         <section id="rti-snowflake-lab">
