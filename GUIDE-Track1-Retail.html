@@ -155,7 +155,6 @@ ORDER BY SKU;</code></pre></div>
             <figcaption>Les six valeurs retournées dans Fabric ont été comparées à la source Snowflake : elles correspondent. Cette lecture valide les objectifs, pas encore l’écart aux ventes ni l’accès du Data Agent à cette nouvelle source. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-sql.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
           <p class="result"><strong>Résultat attendu :</strong> 24 objectifs, 6 produits et 6 objectifs pour Lille. Leurs valeurs doivent correspondre à Snowflake.</p>
-          <p class="note"><strong>Attente indicative :</strong> la documentation propose de vérifier après 2 à 5 minutes, sans garantie. Tant que les tables ne sont pas interrogeables, n’ajoutez pas une source supposée prête à l’agent. Mirroring utilise du staging et du compute Snowflake ; ce n’est ni une lecture sans copie ni une promesse de gratuité.</p>
           <p class="meta">Préparation organisateur nécessaire : rôle Snowflake autorisé à créer des streams, lire/lister/décrire ces tables ; <code>CHANGE_TRACKING = TRUE</code> déjà activé sur les deux tables par leur propriétaire ; réseau, warehouse et capacité existants. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, la storage integration autorisée doit déjà être préparée ; ne contournez pas cette politique.</p>
           <details>
             <summary>Dépannage organisateur : Running with warnings, zéro ligne et CHANGE_TRACKING</summary>
