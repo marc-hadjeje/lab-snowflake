@@ -201,7 +201,7 @@ Ne présente jamais une consigne en langage naturel comme du SQL exécuté. Si l
 Pour une comparaison métier, exige le même run/version, une fenêtre d'au moins 300 secondes et les contrôles de fraîcheur à 120 secondes ; sinon ne conclus pas.
 Pour comparer les quantités vendues, utilise RetailSaleLines(), pas le nombre de tickets de RetailSales().
 Pour Lille, utilise les objectifs de CAMP_LILLE_20261215.
-Pour les 15 dernières minutes disponibles, fixe la fin au dernier horodatage de ventes et le début 15 minutes avant.
+Si aucune période n'est précisée, utilise les 15 dernières minutes disponibles : fin au dernier horodatage de ventes et début 15 minutes avant, début inclus et fin exclue.
 Calcule par SKU : objectif = TARGET_UNITS_PER_MINUTE × durée en minutes ; écart = quantité vendue moins objectif.
 Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne absente en zéro et n'attribue pas une cause à l'écart.</pre></div>
               </details>
@@ -209,9 +209,7 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
           </ol>
           <h4>Poser la question à l’agent</h4>
           <p>Ouvrez une nouvelle conversation de la version <strong>Published</strong> et envoyez :</p>
-          <div class="codeblock"><div class="codebar"><span>Message · Ventes et objectifs</span><button class="copy" type="button" data-copy="fabric-prompt">Copier</button></div><pre id="fabric-prompt">Sur les 15 dernières minutes disponibles, Lille a-t-il atteint ses objectifs de vente ?
-Présente par produit les quantités vendues, l'objectif et l'écart.
-Cite tes sources et précise la période utilisée.</pre></div>
+          <div class="codeblock"><div class="codebar"><span>Message · Ventes et objectifs</span><button class="copy" type="button" data-copy="fabric-prompt">Copier</button></div><pre id="fabric-prompt">Pour Lille, quelles sont les quantités vendues par produit, les objectifs sur la même période et les écarts ?</pre></div>
           <p class="result"><strong>À lire dans la réponse :</strong> les produits en avance ou en retard sur leur objectif. L’agent doit utiliser les ventes temps réel Fabric et les objectifs Snowflake miroir, ou signaler ce qui l’empêche de les comparer.</p>
           <details>
             <summary>Si besoin : vérifier la source miroir et les appels de l’agent</summary>
