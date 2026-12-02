@@ -141,7 +141,7 @@ Fabric et l'ajout de source a l'agent sont crees par le binome pendant le lab.**
 Ne pas preconstruire ces exercices pour les groupes. En revanche, preparer
 le routeur Foundry, les connexions Fabric IQ / Cortex, les consentements
 et les acces dans chaque groupe avant l'atelier : leur utilisation est
-obligatoire pendant les 90 minutes. Seules la base native inverse et sa
+prevue pendant les 90 minutes. Seules la base native inverse et sa
 connexion de metadonnees restent les prerequis du bonus OneLake.
 
 Le [guide du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html)
@@ -204,7 +204,7 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 | 15 min | **4. Orchestrer dans Foundry.** Utiliser Fabric IQ natif et Cortex OAuth, puis verifier les deux appels, les sources et l'ecart signe. |
 | 10 min | **5. Restituer.** Montrer les lectures, les sources et les reponses avec leurs limites. |
 
-**Total : 90 minutes. Foundry est obligatoire, pas un bonus.** Les ressources,
+**Total : 90 minutes.** Les ressources,
 connexions, consentements et tests d'acces sont prepares avant le chrono.
 Le scenario croise natif et les identites participantes restent a valider :
 leur inscription au programme ne constitue pas une preuve de disponibilite.

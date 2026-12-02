@@ -132,8 +132,8 @@ La [preparation illustree Foundry](https://marc-hadjeje.github.io/lab-snowflake/
 detaille le connecteur natif **Fabric IQ (OneLake Catalog)**, puis
 l'[exposition Cortex et OAuth](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#oauth-cortex).
 La configuration organisateur est distincte des scripts 08 a 10 et realisee
-avant l'atelier. **L'utilisation de Foundry est obligatoire : 15 minutes
-incluses dans les 90**, apres 10 minutes de verification des agents.
+avant l'atelier. **L'etape Foundry dure 15 minutes dans le parcours de 90 minutes**,
+apres 10 minutes de verification des agents.
 Ne pas ajouter Fabric comme outil MCP generique. Preparer les connexions,
 les consentements personnels et les acces avant le chrono.
 
@@ -170,7 +170,7 @@ Continuer avec le [guide participant](https://marc-hadjeje.github.io/lab-snowfla
 La lecture OneLake, le miroir et l'extension du Fabric Data Agent restent
 les exercices du binome. Creer cet agent natif ne realise pas une connexion
 MCP avec Foundry, une jointure distribuee ni une orchestration entre agents :
-suivre la preparation specifique ci-dessus avant l'exercice Foundry obligatoire.
+suivre la preparation specifique ci-dessus avant l'exercice Foundry.
 
 References :
 [CREATE AGENT](https://docs.snowflake.com/en/sql-reference/sql/create-agent),
