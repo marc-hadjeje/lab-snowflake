@@ -302,7 +302,6 @@ LIMIT 5;</code></pre></div>
             </li>
           </ol>
           <p class="note"><strong>Ce que montre cette interopérabilité :</strong> les mêmes données Fabric sont lisibles depuis Snowflake, sans recopier les tables. On pourrait aussi configurer Cortex pour croiser ces ventes avec les objectifs natifs Snowflake, comme le Data Agent Fabric avec ses objectifs miroir. Ce raccordement des ventes à Cortex n’est pas réalisé dans ce tutoriel.</p>
-          <p class="warning note">Si un objet existe déjà, arrêtez et appelez l’organisateur. Ne le supprimez pas et ne le remplacez pas.</p>
         </section>
 
         <section id="agents">
@@ -408,7 +407,6 @@ SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
           <span id="rti-snowflake-access"></span>
           <div class="table-wrap"><table><thead><tr><th>Vous constatez…</th><th>Action</th></tr></thead><tbody>
             <tr><td>Un lien ou un rapport ne s’ouvre pas.</td><td>Signalez-le à l’organisateur ; ne changez pas votre identité ou les permissions.</td></tr>
-            <tr><td>Un objet Snowflake existe déjà.</td><td>Arrêtez la création et faites vérifier le nom du groupe. Ne supprimez et ne remplacez rien.</td></tr>
             <tr><td>Une erreur <code>403</code> / <code>091003</code> bloque OneLake.</td><td>Demandez le contrôle de l’application et de ses droits sur la source KQL, pas seulement sur le Lakehouse.</td></tr>
             <tr><td>La lecture est vide, ancienne ou différente entre les deux plateformes.</td><td>Faites vérifier la propagation, la période et le run. Ne concluez pas à zéro vente.</td></tr>
             <tr><td>Le miroir ne passe pas à Running ou n’apparaît pas dans l’agent.</td><td>Vérifiez la réplication et l’endpoint SQL avec l’organisateur, puis les droits et Refresh dans l’agent. N’ajoutez pas de Lakehouse intermédiaire ni de tables Iceberg pour contourner.</td></tr>
