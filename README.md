@@ -76,8 +76,9 @@ deploiement et essais reels. Microsoft 365 sera traite plus tard.
 3. **L'agent Snowflake retrouve le detail.** Dans la meme conversation,
    le binome demande cinq tickets correspondants, avec produits, quantites
    et remises, sur les memes magasin, produits et periode.
-4. **Foundry coordonne les deux.** Une nouvelle conversation combine les deux
-   demandes : Fabric identifie et chiffre les ecarts, puis Snowflake retrouve
+4. **L'Agent Orchestrateur coordonne les deux.** Heberge dans Foundry,
+   il combine les deux demandes dans une nouvelle conversation :
+   Fabric identifie et chiffre les ecarts, puis Snowflake retrouve
    les tickets. Le binome verifie les sources et la trace des deux appels.
 
 **Tout est prepare avant le lab par les organisateurs :** modele agrege,

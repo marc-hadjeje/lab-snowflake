@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tutoriel Retail de 90 minutes : lire les données entre Fabric et Snowflake, consulter les agrégats Power BI et passer aux tickets détaillés avec deux agents pilotés par Foundry.">
+  <meta name="description" content="Tutoriel Retail de 90 minutes : lire les données entre Fabric et Snowflake, consulter les agrégats Power BI et passer aux tickets détaillés avec deux agents pilotés par l’Agent Orchestrateur dans Foundry.">
   <title>Connecter les données Retail entre Fabric et Snowflake · Tutoriel participant</title>
   <style>
     :root{font-family:"Segoe UI",Arial,sans-serif;color:#242424;background:#fff;line-height:1.65;color-scheme:light}
@@ -46,7 +46,7 @@
           <li><a href="#decouvrir">Observer les ventes et comparer aux objectifs</a></li>
           <li><a href="#rti-snowflake-lab">Snowflake : lire les ventes Fabric</a></li>
           <li><a href="#agents">Scénario 2 : passer des agrégats aux tickets</a></li>
-          <li><a href="#foundry">Foundry : de l’agrégé au détail</a></li>
+          <li><a href="#foundry">Agent Orchestrateur : de l’agrégé au détail</a></li>
           <li><a href="#restitution">Comparer et restituer</a></li>
         </ol>
         <p style="margin-top:16px"><a href="#depannage">Dépannage et références</a></p>
@@ -58,7 +58,7 @@
         <header>
           <h1>Connecter les données Retail entre Fabric et Snowflake</h1>
           <p class="meta">Tutoriel participant · 90 minutes · Un SE Microsoft + un SE Snowflake</p>
-          <p>Deux scénarios se suivent. D’abord, observez les ventes dans Fabric, apportez les objectifs Snowflake par mirroring, puis lisez les données Fabric depuis Snowflake. Ensuite, consultez les agrégats dans Power BI et utilisez Foundry pour passer des indicateurs de l’agent Fabric aux tickets détaillés de l’agent Snowflake. Le fil rouge : <strong>« Où Lille se situe-t-il par rapport à ses objectifs, et quelles ventes peut-on examiner ? »</strong></p>
+          <p>Deux scénarios se suivent. D’abord, observez les ventes dans Fabric, apportez les objectifs Snowflake par mirroring, puis lisez les données Fabric depuis Snowflake. Ensuite, consultez les agrégats dans Power BI et utilisez l’Agent Orchestrateur, hébergé dans Foundry, pour passer des indicateurs de l’agent Fabric aux tickets détaillés de l’agent Snowflake. Le fil rouge : <strong>« Où Lille se situe-t-il par rapport à ses objectifs, et quelles ventes peut-on examiner ? »</strong></p>
         </header>
 
         <section id="prerequis">
@@ -112,9 +112,17 @@
           <p class="note"><strong>Vous avez observé les ventes de Lille en temps réel dans les dashboards. Comparons maintenant ces ventes à l’objectif prévu.</strong> Cet objectif se trouve dans Snowflake : vous allez l’apporter dans Fabric via le <strong>mirroring</strong>, puis poser la question au Data Agent.</p>
 
           <h3 id="snowflake-mirroring">Répliquer les objectifs Snowflake dans Fabric</h3>
-          <p><strong>Aux commandes : SE Microsoft.</strong> Restez dans Fabric. Le SE Snowflake confirme la base et les deux tables à sélectionner, sans ouvrir Snowsight à ce stade.</p>
+          <p><strong>Aux commandes : d’abord le SE Snowflake pour montrer les objectifs, puis le SE Microsoft pour créer le miroir dans Fabric.</strong></p>
           <p>Vous allez créer une <strong>base miroir</strong> de deux tables natives déjà chargées dans Snowflake. Cette réplication apporte les objectifs au Data Agent ; elle ne recopie pas les ventes Fabric.</p>
           <p><strong>But métier :</strong> apporter la cible manquante pour vérifier si Lille est réellement en retard, sur la durée étudiée.</p>
+          <h4 id="snowflake-target-preview">Voir les objectifs dans Snowflake avant de les répliquer</h4>
+          <ol>
+            <li>Le <strong>SE Snowflake</strong> ouvre Snowsight, puis <strong>Catalog → Databases → base du kit → KIT → Tables → SALES_TARGET_RATE</strong>. Affichez l’aperçu des données.</li>
+            <li>Repérez les lignes de <strong>Lille : STORE_ID = LIL</strong>, pour la campagne <strong>CAMP_LILLE_20261215</strong>. Chaque ligne correspond à un produit : montrez le <strong>SKU</strong>, le rythme cible <strong>TARGET_UNITS_PER_MINUTE</strong> et la remise prévue <strong>PLANNED_DISCOUNT_BPS</strong>. Ce sont des objectifs, pas des ventes réalisées.</li>
+            <li>Ouvrez aussi <strong>DIM_PRODUCT</strong> pour retrouver les noms des produits associés aux SKU. Ce sont les deux tables que vous allez sélectionner dans le miroir.</li>
+            <li>Le <strong>SE Microsoft</strong> revient dans le workspace Fabric du groupe : <strong>« Nous avons vu les objectifs dans Snowflake ; rendons-les maintenant disponibles dans Fabric pour les comparer aux ventes. »</strong></li>
+          </ol>
+          <p>Avant de créer le miroir, le SE Snowflake vérifie les droits de création de streams et de lecture des tables, puis active leur suivi des modifications si nécessaire. Les <a href="#mirror-source-settings">réglages SQL</a> sont indiqués ci-dessous.</p>
           <h4>Créer la base miroir</h4>
           <ol>
             <li>Revenez au <strong>workspace Fabric du groupe</strong>. Sélectionnez <strong>Create</strong>, puis <strong>Mirrored Snowflake</strong>.</li>
@@ -137,12 +145,12 @@
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" alt="Moniteur réel de réplication : SALES_TARGET_RATE Running avec 24 lignes et DIM_PRODUCT Running avec 6 lignes, dates Last completed renseignées." width="1295" height="390" loading="lazy" decoding="async"></a>
             <figcaption>Réplication réellement aboutie sur le miroir personnel : deux tables, 24 objectifs et 6 produits, sans avertissement. L’heure affichée par le portail est locale ; ce n’est pas la fenêtre UTC des ventes. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
-          <p class="meta">Préparation organisateur nécessaire : rôle Snowflake autorisé à créer des streams, lire/lister/décrire ces tables ; <code>CHANGE_TRACKING = TRUE</code> déjà activé sur les deux tables par leur propriétaire ; réseau, warehouse et capacité existants. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, la storage integration autorisée doit déjà être préparée ; ne contournez pas cette politique.</p>
-          <details>
-            <summary>Dépannage organisateur : Running with warnings, zéro ligne et CHANGE_TRACKING</summary>
-            <p><strong>Le participant reste dans Fabric.</strong> S’il voit un avertissement, ouvrez le détail de la ligne. Lors de la répétition, l’erreur était <code>Insufficient privileges to operate on stream source without CHANGE_TRACKING enabled</code> : le rôle de connexion avait déjà SELECT et CREATE STREAM, mais le suivi des modifications n’était pas activé sur les tables source.</p>
-            <p><strong>À exécuter uniquement par le propriétaire des tables Snowflake</strong>, avant le lab de préférence. Adaptez la base si la fiche du groupe en indique une autre ; ne donnez ni ACCOUNTADMIN ni la propriété des tables au rôle du participant ou de l’agent.</p>
-            <div class="codeblock"><div class="codebar"><span>SQL · Organisateur / propriétaire Snowflake</span><button class="copy" type="button" data-copy="mirror-change-tracking">Copier</button></div><pre id="mirror-change-tracking"><code>ALTER TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.SALES_TARGET_RATE
+          <p class="meta"><strong>Réglages réalisables par les SE pendant le lab :</strong> le SE Snowflake vérifie que le rôle de connexion peut créer des streams et lire/lister/décrire les tables, puis active <code>CHANGE_TRACKING = TRUE</code> avec un rôle propriétaire des tables. Le SE Microsoft vérifie le réseau, le warehouse et la capacité utilisés par le miroir. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, le SE Snowflake prépare une storage integration autorisée pour le mirroring, dans le respect de cette politique.</p>
+          <details id="mirror-source-settings">
+            <summary>Avec les SE : activer CHANGE_TRACKING et vérifier la réplication</summary>
+            <p>Si le miroir affiche un avertissement, ouvrez le détail de la ligne. Lors de la répétition, l’erreur était <code>Insufficient privileges to operate on stream source without CHANGE_TRACKING enabled</code> : le rôle de connexion avait déjà SELECT et CREATE STREAM, mais le suivi des modifications n’était pas activé sur les tables source.</p>
+            <p><strong>Le SE Snowflake exécute ces commandes avec un rôle propriétaire des tables.</strong> Adaptez la base si la fiche du groupe en indique une autre. Le SE Microsoft contrôle ensuite la réplication dans Fabric.</p>
+            <div class="codeblock"><div class="codebar"><span>SQL · SE Snowflake</span><button class="copy" type="button" data-copy="mirror-change-tracking">Copier</button></div><pre id="mirror-change-tracking"><code>ALTER TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.SALES_TARGET_RATE
   SET CHANGE_TRACKING = TRUE;
 ALTER TABLE RETAIL_CROSS_LAB_KIT_V2.KIT.DIM_PRODUCT
   SET CHANGE_TRACKING = TRUE;
@@ -321,8 +329,8 @@ LIMIT 5;</code></pre></div>
         </section>
 
         <section id="foundry">
-          <h2>4. Foundry : passer de l’agrégé au détail <span class="meta">· 15 min</span></h2>
-          <p><strong>Un seul point d’entrée, deux spécialistes.</strong> Foundry choisit l’agent selon la question, puis rassemble leurs réponses lorsque vous avez besoin des deux niveaux de lecture.</p>
+          <h2>4. Agent Orchestrateur : passer de l’agrégé au détail <span class="meta">· 15 min</span></h2>
+          <p><strong>Deux agents pilotés par l’Agent Orchestrateur.</strong> Hébergé dans Foundry, l’Agent Orchestrateur choisit le spécialiste selon la question, puis rassemble leurs réponses lorsque vous avez besoin des deux niveaux de lecture.</p>
           <div class="table-wrap"><table><thead><tr><th>Spécialiste</th><th>Source</th><th>Ce qu’il apporte</th></tr></thead><tbody>
             <tr><td><strong>Fabric — Pilotage</strong></td><td>Modèle sémantique Power BI agrégé</td><td>Quantités, CA, objectifs, écarts et classement des produits.</td></tr>
             <tr><td><strong>Snowflake — Détail</strong></td><td>Transactions détaillées accessibles dans Snowflake</td><td>Tickets identifiables, lignes produits, heures et remises appliquées.</td></tr>
@@ -350,7 +358,7 @@ LIMIT 5;</code></pre></div>
           </ol>
           <p class="result"><strong>Résultat attendu :</strong> des tickets et des lignes produits identifiables. Cinq tickets constituent un échantillon, pas le total des ventes ; s’il y en a moins, l’agent ne doit pas en inventer.</p>
 
-          <h3>3. Une question mixte : Foundry coordonne les deux</h3>
+          <h3>3. Une question mixte : l’Agent Orchestrateur coordonne les deux</h3>
           <ol>
             <li>Ouvrez une <strong>nouvelle conversation</strong> et envoyez :
               <div class="codeblock"><div class="codebar"><span>Message · De l’agrégé au détail</span><button class="copy" type="button" data-copy="joint-prompt">Copier</button></div><pre id="joint-prompt">Pour la période de référence du rapport, identifie les deux produits les plus en retard sur leur objectif à Lille, puis montre cinq tickets correspondants dans Snowflake avec les quantités et les remises appliquées. Cite les deux sources et précise la période.</pre></div>
@@ -358,7 +366,7 @@ LIMIT 5;</code></pre></div>
             <li>Dans la trace, retrouvez <strong>Fabric pour les produits et les écarts</strong>, puis <strong>Snowflake pour les tickets correspondants</strong>. Vérifiez Lille, les mêmes SKU et les mêmes bornes UTC.</li>
             <li>Conservez la réponse et la trace des deux contributions pour la restitution.</li>
           </ol>
-          <p class="result"><strong>Le message à retenir :</strong> Power BI montre, Fabric mesure, Snowflake détaille, Foundry coordonne. Les tickets permettent d’examiner les faits ; ils ne démontrent pas à eux seuls la cause d’un écart.</p>
+          <p class="result"><strong>Le message à retenir :</strong> Power BI montre, Fabric mesure, Snowflake détaille, l’Agent Orchestrateur coordonne. Les tickets permettent d’examiner les faits ; ils ne démontrent pas à eux seuls la cause d’un écart.</p>
           <p class="note">Si une approbation d’outil ou une reconnexion officielle est demandée, utilisez uniquement l’identité et les outils de la fiche. Si une source manque ou si les chiffres ne concordent pas, signalez la limite à l’organisateur au lieu de conclure.</p>
         </section>
 
