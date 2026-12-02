@@ -61,7 +61,7 @@ il consulte le rapport agrege et interroge les deux specialistes deja
 connectes dans Foundry.
 Aucune administration d'identite pendant les **90 minutes**.
 
-## Second scenario - du pilotage aux tickets
+## Scenario 2 - passer des agregats aux tickets
 
 **Scenario cible en preparation, pas encore une recette validee.**
 Les nouvelles captures et preuves d'execution seront ajoutees apres
