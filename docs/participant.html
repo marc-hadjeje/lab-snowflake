@@ -222,7 +222,7 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
           <h2>2. Snowflake : lire les ventes Fabric <span class="meta">· 25 min</span></h2>
           <p class="note"><strong>Passons maintenant dans Snowflake pour lire les ventes temps réel de Fabric, sans recopier les tables.</strong> Les données restent dans OneLake ; Snowflake les interroge sur place.</p>
           <p><strong>Aux commandes : SE Snowflake.</strong> Vous allez créer le catalogue, le volume de lecture et les trois tables qui donnent accès aux données Fabric. Les raccourcis OneLake vus en partie 1 existent déjà.</p>
-          <h3>Créer le catalogue pour lire Fabric sans recopier les tables</h3>
+          <h3>Lire les données OneLake</h3>
           <ol>
             <li>Ouvrez le lien <strong>Snowsight</strong> de la fiche, puis <strong>Workspaces → My Workspace → + Add new → SQL file</strong> ; selon la version, Workspaces est sous <strong>Projects</strong>. Nommez le fichier <strong>lecture_fabric.sql</strong>, puis validez avec <strong>Entrée</strong>. Sélectionnez le <strong>rôle du groupe</strong> et le <strong>warehouse</strong> du lab dans l’éditeur.</li>
             <li>Collez les commandes suivantes, sélectionnez-les, puis appuyez sur <strong>Ctrl + Entrée</strong> (<strong>Cmd + Entrée</strong> sur Mac). Lisez le panneau <strong>Results</strong> :
@@ -322,29 +322,29 @@ LIMIT 5;</code></pre></div>
             <li>Ouvrez le lien <strong>Rapport Power BI — Pilotage agrégé</strong> de la fiche. Ce rapport est distinct du rapport temps réel visité en partie 1.</li>
             <li>Sur la <strong>première page, consacrée aux magasins</strong>, lisez les quantités vendues, les objectifs, les écarts, le taux d’atteinte et le CA TTC. Comparez Lille aux autres magasins.</li>
             <li>Sur la <strong>deuxième page, consacrée aux produits</strong>, sélectionnez <strong>Lille</strong>. Repérez les deux produits les plus en retard sur leur objectif, s’il y en a, et relevez leurs SKU, quantités, objectifs et écarts.</li>
-            <li>Pour les questions suivantes, conservez <strong>l’heure UTC de référence indiquée sur la fiche</strong> et retrouvez-la dans le rapport. Ces agrégats importés portent sur une heure complète ; ils ne sont pas la fenêtre glissante du dashboard temps réel.</li>
+            <li>Sélectionnez la <strong>journée de référence indiquée sur la fiche</strong>, ou regroupez les journées par mois. Pour les questions suivantes, conservez la même période dans le rapport et les réponses des agents. Ces agrégats importés ne sont pas la fenêtre glissante du dashboard temps réel.</li>
           </ol>
-          <p class="result"><strong>À retenir :</strong> le modèle Power BI contient des agrégats par heure, magasin et produit, pas les tickets. Ses mesures calculent les indicateurs métier ; les transactions détaillées restent accessibles à l’autre spécialiste dans Snowflake.</p>
+          <p class="result"><strong>À retenir :</strong> le modèle Power BI contient des agrégats par jour, magasin et produit, consultables par jour ou par mois, pas les tickets. Ses mesures calculent les indicateurs métier ; les transactions détaillées restent accessibles à l’agent Snowflake. Un mois partiel doit être signalé, sans le comparer à un objectif de mois complet.</p>
           <p>Passez dans Foundry : <strong>« Nous avons repéré l’écart dans le rapport. Demandons maintenant aux agents de le chiffrer, puis de retrouver des ventes correspondantes. »</strong></p>
         </section>
 
         <section id="foundry">
           <h2>4. Agent Orchestrateur : passer de l’agrégé au détail <span class="meta">· 15 min</span></h2>
-          <p><strong>Deux agents pilotés par l’Agent Orchestrateur.</strong> Hébergé dans Foundry, l’Agent Orchestrateur choisit le spécialiste selon la question, puis rassemble leurs réponses lorsque vous avez besoin des deux niveaux de lecture.</p>
+          <p><strong>Deux agents pilotés par l’Agent Orchestrateur.</strong> Hébergé dans Foundry, l’Agent Orchestrateur accède aux données <strong>au travers des agents natifs des deux solutions</strong> : le <strong>Fabric Data Agent</strong> pour les agrégats et le <strong>Cortex Agent Snowflake</strong> pour les tickets détaillés. Il choisit le spécialiste selon la question, puis rassemble leurs réponses si nécessaire.</p>
           <div class="table-wrap"><table><thead><tr><th>Spécialiste</th><th>Source</th><th>Ce qu’il apporte</th></tr></thead><tbody>
             <tr><td><strong>Fabric — Pilotage</strong></td><td>Modèle sémantique Power BI agrégé</td><td>Quantités, CA, objectifs, écarts et classement des produits.</td></tr>
             <tr><td><strong>Snowflake — Détail</strong></td><td>Transactions détaillées accessibles dans Snowflake</td><td>Tickets identifiables, lignes produits, heures et remises appliquées.</td></tr>
           </tbody></table></div>
-          <p>L’agent Fabric de ce second scénario est dédié au modèle agrégé : <strong>ce n’est pas le Data Agent temps réel utilisé en partie 1</strong>. Les indicateurs restent calculés dans le modèle sémantique ; Foundry coordonne les appels, sans redéfinir les KPI.</p>
+          <p>L’agent Fabric de ce second scénario est dédié au modèle agrégé : <strong>ce n’est pas le Data Agent temps réel utilisé en partie 1</strong>. Les indicateurs restent calculés dans le modèle sémantique ; l’Agent Orchestrateur coordonne les appels aux deux agents, sans interroger directement leurs données ni redéfinir les KPI.</p>
           <p>Ouvrez le lien <strong>Routeur Foundry du groupe</strong> de la fiche, puis son <strong>Playground</strong> et une <strong>New chat</strong>. Les connexions aux deux spécialistes sont préparées avant l’atelier ; vous n’avez pas à créer les agents ni à ajouter leurs outils.</p>
-          <p class="note"><strong>Même période de référence :</strong> l’organisateur prépare le routeur sur l’heure UTC indiquée dans la fiche et dans le rapport. Foundry ne reçoit pas automatiquement vos changements de filtres Power BI. Pour cet exercice, gardez cette heure et vérifiez qu’elle figure dans les réponses.</p>
+          <p class="note"><strong>Même période de référence :</strong> l’Agent Orchestrateur utilise la journée ou le mois indiqué dans la fiche et dans le rapport. Foundry ne reçoit pas automatiquement vos changements de filtres Power BI. Pour cet exercice, gardez la période de référence et vérifiez ses bornes UTC dans les réponses. Les tickets Snowflake doivent appartenir à cette même période.</p>
 
           <h3>1. Une question agrégée : Fabric répond</h3>
           <ol>
             <li>Envoyez :
               <div class="codeblock"><div class="codebar"><span>Message · Indicateurs agrégés</span><button class="copy" type="button" data-copy="foundry-fabric-prompt">Copier</button></div><pre id="foundry-fabric-prompt">Pour la période de référence du rapport, quels sont les deux produits les plus en retard sur leur objectif à Lille ? Donne leurs SKU, les quantités vendues, les objectifs et les écarts. Précise la période et cite ta source.</pre></div>
             </li>
-            <li>Comparez les résultats à la page produits du rapport Power BI : <strong>mêmes SKU, mêmes quantités, mêmes objectifs et mêmes écarts</strong>, sur la même heure.</li>
+            <li>Comparez les résultats à la page produits du rapport Power BI : <strong>mêmes SKU, mêmes quantités, mêmes objectifs et mêmes écarts</strong>, sur la même journée ou le même mois.</li>
             <li>Dans les détails d’exécution, repérez l’appel à <strong>Fabric — Pilotage</strong> et sa source sémantique. Cette question ne nécessite pas les tickets Snowflake.</li>
           </ol>
           <p class="result"><strong>Résultat attendu :</strong> les indicateurs du modèle Power BI, pas une liste de transactions. S’il n’y a pas deux produits en retard, l’agent doit le dire.</p>
@@ -420,10 +420,10 @@ SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
             <tr><td>Le miroir ne passe pas à Running ou n’apparaît pas dans l’agent.</td><td>Vérifiez la réplication et l’endpoint SQL avec l’organisateur, puis les droits et Refresh dans l’agent. N’ajoutez pas de Lakehouse intermédiaire ni de tables Iceberg pour contourner.</td></tr>
             <tr><td>Un agent ou l’hôte commun ne répond pas.</td><td>Gardez les preuves disponibles et signalez la limite ; ne créez pas un nouvel agent.</td></tr>
             <tr><td>Fabric apparaît comme MCP générique dans Foundry.</td><td>Vérifiez projet et version. L’intégration attendue est <strong>Fabric IQ (OneLake Catalog)</strong> ; son transport interne MCP n’en fait pas un outil générique à configurer à la main.</td></tr>
-            <tr><td>L’agent Fabric ne retrouve pas les chiffres du rapport.</td><td>Vérifiez le modèle agrégé sélectionné, Lille et l’heure UTC de référence. Les filtres du rapport ne sont pas transmis automatiquement à Foundry.</td></tr>
+            <tr><td>L’agent Fabric ne retrouve pas les chiffres du rapport.</td><td>Vérifiez le modèle agrégé sélectionné, Lille et la journée ou le mois de référence. Les filtres du rapport ne sont pas transmis automatiquement à Foundry.</td></tr>
             <tr><td>OAuth réussit, mais l’agent Snowflake ne lit pas les tickets.</td><td>Faites vérifier l’outil de détail et les droits sur ses vues. Un agent configuré uniquement sur les objectifs ou l’historique horaire ne peut pas retrouver les tickets.</td></tr>
           </tbody></table></div>
-          <p>Pour le second scénario, l’organisateur valide les agrégats et le détail sur <strong>la même heure complète, le même run et la même version</strong>, puis prépare la période de référence dans le rapport et le routeur. Cette lecture importée est distincte du suivi temps réel de la première partie.</p>
+          <p>Pour le second scénario, l’organisateur valide les agrégats et le détail sur <strong>les mêmes journées, les mêmes runs et les mêmes versions</strong>, puis prépare la période de référence dans le rapport et le routeur. Les objectifs couvrent exactement la même durée ; toute période incomplète doit être signalée. Cette lecture importée est distincte du suivi temps réel de la première partie.</p>
           <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> couvre l’installation et Cortex ; sa <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">section MCP / OAuth</a> décrit les paramètres organisateur. Les binômes utilisent les connexions déjà préparées.</p>
           <ul>
             <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql">Script 00 : connexion de lecture Fabric → Snowflake</a>.</li>

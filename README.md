@@ -71,7 +71,9 @@ deploiement et essais reels. Microsoft 365 sera traite plus tard.
    une page compare les magasins ; la seconde montre les produits de Lille.
    Il repere les deux produits les plus en retard sur leur objectif, s'il y en a.
 2. **L'agent Fabric chiffre les ecarts.** Depuis Foundry, il retrouve les SKU,
-   quantites, objectifs et ecarts du modele Power BI, sur la meme heure UTC.
+   quantites, objectifs et ecarts du modele Power BI, sur la meme journee
+   ou le meme mois. Le modele contient des agregats journaliers, regroupables
+   par mois, jamais les tickets.
    Ce modele ne contient aucun ticket.
 3. **L'agent Snowflake retrouve le detail.** Dans la meme conversation,
    le binome demande cinq tickets correspondants, avec produits, quantites
@@ -80,6 +82,15 @@ deploiement et essais reels. Microsoft 365 sera traite plus tard.
    il combine les deux demandes dans une nouvelle conversation :
    Fabric identifie et chiffre les ecarts, puis Snowflake retrouve
    les tickets. Le binome verifie les sources et la trace des deux appels.
+
+L'acces aux donnees passe par les agents natifs des deux solutions :
+le **Fabric Data Agent** pour les agregats et le **Cortex Agent Snowflake**
+pour les tickets. L'Agent Orchestrateur appelle ces agents, pas directement
+les sources de donnees.
+
+Les deux agents utilisent les memes bornes UTC. Les objectifs couvrent
+exactement la meme duree que les ventes ; un mois partiel est signale,
+jamais presente comme un mois complet.
 
 **Tout est prepare avant le lab par les organisateurs :** modele agrege,
 rapport a deux pages, agent Fabric dedie, agent Snowflake de detail,
