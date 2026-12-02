@@ -126,13 +126,16 @@ un nouvel appel conversationnel d'historique. L'ancien refus du compte trial
 `399504` ne decrit pas le compte payant. Aucun de ces tests organisateurs
 ne valide les identites participantes.
 
-## Extension Foundry : Fabric IQ natif et Cortex OAuth
+## Foundry dans les 90 minutes : Fabric IQ natif et Cortex OAuth
 
 La [preparation illustree Foundry](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry)
 detaille le connecteur natif **Fabric IQ (OneLake Catalog)**, puis
 l'[exposition Cortex et OAuth](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#oauth-cortex).
-Ces etapes organisateurs sont distinctes des scripts 08 a 10 et hors des
-90 minutes. Ne pas ajouter Fabric comme outil MCP generique.
+La configuration organisateur est distincte des scripts 08 a 10 et realisee
+avant l'atelier. **L'utilisation de Foundry est obligatoire : 15 minutes
+incluses dans les 90**, apres 10 minutes de verification des agents.
+Ne pas ajouter Fabric comme outil MCP generique. Preparer les connexions,
+les consentements personnels et les acces avant le chrono.
 
 - Reference Foundry : `retail-crosslab-router` **v8**, projet organisateur
   explicitement selectionne, modele **GPT-5 nano**, deploiement
@@ -159,7 +162,7 @@ Ces etapes organisateurs sont distinctes des scripts 08 a 10 et hors des
 Le [pas-a-pas et les prompts Foundry](https://marc-hadjeje.github.io/lab-snowflake/participant.html#foundry)
 separent les appels unitaires, la recette croisee a rejouer et les preuves
 historiques. Les captures distinguent la documentation produit de notre
-configuration reelle v8, avec l'URL privee du compte masquee.
+configuration reelle v8, recadree sans retouche du contenu.
 
 ## Suite du lab
 
@@ -167,7 +170,7 @@ Continuer avec le [guide participant](https://marc-hadjeje.github.io/lab-snowfla
 La lecture OneLake, le miroir et l'extension du Fabric Data Agent restent
 les exercices du binome. Creer cet agent natif ne realise pas une connexion
 MCP avec Foundry, une jointure distribuee ni une orchestration entre agents :
-suivre la preparation specifique ci-dessus pour cette extension.
+suivre la preparation specifique ci-dessus avant l'exercice Foundry obligatoire.
 
 References :
 [CREATE AGENT](https://docs.snowflake.com/en/sql-reference/sql/create-agent),

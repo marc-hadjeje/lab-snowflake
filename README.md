@@ -17,8 +17,8 @@ dans ce depot, sans archive ZIP.
 - [Donnees synthetiques](data/) et [scripts SQL Snowflake](sql/).
 - [Preparation Cortex reproductible](CORTEX_PREPARATION.md) : creation SQL de
   l'agent, controles sans inference et recette conversationnelle separee.
-- [Extension illustree Foundry / Fabric IQ natif](https://marc-hadjeje.github.io/lab-snowflake/participant.html#foundry) :
-  appels Fabric et Cortex, consentement OAuth et recette croisee, **hors 90 minutes**.
+- [Etape 4 illustree - Foundry / Fabric IQ natif](https://marc-hadjeje.github.io/lab-snowflake/participant.html#foundry) :
+  appels Fabric et Cortex et recette croisee, **15 minutes incluses dans les 90**.
   [Preparation organisateur](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry).
 
 Pour recuperer les fichiers directement :
@@ -39,7 +39,8 @@ secret ni acces automatique et ne demande pas de redeployer ces environnements.
 > construisez le pont data pour rendre les ventes live accessibles dans
 > Snowflake et les rapprocher des objectifs. Repliquez deux tables natives
 > Snowflake dans Fabric, ajoutez le miroir au Data Agent existant et comparez
-> les reponses. L'ecriture native Snowflake dans OneLake reste un bonus.
+> les reponses. Faites cooperer Fabric IQ et Cortex dans Foundry.
+> L'ecriture native Snowflake dans OneLake reste un bonus.
 
 Question : **Pourquoi Lille est-il sous son objectif malgre la campagne ?**
 Verifier d'abord si Lille est effectivement sous son objectif. La reponse depend
@@ -54,7 +55,8 @@ et les references, l'historique, les objectifs et la campagne sont deja charges
 dans Snowflake. Le binome ne cree pas les environnements, ne redeploie pas le
 simulateur et ne charge pas les CSV. Il travaille sur les deux tuyauteries :
 lecture Fabric -> Snowflake, mirroring des objectifs Snowflake -> Fabric,
-puis ajout de cette source au Fabric Data Agent et comparaison avec Cortex.
+puis ajout de cette source au Fabric Data Agent, verification de Cortex
+et orchestration des deux specialistes dans Foundry.
 Aucune administration d'identite pendant les **90 minutes**.
 
 ## Repartition simple
@@ -136,9 +138,11 @@ Verifier aussi les droits de creation du miroir, d'edition/publication de l'agen
 et de lecture des donnees sous les identites participantes.
 **Le catalogue Delta, le volume RTI, les tables de lecture Snowflake, le miroir
 Fabric et l'ajout de source a l'agent sont crees par le binome pendant le lab.**
-Ne pas preconstruire ces exercices pour les groupes. La base native inverse,
-sa connexion de metadonnees et l'hote commun sont seulement les prerequis
-de leurs bonus respectifs.
+Ne pas preconstruire ces exercices pour les groupes. En revanche, preparer
+le routeur Foundry, les connexions Fabric IQ / Cortex, les consentements
+et les acces dans chaque groupe avant l'atelier : leur utilisation est
+obligatoire pendant les 90 minutes. Seules la base native inverse et sa
+connexion de metadonnees restent les prerequis du bonus OneLake.
 
 Le [guide du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html)
 detaille le MCD, l'installation et la creation/test de Cortex avant le lab. Un fichier de consignes
@@ -146,7 +150,7 @@ ou un asset visible ne prouve pas une connexion fonctionnelle. Aucun secret
 n'est inclus dans ce depot ; les noms et liens propres aux groupes sont remis
 sur une fiche d'acces privee.
 
-### Extension Foundry : configuration reelle, disponibilite delimitee
+### Foundry dans les 90 minutes : configuration reelle, disponibilite delimitee
 
 Le routeur `retail-crosslab-router` **v8** utilise **Fabric IQ (OneLake Catalog)**
 pour le Data Agent, pas un outil Fabric MCP generique ; Cortex reste expose
@@ -158,7 +162,7 @@ Cortex conserve **ANY_REGION** : residence et facturation restent distinctes.
 Un appel Fabric IQ natif v8 a reussi avec l'operateur organisateur. Le
 **scenario croise natif v8 n'a pas ete rejoue** ; l'ancien exemple v7 en MCP
 generique etait sous supervision. Le tutoriel comporte une capture reelle
-de nos cartes d'outils, URL privee masquee, et la preparation renvoie a une
+de nos cartes d'outils, recadree sans retouche du contenu, et la preparation renvoie a une
 capture produit Microsoft explicitement identifiee. Une capture de configuration
 n'est pas une preuve d'execution.
 
@@ -194,17 +198,22 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 
 | Duree | Activite avec les assets prepares |
 |---|---|
-| 15 min | **1. Decouvrir les assets Fabric et Snowflake.** Visite des deux plateformes, sans creation. |
+| 30 min | **1. Fabric : observer les ventes et apporter les objectifs.** Decouvrir les assets et creer le miroir de deux tables natives ; verifier son endpoint SQL. |
 | 25 min | **2. Lire les ventes Fabric dans Snowflake.** Creer catalogue, volume read-only et tables ; comparer un evenement. |
-| 15 min | **3. Repliquer les objectifs Snowflake dans Fabric.** Creer le miroir de deux tables natives et verifier son endpoint SQL. |
-| 25 min | **4. Ajouter la source et interroger les deux agents.** Conserver KQL, ajouter le miroir au Data Agent, tester/publier puis poser la meme question metier a Fabric et Cortex. |
+| 10 min | **3. Ajouter la source et verifier les agents.** Ajouter le miroir au Data Agent, tester/publier et verifier les references Cortex. |
+| 15 min | **4. Orchestrer dans Foundry.** Utiliser Fabric IQ natif et Cortex OAuth, puis verifier les deux appels, les sources et l'ecart signe. |
 | 10 min | **5. Restituer.** Montrer les lectures, les sources et les reponses avec leurs limites. |
+
+**Total : 90 minutes. Foundry est obligatoire, pas un bonus.** Les ressources,
+connexions, consentements et tests d'acces sont prepares avant le chrono.
+Le scenario croise natif et les identites participantes restent a valider :
+leur inscription au programme ne constitue pas une preuve de disponibilite.
 
 Le [tutoriel du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html)
 est un **article a lire en defilant**, avec sommaire, etapes numerotees,
 SQL visible et resultat attendu apres chaque manipulation.
-La premiere partie est une visite guidee des assets des deux plateformes,
-sans creation ni connexion. Les commandes et messages aux agents sont copiables.
+La premiere partie combine la visite des assets Fabric et la creation du miroir ;
+la deuxieme passe dans Snowsight. Les commandes et messages aux agents sont copiables.
 Une seule liste de parametres de groupe suffit : liens, noms reserves,
 role/warehouse/namespace, trois identifiants OneLake et connexion de mirroring
 partagee. Le tutoriel montre les ecrans, clics et commandes sur place ;

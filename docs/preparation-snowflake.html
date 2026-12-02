@@ -122,8 +122,9 @@ SELECT * FROM LAB_RUN;</code></pre>
     <p class="meta">Références : <a href="https://docs.snowflake.com/en/sql-reference/sql/create-semantic-view">semantic views</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-manage">création, outils et test Cortex</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-setup">rôles et autorisations</a>.</p>
   </section>
   <section id="foundry">
-    <h2>6. Préparer l’extension Foundry avec Fabric IQ natif</h2>
-    <p><strong>Responsable : organisateur Microsoft, avec le SE Snowflake pour OAuth.</strong> Extension hors des 90 minutes. Elle conserve les données dans leurs plateformes, mais leurs réponses, requêtes et citations sont transmises à Foundry pour synthèse. <strong>Fabric IQ est en preview</strong> : ce montage de démonstration n’est pas une garantie de service de production.</p>
+    <h2>6. Préparer Foundry avec Fabric IQ natif avant l’atelier</h2>
+    <p><strong>Responsable : organisateur Microsoft, avec le SE Snowflake pour OAuth.</strong> La configuration administrative est réalisée avant le chrono ; <strong>l’utilisation de Foundry est une étape obligatoire de 15 minutes incluse dans les 90</strong>. Elle conserve les données dans leurs plateformes, mais leurs réponses, requêtes et citations sont transmises à Foundry pour synthèse. <strong>Fabric IQ est en preview</strong> : ce montage de démonstration n’est pas une garantie de service de production.</p>
+    <p class="warning"><strong>À terminer avant ouverture :</strong> préparer et tester le routeur dans les dix projets participants, avec les identités réelles, MFA et consentements, puis rejouer le scénario croisé natif. Ces points restent non validés ; inscrire Foundry dans le programme ne les marque pas comme réalisés. Le projet organisateur n’est pas un remplacement de l’accès du groupe.</p>
     <h3>Choisir les identités, le modèle et les sources</h3>
     <ol>
       <li>Ouvrir <a href="https://ai.azure.com/">Microsoft Foundry</a> avec le compte organisateur autorisé. Sélectionner explicitement le projet de test <code>proj-crosslab-test</code> dans la ressource de la fiche privée, pas le projet participant proposé par défaut.</li>
@@ -144,8 +145,8 @@ SELECT * FROM LAB_RUN;</code></pre>
       <figcaption><strong>Capture produit de la documentation Microsoft Learn</strong>, chargée depuis Microsoft : repère pour sélectionner le connecteur. Ce n’est ni notre projet ni une preuve d’exécution. <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/fabric-iq">Source et procédure officielle</a>.</figcaption>
     </figure>
     <figure class="screenshot">
-      <a href="assets/retail-foundry-fabric-iq-native.png" target="_blank" rel="noopener"><img src="assets/retail-foundry-fabric-iq-native.png" alt="Capture réelle de la version 8 du lab : Cortex Snowflake en MCP et Fabric IQ OneLake Catalog natif, URL privée masquée." width="565" height="133" loading="lazy" decoding="async"></a>
-      <figcaption><strong>Notre configuration réelle</strong>, routeur v8, 1er décembre 2026. Image recadrée, URL du compte Snowflake masquée. Les deux cartes sont natives de l’interface ; aucune réponse ou interface n’a été reconstituée.</figcaption>
+      <a href="assets/retail-foundry-fabric-iq-native.png?v=20261202" target="_blank" rel="noopener"><img src="assets/retail-foundry-fabric-iq-native.png?v=20261202" alt="Capture réelle de la version 8 du lab : Cortex Snowflake en MCP et Fabric IQ OneLake Catalog natif." width="565" height="133" loading="lazy" decoding="async"></a>
+      <figcaption><strong>Notre configuration réelle</strong>, routeur v8, 1er décembre 2026. Image recadrée, sans retouche du contenu. Les deux cartes sont natives de l’interface ; aucune réponse ou interface n’a été reconstituée.</figcaption>
     </figure>
   </section>
 
