@@ -129,31 +129,14 @@
           </figure>
           <p class="result"><strong>Résultat attendu :</strong> la base miroir est créée et la réplication des deux tables démarre. Si la connexion fournie est absente ou refusée, appelez l’organisateur ; ne créez pas de nouveaux identifiants.</p>
 
-          <h4>Contrôler la réplication et lire les tables</h4>
+          <h4>Vérifier la réplication</h4>
           <ol>
             <li>Si la fenêtre <strong>Welcome to Mirrored database</strong> apparaît, sélectionnez <strong>Skip tour for now</strong>. Dans la base miroir, retrouvez <strong>Monitor replication</strong> et sélectionnez <strong>Refresh</strong>. Attendez <strong>Running</strong> sur chacune des deux lignes, <strong>24</strong> et <strong>6</strong> dans <strong>Rows replicated</strong>, ainsi qu’une date dans <strong>Last completed</strong> (ou <strong>Last refresh</strong> selon la version). Le seul statut global Running ne suffit pas.</li>
-            <li>Sélectionnez <strong>Query in T-SQL</strong> pour ouvrir le <strong>SQL analytics endpoint</strong>, puis <strong>New SQL query</strong>. Collez le bloc complet et sélectionnez <strong>Run</strong> :
-              <div class="codeblock"><div class="codebar"><span>T-SQL · Fabric</span><button class="copy" type="button" data-copy="check-mirror">Copier</button></div><pre id="check-mirror"><code>SELECT COUNT(*) AS OBJECTIFS FROM [KIT].[SALES_TARGET_RATE];
-SELECT COUNT(*) AS PRODUITS FROM [KIT].[DIM_PRODUCT];
-
-SELECT SKU, TARGET_UNITS_PER_MINUTE, PLANNED_DISCOUNT_BPS
-FROM [KIT].[SALES_TARGET_RATE]
-WHERE STORE_ID = 'LIL'
-  AND CAMPAIGN_ID = 'CAMP_LILLE_20261215'
-ORDER BY SKU;</code></pre></div>
-            </li>
-            <li>Dans <strong>Results</strong>, utilisez le menu <strong>Result: 1 / 2 / 3</strong> : le premier résultat doit afficher <strong>24</strong>, le deuxième <strong>6</strong> et le troisième les <strong>six lignes de Lille</strong>.</li>
-            <li>Conservez les six rythmes et remises de Lille : vous les comparerez à leur source dans Snowsight en partie 2. <code>1000</code> points de base correspondent à <strong>10 %</strong> de remise prévue ; un rythme par minute n’est pas un objectif journalier.</li>
           </ol>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" alt="Moniteur réel de réplication : SALES_TARGET_RATE Running avec 24 lignes et DIM_PRODUCT Running avec 6 lignes, dates Last completed renseignées." width="1295" height="390" loading="lazy" decoding="async"></a>
             <figcaption>Réplication réellement aboutie sur le miroir personnel : deux tables, 24 objectifs et 6 produits, sans avertissement. L’heure affichée par le portail est locale ; ce n’est pas la fenêtre UTC des ventes. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-monitor.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-sql.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-sql.png" alt="Requête T-SQL réellement exécutée dans Fabric : Result 3 affiche les six SKU de Lille, leurs rythmes et 1000 points de base de remise prévue." width="1993" height="1305" loading="lazy" decoding="async"></a>
-            <figcaption>Les six valeurs retournées dans Fabric ont été comparées à la source Snowflake : elles correspondent. Cette lecture valide les objectifs, pas encore l’écart aux ventes ni l’accès du Data Agent à cette nouvelle source. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-sql.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
-          </figure>
-          <p class="result"><strong>Résultat attendu :</strong> 24 objectifs, 6 produits et 6 objectifs pour Lille. Leurs valeurs doivent correspondre à Snowflake.</p>
           <p class="meta">Préparation organisateur nécessaire : rôle Snowflake autorisé à créer des streams, lire/lister/décrire ces tables ; <code>CHANGE_TRACKING = TRUE</code> déjà activé sur les deux tables par leur propriétaire ; réseau, warehouse et capacité existants. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, la storage integration autorisée doit déjà être préparée ; ne contournez pas cette politique.</p>
           <details>
             <summary>Dépannage organisateur : Running with warnings, zéro ligne et CHANGE_TRACKING</summary>
