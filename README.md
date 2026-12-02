@@ -9,7 +9,7 @@ dans ce depot, sans archive ZIP.
 - [Avant le lab - preparation du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html) :
   comprendre le MCD, charger les CSV, creer/tester Cortex et preparer les acces.
 - [Pendant le lab - guide du binome, 90 minutes](https://marc-hadjeje.github.io/lab-snowflake/participant.html) :
-  decouvrir les assets, connecter les donnees dans les deux sens, puis les agents.
+  connecter les donnees dans les deux sens, puis passer des agregats aux tickets.
 - [Guide participant HTML - copie hors ligne](GUIDE-Track1-Retail.html) :
   enregistrer le fichier puis l'ouvrir dans un navigateur.
 - [Presentation existante du lab](https://retail-simulator-swc-412553.azurewebsites.net/labs/Track-1-Retail-Fabric-Snowflake.html)
@@ -17,8 +17,8 @@ dans ce depot, sans archive ZIP.
 - [Donnees synthetiques](data/) et [scripts SQL Snowflake](sql/).
 - [Preparation Cortex reproductible](CORTEX_PREPARATION.md) : creation SQL de
   l'agent, controles sans inference et recette conversationnelle separee.
-- [Etape 4 illustree - Foundry / Fabric IQ natif](https://marc-hadjeje.github.io/lab-snowflake/participant.html#foundry) :
-  appels Fabric et Cortex et recette croisee, **15 minutes incluses dans les 90**.
+- [Second scenario - Power BI, puis Foundry](https://marc-hadjeje.github.io/lab-snowflake/participant.html#agents) :
+  lecture des agregats, puis recherche des tickets, **25 minutes incluses dans les 90**.
   [Preparation organisateur](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry).
 
 Pour recuperer les fichiers directement :
@@ -39,10 +39,11 @@ secret ni acces automatique et ne demande pas de redeployer ces environnements.
 > construisez le pont data pour rendre les ventes live accessibles dans
 > Snowflake et les rapprocher des objectifs. Repliquez deux tables natives
 > Snowflake dans Fabric, ajoutez le miroir au Data Agent existant et comparez
-> les reponses. Faites cooperer Fabric IQ et Cortex dans Foundry.
+> les reponses. Lisez ensuite le rapport Power BI prepare, puis utilisez Foundry
+> pour passer de l'agent Fabric agrege a l'agent Snowflake detaille.
 > L'ecriture native Snowflake dans OneLake reste un bonus.
 
-Question : **Pourquoi Lille est-il sous son objectif malgre la campagne ?**
+Question : **Ou Lille se situe-t-il par rapport a ses objectifs, et quelles ventes peut-on examiner ?**
 Verifier d'abord si Lille est effectivement sous son objectif. La reponse depend
 des ventes reellement recues, jamais d'un montant impose dans un fichier.
 
@@ -55,9 +56,35 @@ et les references, l'historique, les objectifs et la campagne sont deja charges
 dans Snowflake. Le binome ne cree pas les environnements, ne redeploie pas le
 simulateur et ne charge pas les CSV. Il travaille sur les deux tuyauteries :
 lecture Fabric -> Snowflake, mirroring des objectifs Snowflake -> Fabric,
-puis ajout de cette source au Fabric Data Agent, verification de Cortex
-et orchestration des deux specialistes dans Foundry.
+puis ajout de cette source au Fabric Data Agent. Dans le second scenario,
+il consulte le rapport agrege et interroge les deux specialistes deja
+connectes dans Foundry.
 Aucune administration d'identite pendant les **90 minutes**.
+
+## Second scenario - du pilotage aux tickets
+
+**Scenario cible en preparation, pas encore une recette validee.**
+Les nouvelles captures et preuves d'execution seront ajoutees apres
+deploiement et essais reels. Microsoft 365 sera traite plus tard.
+
+1. **Power BI montre les agregats.** Le binome lit le rapport prepare :
+   une page compare les magasins ; la seconde montre les produits de Lille.
+   Il repere les deux produits les plus en retard sur leur objectif, s'il y en a.
+2. **L'agent Fabric chiffre les ecarts.** Depuis Foundry, il retrouve les SKU,
+   quantites, objectifs et ecarts du modele Power BI, sur la meme heure UTC.
+   Ce modele ne contient aucun ticket.
+3. **L'agent Snowflake retrouve le detail.** Dans la meme conversation,
+   le binome demande cinq tickets correspondants, avec produits, quantites
+   et remises, sur les memes magasin, produits et periode.
+4. **Foundry coordonne les deux.** Une nouvelle conversation combine les deux
+   demandes : Fabric identifie et chiffre les ecarts, puis Snowflake retrouve
+   les tickets. Le binome verifie les sources et la trace des deux appels.
+
+**Tout est prepare avant le lab par les organisateurs :** modele agrege,
+rapport a deux pages, agent Fabric dedie, agent Snowflake de detail,
+routeur Foundry et connexions. Les binomes lisent les rapports et interrogent
+les agents ; ils ne les creent pas. Les tickets constituent un echantillon,
+pas une explication causale de l'ecart.
 
 ## Repartition simple
 
@@ -121,8 +148,11 @@ Tester ensuite objectifs et historique sous l'identite participante,
 uniquement apres autorisation du cout et de la residence des traitements.
 Le [pas-a-pas Cortex](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex)
 donne les menus, roles, noms, questions et resultats attendus.
-Le script `08` ne cree ni agent ni objet externe RTI : ne pas executer `00`
-pour preparer l'agent, ne pas fabriquer de tables live vides.
+Le script `08` ne cree ni agent ni objet externe RTI : il prepare uniquement
+la reference native objectifs/historique. Il ne suffit pas pour le nouveau
+specialiste de tickets, qui doit etre raccorde et teste avant l'atelier
+sur une source detaillee preparee pour ce scenario. Ne pas fabriquer de
+tables live vides ni utiliser l'historique horaire comme des tickets.
 La reference payante a ete testee sur les objectifs via Foundry / OAuth :
 deux reponses de donnees reussies sur trois appels Cortex, apres correction
 des SELECT sur les cinq tables natives. L'historique est verifie en SQL,
@@ -140,8 +170,9 @@ et de lecture des donnees sous les identites participantes.
 Fabric et l'ajout de source a l'agent sont crees par le binome pendant le lab.**
 Ne pas preconstruire ces exercices pour les groupes. En revanche, preparer
 le projet Foundry, l'agent routeur, les parametres OAuth et les acces de chaque
-groupe avant l'atelier. Le binome configure les connexions vers les agents
-Fabric et Snowflake pendant les 90 minutes. Seules la base native inverse et sa
+groupe avant l'atelier, ainsi que le modele agrege, le rapport et les connexions
+vers les deux specialistes. Le binome utilise ces elements deja prepares.
+Seules la base native inverse et sa
 connexion de metadonnees restent les prerequis du bonus OneLake.
 
 Le [guide du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html)
@@ -150,7 +181,7 @@ ou un asset visible ne prouve pas une connexion fonctionnelle. Aucun secret
 n'est inclus dans ce depot ; les noms et liens propres aux groupes sont remis
 sur une fiche d'acces privee.
 
-### Foundry dans les 90 minutes : configuration reelle, disponibilite delimitee
+### Reference Foundry anterieure - pas une validation du nouveau scenario
 
 Le routeur `retail-crosslab-router` **v8** utilise **Fabric IQ (OneLake Catalog)**
 pour le Data Agent, pas un outil Fabric MCP generique ; Cortex reste expose
@@ -161,10 +192,10 @@ Cortex conserve **ANY_REGION** : residence et facturation restent distinctes.
 
 Un appel Fabric IQ natif v8 a reussi avec l'operateur organisateur. Le
 **scenario croise natif v8 n'a pas ete rejoue** ; l'ancien exemple v7 en MCP
-generique etait sous supervision. Le tutoriel comporte une capture reelle
-de nos cartes d'outils, recadree sans retouche du contenu, et la preparation renvoie a une
-capture produit Microsoft explicitement identifiee. Une capture de configuration
-n'est pas une preuve d'execution.
+generique etait sous supervision. La preparation renvoie a une capture produit Microsoft explicitement
+identifiee. Ces essais anterieurs ne valident pas encore le nouveau parcours
+modele agrege / tickets detailles. Une capture de configuration n'est pas
+une preuve d'execution.
 
 Les acces prepares couvrent **40 participants et 5 organisateurs, 11 groupes,
 11 workspaces Fabric et 11 projets Foundry**. Les groupes participants sont

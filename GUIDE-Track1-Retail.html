@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tutoriel Retail de 90 minutes : découvrir les assets Fabric et Snowflake, lire les données dans les deux sens et comparer les réponses des agents.">
+  <meta name="description" content="Tutoriel Retail de 90 minutes : lire les données entre Fabric et Snowflake, consulter les agrégats Power BI et passer aux tickets détaillés avec deux agents pilotés par Foundry.">
   <title>Connecter les données Retail entre Fabric et Snowflake · Tutoriel participant</title>
   <style>
     :root{font-family:"Segoe UI",Arial,sans-serif;color:#242424;background:#fff;line-height:1.65;color-scheme:light}
@@ -44,9 +44,9 @@
         <a href="#prerequis">Prérequis</a>
         <ol>
           <li><a href="#decouvrir">Fabric : ventes, agent et mirroring Snowflake</a></li>
-          <li><a href="#rti-snowflake-lab">Snowsight : lire les ventes Fabric</a></li>
-          <li><a href="#agents">Comparer les réponses de Fabric et Cortex</a></li>
-          <li><a href="#foundry">Orchestrer dans Foundry avec Fabric IQ natif</a></li>
+          <li><a href="#rti-snowflake-lab">Snowflake : lire les ventes Fabric</a></li>
+          <li><a href="#agents">Power BI : lire les agrégats</a></li>
+          <li><a href="#foundry">Foundry : de l’agrégé au détail</a></li>
           <li><a href="#restitution">Comparer et restituer</a></li>
         </ol>
         <p style="margin-top:16px"><a href="#depannage">Dépannage et références</a></p>
@@ -58,17 +58,17 @@
         <header>
           <h1>Connecter les données Retail entre Fabric et Snowflake</h1>
           <p class="meta">Tutoriel participant · 90 minutes · Un SE Microsoft + un SE Snowflake</p>
-          <p>Commencez dans Fabric : observez les ventes de Lille dans les dashboards, répliquez les objectifs Snowflake par mirroring, puis utilisez le Data Agent pour comparer les ventes temps réel aux objectifs miroir. Passez ensuite dans Snowsight pour y lire ces mêmes ventes. Le fil rouge : <strong>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</strong> Vérifiez d’abord si un écart existe, sans en déduire une cause.</p>
+          <p>Deux scénarios se suivent. D’abord, observez les ventes dans Fabric, apportez les objectifs Snowflake par mirroring, puis lisez les données Fabric depuis Snowflake. Ensuite, consultez les agrégats dans Power BI et utilisez Foundry pour passer des indicateurs de l’agent Fabric aux tickets détaillés de l’agent Snowflake. Le fil rouge : <strong>« Où Lille se situe-t-il par rapport à ses objectifs, et quelles ventes peut-on examiner ? »</strong></p>
         </header>
 
         <section id="prerequis">
           <h2>Prérequis</h2>
           <ul>
-            <li>Récupérez une fois les <strong>paramètres privés du groupe</strong> : liens du workspace Fabric, de Snowsight et des deux agents ; groupe, rôle, warehouse, base et schéma Snowflake.</li>
+            <li>Récupérez une fois les <strong>paramètres privés du groupe</strong> : liens du workspace Fabric, du Data Agent temps réel, de Snowsight, du rapport Power BI agrégé et du routeur Foundry ; groupe, rôle, warehouse, base et schéma Snowflake.</li>
             <li>Gardez à côté de l’article les trois valeurs <strong>TENANT_ID, WORKSPACE_ID, LAKEHOUSE_ID</strong>, le nom de la connexion Snowflake de mirroring partagée et le nom réservé au miroir.</li>
             <li>Le droit de créer la base miroir dans le workspace du groupe et de modifier/publier son Data Agent, attribué avant le lab.</li>
-            <li><strong>Cortex Agent créé, configuré et testé avant le lab</strong> par le SE Snowflake sur les tables natives ; son lien est sur la fiche. Vous ne le construisez pas pendant les 90 minutes.</li>
-            <li>Les projets Foundry sont configurés avec un <strong>agent routeur déjà créé</strong>. Les connexions vers les agents Snowflake et Fabric sont à configurer pendant le lab.</li>
+            <li>Pour le second scénario, l’organisateur doit préparer le <strong>rapport Power BI à deux pages</strong> et son <strong>modèle sémantique agrégé</strong>. Les binômes les consultent et les filtrent, sans les créer ni les modifier.</li>
+            <li>Le <strong>routeur Foundry et ses deux spécialistes</strong> doivent être configurés et testés avant l’atelier : l’agent Fabric sur le modèle agrégé, l’agent Snowflake sur les transactions détaillées. Leurs connexions et les accès sont préparés par les organisateurs.</li>
             <li>Des accès déjà testés par l’organisateur. Si un lien ne s’ouvre pas, demandez son intervention ; ne reconfigurez ni compte ni droits.</li>
           </ul>
           <p class="note"><strong>Assets Fabric déjà disponibles dans l’environnement de prérequis.</strong> Le simulateur est déjà hébergé. Vous observez les ventes dans les dashboards, puis apportez les objectifs Snowflake via le mirroring pour préparer la comparaison.</p>
@@ -211,7 +211,7 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
         </section>
 
         <section id="rti-snowflake-lab">
-          <h2>2. Snowsight : lire les ventes Fabric dans Snowflake <span class="meta">· 25 min</span></h2>
+          <h2>2. Snowflake : lire les ventes Fabric <span class="meta">· 25 min</span></h2>
           <p class="note"><strong>Passons maintenant dans Snowflake pour lire les ventes temps réel de Fabric, sans recopier les tables.</strong> Les données restent dans OneLake ; Snowflake les interroge sur place.</p>
           <p><strong>Aux commandes : SE Snowflake.</strong> Vous allez créer le catalogue, le volume de lecture et les trois tables qui donnent accès aux données Fabric. Les raccourcis OneLake vus en partie 1 existent déjà.</p>
           <h3>Créer le catalogue pour lire Fabric sans recopier les tables</h3>
@@ -298,125 +298,80 @@ LIMIT 5;</code></pre></div>
 | where EventId == "6e78a0f4-48ab-49d3-95f0-25a1eac57027"
 | project EventId, RunId, Timestamp, StoreId, GrossCents
 | take 5</code></pre></div>
-              <p class="note">Les identifiants et dates de ce bloc sont ceux de la capture de répétition : remplacez-les par votre vente et une fenêtre UTC qui l’encadre. <code>RetailSales()</code> sélectionne les ventes payées, déduplique les événements et couvre 24 heures au maximum. Si la vente est plus ancienne, choisissez-en une récente ; n’élargissez pas aveuglément la requête.</p>
+              <p class="note">Les identifiants et dates de ce bloc sont des exemples : remplacez-les par votre vente et une fenêtre UTC qui l’encadre. <code>RetailSales()</code> sélectionne les ventes payées, déduplique les événements et couvre 24 heures au maximum. Si la vente est plus ancienne, choisissez-en une récente ; n’élargissez pas aveuglément la requête.</p>
             </li>
           </ol>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" alt="Lectures réellement exécutées dans Snowsight des trois tables exposées depuis OneLake : événements, catalogue et stock." width="1700" height="1150" loading="lazy" decoding="async"></a>
-            <figcaption>Solution de test : les objets de lecture étaient déjà préparés avant cette capture. Elle prouve les lectures, pas une création à refaire dans ce même schéma. Les groupes créent leurs propres objets. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
-          </figure>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" alt="Cinq ventes SaleCompleted réellement lues depuis OneLake dans Snowsight, dont une vente de Lille à 6282 centimes avec EventId, RunId et heure UTC." width="1700" height="1150" loading="lazy" decoding="async"></a>
-            <figcaption>Exemple à retrouver côté Fabric : la première vente est à Lille, à <strong>6 282 centimes, soit 62,82 € TTC</strong>. Utilisez vos propres identifiants pendant l’atelier. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
-          </figure>
-          <p class="result"><strong>Preuve à conserver :</strong> le même événement est lisible dans les deux plateformes. Une lecture réussie ne prouve pas à elle seule la fraîcheur ni la complétude.</p>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" alt="Contrôle KQL réellement exécuté dans Fabric retrouvant la vente Snowflake : même EventId et RunId, même heure UTC, magasin LIL et montant de 6282 centimes." width="1910" height="1035" loading="lazy" decoding="async"></a>
-            <figcaption>La requête KQL retrouve exactement la vente montrée dans Snowsight : identifiants, heure, Lille et <strong>6 282 centimes</strong>. C’est une preuve de correspondance historique, pas une validation du seuil de fraîcheur de 120 secondes. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
-          </figure>
           <p class="note"><strong>Ce que montre cette interopérabilité :</strong> les mêmes données Fabric sont lisibles depuis Snowflake, sans recopier les tables. On pourrait aussi configurer Cortex pour croiser ces ventes avec les objectifs natifs Snowflake, comme le Data Agent Fabric avec ses objectifs miroir. Ce raccordement des ventes à Cortex n’est pas réalisé dans ce tutoriel.</p>
           <p class="warning note">Si un objet existe déjà, arrêtez et appelez l’organisateur. Ne le supprimez pas et ne le remplacez pas.</p>
         </section>
 
         <section id="agents">
-          <h2>3. Comparer les réponses de Fabric et Cortex <span class="meta">· 10 min</span></h2>
-          <p><strong>Aux commandes : SE Snowflake pour Cortex, avec le SE Microsoft.</strong> En partie 1, le Data Agent Fabric a été configuré pour lire les ventes temps réel et les objectifs miroir. Vous allez maintenant comparer cette approche à celle de Cortex sur les références natives Snowflake.</p>
-          <p>Gardez la réponse Fabric et la même période UTC comme point de comparaison. Avant le volet Cortex, l’organisateur doit avoir confirmé le lien, les outils et l’accès du groupe sur un compte compatible. La coopération des deux agents se fait ensuite dans Foundry, en partie 4.</p>
-          <h3>Vérifier Cortex et conserver la même question métier</h3>
-          <p class="note"><strong>État au 1er décembre 2026 :</strong> sur le <strong>compte payant de référence</strong>, Cortex a réellement retourné les six objectifs de Lille et une référence LIL / SKU001 via Foundry avec OAuth. Trois appels MCP Cortex ont été exécutés : deux réponses de données réussies et un échec initial de lecture des tables, corrigé. Cela ne valide ni le rôle de votre groupe ni une réponse conversationnelle sur l’historique. L’ancien compte d’essai reste un cas distinct : il avait refusé l’inférence avec <code>Access denied for trial accounts.</code> (<code>399504</code>). Ne changez ni facturation ni droits pendant l’exercice.</p>
+          <h2>3. Power BI : lire les ventes agrégées <span class="meta">· 10 min</span></h2>
+          <p class="meta"><strong>Aperçu du scénario cible.</strong> Le rapport agrégé et les deux spécialistes sont en préparation. Leurs captures et les preuves d’exécution seront ajoutées après déploiement et validation.</p>
+          <p><strong>Second scénario : du pilotage au ticket de caisse.</strong> Vous avez montré que les plateformes peuvent lire les mêmes données. Vous allez maintenant utiliser deux niveaux de lecture : les indicateurs agrégés dans Fabric et les transactions détaillées accessibles dans Snowflake.</p>
+          <p class="note"><strong>Préparation avant l’atelier :</strong> l’organisateur crée et teste le rapport, le modèle sémantique et les agents de ce scénario. <strong>Les binômes ne créent pas les rapports : ils les lisent et les filtrent.</strong></p>
+          <h3>Repérer les écarts dans le rapport préparé</h3>
           <ol>
-            <li>Après confirmation de l’organisateur, ouvrez le lien <strong>Cortex Agent du groupe</strong> et démarrez une nouvelle conversation. Dans la nouvelle navigation Snowsight, les agents sont sous <strong>AI → Agent Studio</strong> ; l’accès à une liste d’agents ne prouve pas le droit de les exécuter.</li>
-            <li>Commencez par un contrôle simple :
-              <div class="codeblock"><div class="codebar"><span>Message · Contrôle des outils natifs Cortex</span><button class="copy" type="button" data-copy="cortex-native-check">Copier</button></div><pre id="cortex-native-check">Exécute tes outils natifs : donne les 6 objectifs de Lille pour CAMP_LILLE_20261215, avec rythme par minute et remise BPS par SKU ; puis compte les lignes de l'historique horaire, pas les unités vendues. Cite les sources et le SQL réellement exposé par les outils. Rappelle que l'historique est synthétique et n'est pas le flux live.</pre></div>
-              <p class="result"><strong>Attendu :</strong> les mêmes 6 objectifs que dans Snowsight et 210 240 lignes historiques. Les six rythmes ont été vérifiés via Cortex dans la référence payante ; les 210 240 lignes ont été contrôlées en SQL, pas encore par un nouvel appel conversationnel d’historique. Vérifiez vos propres appels à <code>RETAIL_TARGETS_NATIVE</code> et <code>RETAIL_HISTORY_NATIVE</code>, pas seulement le texte de la réponse.</p>
-            </li>
-            <li>Posez cette question métier avec la même période UTC et le périmètre validé par l’organisateur :
-              <div class="codeblock"><div class="codebar"><span>Message · Cortex Agent</span><button class="copy" type="button" data-copy="snowflake-prompt">Copier</button></div><pre id="snowflake-prompt">Pourquoi Lille est-il sous son objectif malgré la campagne, sur le run/version et la période UTC joints ? Vérifie d'abord si cet écart est vérifiable avec tes outils. Donne les objectifs écoulés de Lille par SKU pour CAMP_LILLE_20261215 et le contexte historique comparable. Cite les tables et unités. Si tes outils ne donnent pas accès aux ventes live, indique-le sans inventer d'écart ni de cause.</pre></div>
-            </li>
+            <li>Ouvrez le lien <strong>Rapport Power BI — Pilotage agrégé</strong> de la fiche. Ce rapport est distinct du rapport temps réel visité en partie 1.</li>
+            <li>Sur la <strong>première page, consacrée aux magasins</strong>, lisez les quantités vendues, les objectifs, les écarts, le taux d’atteinte et le CA TTC. Comparez Lille aux autres magasins.</li>
+            <li>Sur la <strong>deuxième page, consacrée aux produits</strong>, sélectionnez <strong>Lille</strong>. Repérez les deux produits les plus en retard sur leur objectif, s’il y en a, et relevez leurs SKU, quantités, objectifs et écarts.</li>
+            <li>Pour les questions suivantes, conservez <strong>l’heure UTC de référence indiquée sur la fiche</strong> et retrouvez-la dans le rapport. Ces agrégats importés portent sur une heure complète ; ils ne sont pas la fenêtre glissante du dashboard temps réel.</li>
           </ol>
-          <p class="result"><strong>Résultat attendu avec votre identité autorisée :</strong> des références natives sourcées, ou une limite explicite. Cortex préparé sur les seules données natives ne prouve pas l’écart live ; le Data Agent Fabric peut utiliser ventes KQL et objectifs miroir. Comparez les sources et les limites, pas seulement la formulation des réponses.</p>
-          <p class="note"><strong>Si Cortex reste bloqué :</strong> notez le volet agent « non validé », conservez les lectures SQL natives de la partie 2 et passez au créneau Foundry. Distinguez SQL exécuté et appel d’agent refusé ; ne remplacez pas ce test par une réponse inventée. La préparation des vues reste décrite dans le <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/08_prepare_cortex_native.sql" target="_blank" rel="noopener">script organisateur 08</a>.</p>
-          <p>Faites ensuite coopérer les deux spécialistes dans <a href="#foundry">Foundry en partie 4</a>. La preuve d’utilisation du miroir et la trace des deux appels Foundry sont deux livrables distincts du parcours.</p>
+          <p class="result"><strong>À retenir :</strong> le modèle Power BI contient des agrégats par heure, magasin et produit, pas les tickets. Ses mesures calculent les indicateurs métier ; les transactions détaillées restent accessibles à l’autre spécialiste dans Snowflake.</p>
+          <p>Passez dans Foundry : <strong>« Nous avons repéré l’écart dans le rapport. Demandons maintenant aux agents de le chiffrer, puis de retrouver des ventes correspondantes. »</strong></p>
         </section>
 
         <section id="foundry">
-          <h2>4. Orchestrer avec Foundry et Fabric IQ natif <span class="meta">· 15 min</span></h2>
-          <h3>À quoi sert Foundry dans cet atelier ?</h3>
-          <p>Jusqu’ici, vous avez relié des <strong>données</strong>. Vous allez maintenant faire coopérer deux <strong>agents spécialisés</strong>, depuis un seul point d’entrée : au lieu d’ouvrir Fabric et Snowflake puis de recopier leurs réponses, l’utilisateur pose sa question au routeur Foundry.</p>
-          <p>Exemple : <strong>« Comment les ventes de Lille sur 15 minutes se comparent-elles à l’objectif prévu pour cette durée ? »</strong> Le routeur sollicite l’agent Fabric pour les ventes observées et l’agent Cortex Snowflake pour l’objectif. Il rassemble leurs résultats dans une réponse qui précise la période, les unités, le calcul et les sources. Vous vérifiez les deux appels et leurs résultats, pas seulement la réponse finale. La comparaison à un objectif prévu ne démontre pas à elle seule une cause ou un effet de campagne.</p>
-          <p class="note"><strong>Pourquoi ne pas tout demander à Fabric ?</strong> Après le mirroring, Fabric dispose déjà des ventes et des objectifs : il peut donc répondre seul à cette comparaison. Foundry n’est pas indispensable à ce calcul. Cette partie montre une autre possibilité : <strong>faire coopérer des agents dont les sources restent gérées dans leurs plateformes respectives</strong>, sans ajouter une copie de tables pour les interroger ensemble. Les résultats autorisés sont transmis à Foundry pour la synthèse ; chaque agent reste limité à ses permissions.</p>
-          <p><strong>Minute 65 à 80.</strong> Ouvrez l’agent routeur déjà créé dans le projet de votre groupe et configurez ses connexions vers les agents Fabric et Snowflake, sans créer de ressource ni de modèle. La capture ci-dessous provient de l’environnement organisateur de référence.</p>
-          <p class="warning note"><strong>Prérequis de mise en service encore à terminer :</strong> les dix projets participants ne disposent pas encore d’une copie validée de ce routeur et le scénario croisé natif reste à rejouer. Cette partie n’est pas déclarée prête pour tous les groupes. Si le lien ou l’accès manque le jour du lab, signalez « non validé », conservez le créneau et analysez la configuration illustrée sans prétendre avoir exécuté les appels.</p>
-          <p><strong>Découpage des 15 minutes :</strong> 5 min pour configurer les connexions, 3 min pour Fabric IQ, 2 min pour Cortex, 5 min pour l’appel croisé et ses sources. Les accès, MFA et paramètres OAuth sont préparés avant l’atelier ; ne consacrez pas ce créneau à réparer des droits.</p>
-          <figure aria-label="Routage natif des deux spécialistes dans Foundry">
-            <p><strong>Foundry → Fabric IQ (OneLake Catalog) → Retail Live Analyst :</strong> ventes et fenêtres UTC observées dans Fabric.</p>
-            <p><strong>Foundry → MCP Snowflake avec OAuth → Cortex Agent :</strong> objectifs et références synthétiques natifs.</p>
-            <figcaption>Fabric est raccordé par le <strong>connecteur natif Fabric IQ</strong>, pas par un outil MCP générique ajouté à la main. Fabric IQ utilise lui-même MCP en interne. Cette orchestration ne copie pas les tables pour les joindre : les résultats autorisés quittent leurs plateformes et sont transmis à Foundry.</figcaption>
-          </figure>
+          <h2>4. Foundry : passer de l’agrégé au détail <span class="meta">· 15 min</span></h2>
+          <p><strong>Un seul point d’entrée, deux spécialistes.</strong> Foundry choisit l’agent selon la question, puis rassemble leurs réponses lorsque vous avez besoin des deux niveaux de lecture.</p>
+          <div class="table-wrap"><table><thead><tr><th>Spécialiste</th><th>Source</th><th>Ce qu’il apporte</th></tr></thead><tbody>
+            <tr><td><strong>Fabric — Pilotage</strong></td><td>Modèle sémantique Power BI agrégé</td><td>Quantités, CA, objectifs, écarts et classement des produits.</td></tr>
+            <tr><td><strong>Snowflake — Détail</strong></td><td>Transactions détaillées accessibles dans Snowflake</td><td>Tickets identifiables, lignes produits, heures et remises appliquées.</td></tr>
+          </tbody></table></div>
+          <p>L’agent Fabric de ce second scénario est dédié au modèle agrégé : <strong>ce n’est pas le Data Agent temps réel utilisé en partie 1</strong>. Les indicateurs restent calculés dans le modèle sémantique ; Foundry coordonne les appels, sans redéfinir les KPI.</p>
+          <p>Ouvrez le lien <strong>Routeur Foundry du groupe</strong> de la fiche, puis son <strong>Playground</strong> et une <strong>New chat</strong>. Les connexions aux deux spécialistes sont préparées avant l’atelier ; vous n’avez pas à créer les agents ni à ajouter leurs outils.</p>
+          <p class="note"><strong>Même période de référence :</strong> l’organisateur prépare le routeur sur l’heure UTC indiquée dans la fiche et dans le rapport. Foundry ne reçoit pas automatiquement vos changements de filtres Power BI. Pour cet exercice, gardez cette heure et vérifiez qu’elle figure dans les réponses.</p>
 
-          <h3>1. Retrouver la bonne version et les connecteurs</h3>
+          <h3>1. Une question agrégée : Fabric répond</h3>
           <ol>
-            <li>Ouvrez <a href="https://ai.azure.com/" target="_blank" rel="noopener">Microsoft Foundry</a> avec l’identité de la fiche. Sélectionnez explicitement <strong>le projet et le routeur du groupe indiqués sur cette fiche</strong>, puis <strong>Build → Agents</strong>. Le projet de référence <code>proj-crosslab-test</code> et son agent <code>retail-crosslab-router</code> sont réservés aux organisateurs ; ne basculez pas vers ce projet pour contourner un accès manquant.</li>
-            <li>Dans <strong>Version</strong>, sélectionnez <strong>8</strong> ou la version ultérieure validée par l’organisateur. Si l’écran montre encore la version 1, actualisez la page <strong>seulement en l’absence de modifications non enregistrées</strong>.</li>
-            <li>Vérifiez le modèle <strong>gpt-5-nano-crosslab</strong> : GPT-5 nano, déploiement <strong>DataZoneStandard Europe, allocation de 5 000 tokens/minute</strong>. Ne déployez pas de modèle de remplacement. Cette allocation n’est pas un budget financier.</li>
-            <li>Sous <strong>Tools → Add → Browse all tools → Fabric IQ → Add tool</strong>, ouvrez <strong>OneLake Catalog</strong>, filtrez sur <strong>Data agent</strong> et sélectionnez l’agent Fabric publié de votre groupe. Ajoutez ensuite Cortex comme outil <strong>MCP avec OAuth</strong> à partir des paramètres préparés sur la fiche du groupe, en autorisant uniquement <code>retail-cortex-reference</code>. Conservez l’approbation par appel et enregistrez. Vérifiez les deux cartes ci-dessous ; n’ajoutez pas Fabric comme outil MCP générique.</li>
+            <li>Envoyez :
+              <div class="codeblock"><div class="codebar"><span>Message · Indicateurs agrégés</span><button class="copy" type="button" data-copy="foundry-fabric-prompt">Copier</button></div><pre id="foundry-fabric-prompt">Pour la période de référence du rapport, quels sont les deux produits les plus en retard sur leur objectif à Lille ? Donne leurs SKU, les quantités vendues, les objectifs et les écarts. Précise la période et cite ta source.</pre></div>
+            </li>
+            <li>Comparez les résultats à la page produits du rapport Power BI : <strong>mêmes SKU, mêmes quantités, mêmes objectifs et mêmes écarts</strong>, sur la même heure.</li>
+            <li>Dans les détails d’exécution, repérez l’appel à <strong>Fabric — Pilotage</strong> et sa source sémantique. Cette question ne nécessite pas les tickets Snowflake.</li>
           </ol>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-foundry-fabric-iq-native.png?v=20261202" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-foundry-fabric-iq-native.png?v=20261202" alt="Capture réelle des deux outils du routeur Foundry v8 : Snowflake en MCP et Fabric IQ (OneLake Catalog) natif." width="565" height="133" loading="lazy" decoding="async"></a>
-            <figcaption>Capture réelle du projet organisateur, <strong>version 8, 1er décembre 2026</strong>. Extrait recadré, sans retouche du contenu. Cette image prouve la configuration affichée, pas l’exécution du scénario croisé.</figcaption>
-          </figure>
-          <p>Les organisateurs préparent le projet, l’agent routeur et les paramètres OAuth avant le lab ; vous raccordez les deux agents dans ce projet. Les paramètres et prérequis sont décrits dans la <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">préparation Foundry / OAuth</a>.</p>
+          <p class="result"><strong>Résultat attendu :</strong> les indicateurs du modèle Power BI, pas une liste de transactions. S’il n’y a pas deux produits en retard, l’agent doit le dire.</p>
 
-          <h3>2. Tester Fabric IQ seul</h3>
+          <h3>2. Une question détaillée : Snowflake répond</h3>
           <ol>
-            <li>Dans <strong>Playground</strong>, ouvrez une <strong>New chat</strong> et envoyez :
-              <div class="codeblock"><div class="codebar"><span>Message · Fabric IQ natif uniquement</span><button class="copy" type="button" data-copy="foundry-fabric-prompt">Copier</button></div><pre id="foundry-fabric-prompt">Interroge uniquement Fabric via Fabric IQ et Retail Live Analyst.
-Donne le dernier horodatage de ventes disponible et le nombre de tickets
-par magasin sur les 15 dernières minutes disponibles, avec RetailSales().
-Précise les bornes UTC et l'heure de lecture. N'appelle pas Snowflake.
-N'invente pas de zéro pour un magasin absent du résultat.</pre></div>
+            <li>Dans <strong>la même conversation</strong>, envoyez :
+              <div class="codeblock"><div class="codebar"><span>Message · Tickets détaillés</span><button class="copy" type="button" data-copy="foundry-cortex-prompt">Copier</button></div><pre id="foundry-cortex-prompt">Pour ces produits, retrouve dans Snowflake cinq tickets de Lille sur la même période, avec les SKU, les quantités et les remises appliquées. Donne les identifiants des tickets et cite ta source.</pre></div>
             </li>
-            <li>Examinez la demande d’approbation : uniquement <strong>Retail Live Analyst</strong>, avec cette question en lecture seule. Approuvez cet appel ; refusez un appel à Cortex ou un périmètre différent. Si un consentement est demandé, suivez le parcours officiel avec votre identité autorisée, sans partager son URL.</li>
-            <li>Dans les détails d’exécution, contrôlez l’outil appelé, sa réponse, la fonction <strong>RetailSales()</strong> et les bornes UTC. La réponse finale doit reprendre ces faits sans nouvel appel inutile. Ne comparez pas ces tickets à un objectif en articles.</li>
+            <li>Repérez l’appel à <strong>Snowflake — Détail</strong>. Les produits et la période doivent être repris de la réponse précédente.</li>
           </ol>
-          <p class="result"><strong>Mesuré dans la référence v8 :</strong> sur la fenêtre du <strong>1er décembre 2026, 18:12:58 à 18:27:58 UTC</strong>, Fabric a retourné <strong>PAR : 2 tickets ; WEB : 2 tickets</strong>, lecture à 18:28:41 UTC. Une approbation, une réponse finale, aucune correction de restitution et aucun nouvel appel Cortex. Ce sont des valeurs archivées et synthétiques, pas les chiffres attendus de votre prochain test ; les magasins absents ne sont pas déclarés à zéro.</p>
+          <p class="result"><strong>Résultat attendu :</strong> des tickets et des lignes produits identifiables. Cinq tickets constituent un échantillon, pas le total des ventes ; s’il y en a moins, l’agent ne doit pas en inventer.</p>
 
-          <h3>3. Tester Cortex seul, puis le scénario croisé</h3>
-          <p><strong>Seulement après autorisation des coûts et de la résidence.</strong> Le modèle Foundry utilise la zone de données Europe, sans garantir à lui seul la résidence de toute la chaîne : les réglages cross-geo du Data Agent sont aussi à examiner. Cortex conserve sa politique <strong>ANY_REGION</strong> : ses traitements peuvent sortir d’Europe et son modèle est facturé séparément. Ne changez pas cette politique pendant le lab.</p>
+          <h3>3. Une question mixte : Foundry coordonne les deux</h3>
           <ol>
-            <li>Dans une nouvelle conversation, demandez uniquement la référence Cortex :
-              <div class="codeblock"><div class="codebar"><span>Message · Cortex via OAuth</span><button class="copy" type="button" data-copy="foundry-cortex-prompt">Copier</button></div><pre id="foundry-cortex-prompt">Interroge uniquement Cortex : pour CAMP_LILLE_20261215 et STORE_ID=LIL,
-donne les six SKU, leurs objectifs en unités par minute et les remises prévues.
-Cite RETAIL_TARGETS_NATIVE et le SQL réellement exposé par l'outil.
-Pas de ventes live ni de date de début déduite du nom de la campagne.</pre></div>
+            <li>Ouvrez une <strong>nouvelle conversation</strong> et envoyez :
+              <div class="codeblock"><div class="codebar"><span>Message · De l’agrégé au détail</span><button class="copy" type="button" data-copy="joint-prompt">Copier</button></div><pre id="joint-prompt">Pour la période de référence du rapport, identifie les deux produits les plus en retard sur leur objectif à Lille, puis montre cinq tickets correspondants dans Snowflake avec les quantités et les remises appliquées. Cite les deux sources et précise la période.</pre></div>
             </li>
-            <li>Le <strong>consentement OAuth Snowflake personnel</strong> doit avoir été testé avant l’atelier avec le compte Snowflake et le rôle de la fiche. Si une reconnexion officielle est demandée, utilisez cette même identité autorisée ; si elle échoue, signalez-le sans réparer les droits pendant le créneau. Un compte Entra marqué « SE Snowflake » n’est pas automatiquement un compte Snowflake. Ne choisissez pas <code>ACCOUNTADMIN</code> et ne copiez aucun jeton.</li>
-            <li>Après une réponse Cortex vérifiable, ouvrez une nouvelle conversation pour la recette croisée :
-              <div class="codeblock"><div class="codebar"><span>Message · Recette croisée à rejouer sur la version native</span><button class="copy" type="button" data-copy="joint-prompt">Copier</button></div><pre id="joint-prompt">Fais contribuer les deux spécialistes pour STORE_ID=LIL et SKU=SKU001.
-Cortex : objectif en unités par minute pour CAMP_LILLE_20261215.
-Fabric IQ : quantité d'articles vendus via RetailSaleLines() sur les 15 dernières
-minutes disponibles, dernier horodatage observé et bornes UTC.
-Compare uniquement des unités et durées compatibles : référence sur 15 minutes,
-puis écart signé = quantité observée moins référence. Cite les deux sources.
-Pas de confusion entre tickets et articles, pas d'effet de campagne ni de cause
-déduits de cette comparaison à un plan. Si une source manque, ne conclus pas.</pre></div>
-            </li>
-            <li>Approuvez au plus un appel utile à chaque spécialiste après lecture de ses filtres. Refusez les appels de vérification arithmétique ou les répétitions. Si une correction manuelle a été nécessaire, notez <strong>« sous supervision »</strong>, pas « routage autonome validé ».</li>
+            <li>Dans la trace, retrouvez <strong>Fabric pour les produits et les écarts</strong>, puis <strong>Snowflake pour les tickets correspondants</strong>. Vérifiez Lille, les mêmes SKU et les mêmes bornes UTC.</li>
+            <li>Conservez la réponse et la trace des deux contributions pour la restitution.</li>
           </ol>
-          <p class="warning note"><strong>Ne pas confondre deux versions.</strong> La comparaison archivée <strong>63 articles face à 27,4 unités/minute × 15 = 411 articles, écart signé −348</strong>, fenêtre 17:55:14–18:10:14 UTC le 1er décembre 2026, a été obtenue sous supervision sur l’ancienne <strong>v7 avec Fabric en MCP générique</strong>. Elle ne valide pas le scénario croisé sur la v8 Fabric IQ native. Les corrections de sources et de calcul ont été conservées dans les preuves privées ; elles ne sont pas des réponses acceptables à reproduire.</p>
-          <p class="note"><strong>Limite métier :</strong> la campagne est planifiée ; avant le 15 décembre, ne la présentez pas comme une promotion active. La vue d’objectifs n’expose pas de date de début. Un écart à une référence hypothétique ne mesure pas un effet de campagne, une rupture ou un problème de paiement.</p>
-
+          <p class="result"><strong>Le message à retenir :</strong> Power BI montre, Fabric mesure, Snowflake détaille, Foundry coordonne. Les tickets permettent d’examiner les faits ; ils ne démontrent pas à eux seuls la cause d’un écart.</p>
+          <p class="note">Si une approbation d’outil ou une reconnexion officielle est demandée, utilisez uniquement l’identité et les outils de la fiche. Si une source manque ou si les chiffres ne concordent pas, signalez la limite à l’organisateur au lieu de conclure.</p>
         </section>
 
         <section id="restitution">
           <h2>5. Comparer et restituer <span class="meta">· 10 min</span></h2>
           <ol>
             <li>Montrez le même événement Fabric lu dans Snowflake, puis les objectifs Snowflake répliqués dans Fabric.</li>
-            <li>Montrez une requête du Data Agent sur la nouvelle source miroir et la trace Foundry des contributions Fabric IQ et Cortex, avec les sources identifiables.</li>
-            <li>Répondez à la question avec la période, les ventes, l’objectif et les produits contributeurs ; si l’écart n’existe pas ou si les contrôles bloquent, dites-le.</li>
+            <li>Pour le second scénario, montrez les agrégats du rapport Power BI et la réponse de l’agent Fabric avec les mêmes produits, objectifs et écarts.</li>
+            <li>Montrez les tickets retrouvés par l’agent Snowflake et la trace des deux contributions dans Foundry, sur la même période. Distinguez le total agrégé de l’échantillon de tickets.</li>
             <li>Présentez en croisé : <strong>le SE Snowflake présente Fabric ; le SE Microsoft présente Snowflake</strong>.</li>
           </ol>
-          <p class="result"><strong>À remettre :</strong> les deux preuves de lecture, la preuve d’utilisation du miroir par l’agent, la trace des deux spécialistes dans Foundry et une conclusion sourcée — y compris les étapes non validées et leurs limites.</p>
+          <p class="result"><strong>À remettre :</strong> une lecture croisée des données, la comparaison rapport Power BI / agent Fabric, les tickets Snowflake et la trace Foundry du passage de l’agrégé au détail. Signalez toute étape non validée.</p>
         </section>
 
         <section id="snowflake-onelake-native">
@@ -459,10 +414,11 @@ SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
             <tr><td>Le miroir ne passe pas à Running ou n’apparaît pas dans l’agent.</td><td>Vérifiez la réplication et l’endpoint SQL avec l’organisateur, puis les droits et Refresh dans l’agent. N’ajoutez pas de Lakehouse intermédiaire ni de tables Iceberg pour contourner.</td></tr>
             <tr><td>Un agent ou l’hôte commun ne répond pas.</td><td>Gardez les preuves disponibles et signalez la limite ; ne créez pas un nouvel agent.</td></tr>
             <tr><td>Fabric apparaît comme MCP générique dans Foundry.</td><td>Vérifiez projet et version. L’intégration attendue est <strong>Fabric IQ (OneLake Catalog)</strong> ; son transport interne MCP n’en fait pas un outil générique à configurer à la main.</td></tr>
-            <tr><td>OAuth réussit, mais Cortex signale une erreur de tables.</td><td>L’authentification n’est pas la permission de lecture. Faites vérifier les SELECT explicites des vues et des cinq tables natives, sans ajouter de droit global ni d’outil SQL libre.</td></tr>
+            <tr><td>L’agent Fabric ne retrouve pas les chiffres du rapport.</td><td>Vérifiez le modèle agrégé sélectionné, Lille et l’heure UTC de référence. Les filtres du rapport ne sont pas transmis automatiquement à Foundry.</td></tr>
+            <tr><td>OAuth réussit, mais l’agent Snowflake ne lit pas les tickets.</td><td>Faites vérifier l’outil de détail et les droits sur ses vues. Un agent configuré uniquement sur les objectifs ou l’historique horaire ne peut pas retrouver les tickets.</td></tr>
           </tbody></table></div>
-          <p>Pour la validation métier, l’organisateur utilise les scripts avancés <code>03 → 04 → 05 → 07 → 06</code> avec le vrai run/version. Les seuils restent <strong>300 secondes de fenêtre minimale</strong> et <strong>120 secondes de retard maximal</strong>. La cible Delta Eventhouse → OneLake à 5 minutes n’en garantit pas la réussite ; ne pas abaisser les seuils pour conclure.</p>
-          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> couvre l’installation et Cortex ; sa <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">section Foundry / OAuth</a> décrit les paramètres à préparer pour configurer les connexions pendant l’exercice de 15 minutes.</p>
+          <p>Pour le second scénario, l’organisateur valide les agrégats et le détail sur <strong>la même heure complète, le même run et la même version</strong>, puis prépare la période de référence dans le rapport et le routeur. Cette lecture importée est distincte du suivi temps réel de la première partie.</p>
+          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> couvre l’installation et Cortex ; sa <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">section MCP / OAuth</a> décrit les paramètres organisateur. Les binômes utilisent les connexions déjà préparées.</p>
           <ul>
             <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql">Script 00 : connexion de lecture Fabric → Snowflake</a>.</li>
             <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql">Script 00b : table native Snowflake → OneLake</a>.</li>
