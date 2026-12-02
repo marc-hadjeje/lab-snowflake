@@ -212,20 +212,11 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
 
         <section id="rti-snowflake-lab">
           <h2>2. Snowsight : lire les ventes Fabric dans Snowflake <span class="meta">· 25 min</span></h2>
-          <p><strong>Aux commandes : SE Snowflake.</strong> Le SE Microsoft retrouve la source OneLake et compare les événements avec vous.</p>
-          <h3>Découvrir les références et retrouver les objectifs</h3>
+          <p class="note"><strong>Passons maintenant dans Snowflake pour lire les ventes temps réel de Fabric, sans recopier les tables.</strong> Les données restent dans OneLake ; Snowflake les interroge sur place.</p>
+          <p><strong>Aux commandes : SE Snowflake.</strong> Vous allez créer le catalogue, le volume de lecture et les trois tables qui donnent accès aux données Fabric. Les raccourcis OneLake vus en partie 1 existent déjà.</p>
+          <h3>Créer le catalogue pour lire Fabric sans recopier les tables</h3>
           <ol>
-            <li>Ouvrez le lien <strong>Snowsight</strong> de la fiche, puis <strong>Data → Databases → base du kit → KIT</strong> : les références sont déjà chargées.</li>
-            <li>Prévisualisez <strong>DIM_STORE</strong> et <strong>DIM_PRODUCT</strong> pour retrouver les mêmes magasins et produits.</li>
-            <li>Dans <strong>SALES_TARGET_RATE</strong>, retrouvez les objectifs de <strong>LIL</strong> pour <strong>CAMP_LILLE_20261215</strong> et comparez les six lignes aux valeurs lues dans Fabric.</li>
-            <li>Repérez <strong>SALES_HISTORY_HOURLY</strong> et <strong>CAMPAIGN</strong> : ces tables apportent l’historique et le brief de campagne ; elles ne sont pas incluses dans le miroir à deux tables.</li>
-          </ol>
-          <p>Vous allez maintenant créer le catalogue, le volume de lecture et les trois tables Snowflake. Les raccourcis OneLake vus à la partie 1 existent déjà.</p>
-          <p><strong>But métier :</strong> retrouver dans Snowflake les mêmes ventes observées dans Fabric, pas une seconde version des faits.</p>
-          <p>Les événements passent par <strong>Eventstream → Eventhouse → OneLake → Snowflake</strong> : vous ne créez pas de connecteur direct entre Eventstream et Snowflake.</p>
-          <h3>Ouvrir une feuille SQL et retrouver les objectifs de Lille</h3>
-          <ol>
-            <li>Dans Snowsight : <strong>Workspaces → My Workspace → + Add new → SQL file</strong> ; selon la version, Workspaces est sous <strong>Projects</strong>. Nommez le fichier <strong>lecture_fabric.sql</strong>, puis validez avec <strong>Entrée</strong>. Sélectionnez le <strong>rôle du groupe</strong> et le <strong>warehouse</strong> du lab dans l’éditeur.</li>
+            <li>Ouvrez le lien <strong>Snowsight</strong> de la fiche, puis <strong>Workspaces → My Workspace → + Add new → SQL file</strong> ; selon la version, Workspaces est sous <strong>Projects</strong>. Nommez le fichier <strong>lecture_fabric.sql</strong>, puis validez avec <strong>Entrée</strong>. Sélectionnez le <strong>rôle du groupe</strong> et le <strong>warehouse</strong> du lab dans l’éditeur.</li>
             <li>Collez les commandes suivantes, sélectionnez-les, puis appuyez sur <strong>Ctrl + Entrée</strong> (<strong>Cmd + Entrée</strong> sur Mac). Lisez le panneau <strong>Results</strong> :
               <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="sf-context">Copier</button></div><pre id="sf-context"><code>USE WAREHOUSE COMPUTE_WH;
 USE DATABASE RETAIL_CROSS_LAB_KIT_V2;
@@ -234,35 +225,6 @@ ALTER SESSION SET TIMEZONE = 'UTC';
 SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();</code></pre></div>
               <p class="result"><strong>Résultat attendu :</strong> le compte, le rôle et le warehouse correspondent aux paramètres du groupe. Exécutez les blocs suivants de la même façon, dans ce fichier.</p>
             </li>
-            <li>Vérifiez les données natives qui donnent le contexte métier :
-              <div class="codeblock"><div class="codebar"><span>SQL · Références et historique natifs</span><button class="copy" type="button" data-copy="sf-native-counts">Copier</button></div><pre id="sf-native-counts"><code>SELECT 'DIM_STORE' AS TABLE_NAME, COUNT(*) AS ROWS_READ FROM DIM_STORE
-UNION ALL SELECT 'DIM_PRODUCT', COUNT(*) FROM DIM_PRODUCT
-UNION ALL SELECT 'CAMPAIGN', COUNT(*) FROM CAMPAIGN
-UNION ALL SELECT 'SALES_TARGET_RATE', COUNT(*) FROM SALES_TARGET_RATE
-UNION ALL SELECT 'SALES_HISTORY_HOURLY', COUNT(*) FROM SALES_HISTORY_HOURLY;</code></pre></div>
-              <p class="result"><strong>Résultat attendu :</strong> 4 magasins, 6 produits, 1 campagne, 24 objectifs et 210 240 lignes horaires synthétiques. Cet historique n’est pas le flux de ventes live.</p>
-            </li>
-            <li>Retrouvez les objectifs utilisés dans le miroir Fabric :
-              <div class="codeblock"><div class="codebar"><span>SQL · Quels rythmes atteindre à Lille ?</span><button class="copy" type="button" data-copy="sf-lille-targets">Copier</button></div><pre id="sf-lille-targets"><code>SELECT SKU, TARGET_UNITS_PER_MINUTE, PLANNED_DISCOUNT_BPS
-FROM SALES_TARGET_RATE
-WHERE STORE_ID = 'LIL'
-  AND CAMPAIGN_ID = 'CAMP_LILLE_20261215'
-ORDER BY SKU;</code></pre></div>
-              <p class="result"><strong>Résultat attendu :</strong> les mêmes 6 SKU et rythmes que dans Fabric ; une remise de <strong>1 000 BPS = 10 %</strong>. Pour calculer un objectif écoulé, multipliez le rythme par la durée réelle en minutes, pas par la durée du lab.</p>
-            </li>
-          </ol>
-          <p class="note"><strong>À propos des captures Snowsight :</strong> elles proviennent de la solution de test, répétée avec le compte organisateur en <code>ACCOUNTADMIN</code>. Utilisez le rôle de votre groupe, pas ce rôle administrateur. Ces captures ne prouvent pas les droits de votre identité ; exécutez les lectures vous-mêmes.</p>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-native-counts.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-native-counts.png" alt="Requête réellement exécutée dans le fichier SQL Snowsight de la solution : quatre magasins, six produits, une campagne, vingt-quatre objectifs et 210240 lignes historiques." width="1700" height="1150" loading="lazy" decoding="async"></a>
-            <figcaption>Contrôle natif exécuté dans Snowsight : distinguez les références et l’historique des événements live. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-native-counts.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
-          </figure>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-lille-targets.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-lille-targets.png" alt="Six objectifs natifs de Lille réellement lus dans Snowsight, avec rythme par minute et remise de mille points de base pour chaque SKU." width="1700" height="1150" loading="lazy" decoding="async"></a>
-            <figcaption>Les objectifs Snowflake correspondent aux six lignes du miroir Fabric montré en partie 1. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-lille-targets.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
-          </figure>
-          <p class="note"><strong>Repères dans l’éditeur :</strong> sélectionnez le bloc entier puis utilisez le bouton bleu <strong>Run selected</strong>. Si une infobulle d’accueil masque ce bouton, fermez-la. Dans la nouvelle navigation, les objets se retrouvent aussi sous <strong>Catalog</strong> ou dans l’onglet <strong>Databases</strong> de Workspaces.</p>
-          <h3>Créer le catalogue pour lire Fabric sans recopier les tables</h3>
-          <ol>
             <li>Dans le même fichier SQL, exécutez :
               <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="create-catalog">Copier</button></div><pre id="create-catalog"><code>CREATE CATALOG INTEGRATION RETAIL_G01_DELTA_CATALOG
   CATALOG_SOURCE = OBJECT_STORE
