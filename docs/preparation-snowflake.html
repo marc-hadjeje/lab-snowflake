@@ -201,6 +201,26 @@ SELECT * FROM LAB_RUN;</code></pre>
     </tbody></table></div>
     <p><strong>L’atelier n’est pas déclaré prêt de bout en bout par cette mise à jour.</strong> Les captures illustrent la sélection produit et notre configuration réelle ; les chiffres archivés sont des données synthétiques, pas une preuve de fraîcheur du prochain atelier.</p>
   </section>
+  <section id="controle-ventes-kql">
+    <h2>Référence organisateur : contrôler les ventes en KQL</h2>
+    <p>Le participant observe le dashboard, interroge le Data Agent, puis apporte les objectifs Snowflake par mirroring. Cette mesure manuelle reste un contrôle technique de préparation, pas une étape supplémentaire de son parcours.</p>
+    <p>Dans <strong>Eventhouse → RetailOperations → RetailOperations_queryset → New tab</strong>, cette requête lit cinq minutes fermées, sans modifier les données. Elle conserve le RunId pour détecter les simulations qui se chevauchent : ne pas les additionner. L’organisateur fournit une période UTC fixe sans mélange de runs ou de versions pour la comparaison dashboard / agent.</p>
+    <pre id="organizer-sales-kql"><code>let fin = bin(now(), 1m);
+let debut = fin - 5m;
+RetailSales()
+| where Timestamp &gt;= debut and Timestamp &lt; fin
+| summarize Ventes = count(),
+    CA_TTC_Centimes = sum(GrossCents) by StoreId, RunId
+| extend CA_TTC_EUR = round(CA_TTC_Centimes / 100.0, 2),
+    DebutUTC = debut, FinUTC = fin
+| project StoreId, Ventes, CA_TTC_EUR, RunId, DebutUTC, FinUTC
+| top 20 by CA_TTC_EUR asc</code></pre>
+    <figure class="screenshot">
+      <a href="assets/retail-eventhouse-kql.png" target="_blank" rel="noopener"><img src="assets/retail-eventhouse-kql.png" alt="Contrôle KQL réel archivé des ventes et du CA TTC par point de vente dans RetailOperations." width="982" height="754" loading="lazy" decoding="async"></a>
+      <figcaption>Capture réelle archivée, valeurs illustratives. Pour une comparaison reproductible, conserver les bornes UTC retournées et les réutiliser ; relancer une fenêtre relative plus tard ne mesure pas la même période.</figcaption>
+    </figure>
+    <p>Une ligne absente n’est pas un zéro. Ce contrôle des ventes ne vérifie ni les objectifs Snowflake ni la cause d’un éventuel écart.</p>
+  </section>
   <p style="margin-top:32px"><a href="participant.html"><strong>Ouvrir le tutoriel participant · 90 minutes →</strong></a></p>
 </main>
 </body>

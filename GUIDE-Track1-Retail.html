@@ -71,8 +71,7 @@
             <li>Les projets Foundry sont configurés avec un <strong>agent routeur déjà créé</strong>. Les connexions vers les agents Snowflake et Fabric sont à configurer pendant le lab.</li>
             <li>Des accès déjà testés par l’organisateur. Si un lien ne s’ouvre pas, demandez son intervention ; ne reconfigurez ni compte ni droits.</li>
           </ul>
-          <p class="warning note"><strong>Accès préparés ≠ parcours validé.</strong> Le provisionnement global couvre 40 participants et 5 organisateurs, 11 groupes, 11 workspaces Fabric et 11 projets Foundry. Les participants sont <strong>Admin de leur propre workspace</strong>.</p>
-          <p class="note"><strong>Assets Fabric déjà disponibles dans l’environnement de prérequis.</strong> Le simulateur est déjà hébergé. Vous ne les déployez pas : vous les découvrez, puis exécutez une requête KQL et une première question à l’agent.</p>
+          <p class="note"><strong>Assets Fabric déjà disponibles dans l’environnement de prérequis.</strong> Le simulateur est déjà hébergé. Vous observez les ventes dans le dashboard, posez une première question à l’agent, puis apportez les objectifs Snowflake via le mirroring.</p>
         </section>
 
         <section id="decouvrir">
@@ -111,54 +110,31 @@
           </ol>
           <p class="result"><strong>À vérifier :</strong> vous savez retrouver une vente et la période affichée. Un rapport inaccessible ou sans rendu est à signaler ; sa présence ne valide pas les accès participants.</p>
 
-          <h3 id="premiere-requete-kql">Mesurer les ventes de Lille en KQL</h3>
-          <p>Avant de demander une explication à un agent, établissez un fait vérifiable : le nombre de ventes et le chiffre d’affaires TTC de chaque point de vente.</p>
+          <h3 id="premier-test-agent">Interroger le Fabric Data Agent sur les ventes observées</h3>
           <ol>
-            <li>Revenez dans <strong>Eventhouse → RetailOperations</strong>, ouvrez <strong>RetailOperations_queryset</strong>, puis <strong>New tab</strong> pour conserver les requêtes existantes.</li>
-            <li>Collez cette requête et sélectionnez <strong>Run</strong>. Elle porte sur cinq minutes fermées, sans modifier les données :
-              <div class="codeblock"><div class="codebar"><span>KQL · Fabric Eventhouse</span><button class="copy" type="button" data-copy="first-sales-kql">Copier</button></div><pre id="first-sales-kql"><code>let fin = bin(now(), 1m);
-let debut = fin - 5m;
-RetailSales()
-| where Timestamp &gt;= debut and Timestamp &lt; fin
-| summarize Ventes = count(),
-    CA_TTC_Centimes = sum(GrossCents) by StoreId, RunId
-| extend CA_TTC_EUR = round(CA_TTC_Centimes / 100.0, 2),
-    DebutUTC = debut, FinUTC = fin
-| project StoreId, Ventes, CA_TTC_EUR, RunId, DebutUTC, FinUTC
-| top 20 by CA_TTC_EUR asc</code></pre></div>
-            </li>
-            <li>Repérez <strong>LIL</strong>, puis notez ses ventes et son CA. Copiez le <strong>RunId</strong> et les bornes <strong>DebutUTC / FinUTC</strong> : vous allez poser exactement la même question à l’agent. Si plusieurs runs apparaissent, gardez celui indiqué par l’organisateur ; ne les additionnez pas.</li>
-          </ol>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-eventhouse-kql.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-eventhouse-kql.png" alt="Requête KQL réellement exécutée dans RetailOperations et tableau des ventes et du CA TTC par point de vente." width="982" height="754" loading="lazy" decoding="async"></a>
-            <figcaption>Exemple réel sur une fenêtre fixe de cinq minutes, pas des chiffres à reproduire. Votre requête ci-dessus affiche aussi le run et les bornes à conserver. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-eventhouse-kql.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
-          </figure>
-          <p class="result"><strong>Résultat attendu :</strong> une ligne par point de vente et par run présent, avec des ventes et un CA en euros TTC. Une absence de ligne n’est pas une vente à zéro : signalez-la. Les montants source sont en centimes, d’où la division par 100.</p>
-          <p class="note"><strong>À ce stade, vous connaissez les ventes de Lille, mais pas encore son objectif.</strong> Vendre moins que Paris ne signifie pas être en retard : Lille peut avoir un objectif plus bas. Les données Snowflake permettront de comparer les ventes de Lille à son propre objectif, sur la même période.</p>
-
-          <h3 id="premier-test-agent">Retrouver ces faits avec le Fabric Data Agent</h3>
-          <ol>
+            <li>Dans le dashboard, relevez les ventes de <strong>Lille</strong> sur la période fixe indiquée par l’organisateur et conservez ses <strong>bornes UTC</strong>. Utilisez ces mêmes bornes pour l’agent : deux fenêtres glissantes consultées à des heures différentes ne portent pas exactement sur les mêmes ventes.</li>
             <li>Ouvrez <strong>Retail Live Analyst</strong> depuis la fiche. Dans le sélecteur <strong>Draft / Published</strong>, choisissez <strong>Published</strong> : vous testez la version réellement publiée, sans modifier sa configuration.</li>
             <li>Dans <strong>Explorer → Sources → RetailOperations → Functions</strong>, repérez <strong>RetailSales</strong>. L’agent utilise les fonctions autorisées ; les tables brutes ne sont pas un accès implicite.</li>
-            <li>Dans <strong>Ask a question about your data</strong>, collez le message suivant, ajoutez le <strong>RunId et les deux bornes UTC</strong> de votre résultat KQL, puis sélectionnez <strong>Send</strong> :
-              <div class="codeblock"><div class="codebar"><span>Message · Premier test Fabric</span><button class="copy" type="button" data-copy="first-fabric-prompt">Copier</button></div><pre id="first-fabric-prompt">Pour le RunId et la fenêtre UTC joints (début inclus, fin exclue),
+            <li>Dans <strong>Ask a question about your data</strong>, collez le message suivant, ajoutez les <strong>deux bornes UTC</strong> de la période observée dans le dashboard, puis sélectionnez <strong>Send</strong> :
+              <div class="codeblock"><div class="codebar"><span>Message · Premier test Fabric</span><button class="copy" type="button" data-copy="first-fabric-prompt">Copier</button></div><pre id="first-fabric-prompt">Pour la fenêtre UTC jointe (début inclus, fin exclue),
 donne le nombre de ventes et le CA TTC en euros par StoreId avec RetailSales().
 Compare Lille aux autres points de vente dans un petit tableau.
-Cite ta source et montre la requête exécutée.
+Cite ta source, précise les bornes UTC et montre la requête exécutée si elle est exposée.
 N'invente pas d'objectif Snowflake : le miroir n'est pas encore ajouté.</pre></div>
             </li>
             <li>Dépliez <strong>1 step completed</strong> (ou le nombre d’étapes affiché), puis l’étape <strong>Analyzed RetailOperations Kusto</strong>. Contrôlez la source et la sortie dans <strong>Execution and output</strong>, pas seulement le texte de la réponse.</li>
-            <li>Comparez les ventes et le CA de <strong>LIL</strong> avec votre résultat KQL : mêmes bornes, même run, mêmes valeurs après conversion en euros. Un écart est à investiguer, pas à masquer.</li>
+            <li>Comparez les ventes et le CA de <strong>LIL</strong> avec le dashboard : mêmes bornes UTC, même magasin et mêmes unités. Les montants source sont en centimes ; vérifiez leur conversion en euros. Si les filtres ou les données disponibles diffèrent, signalez-le au lieu de déclarer les résultats identiques.</li>
           </ol>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-answer.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-answer.png" alt="Réponse réelle de la version Published du Fabric Data Agent : tableau des ventes et du CA TTC par magasin, dont Lille." width="1700" height="1150" loading="lazy" decoding="async"></a>
-            <figcaption>Test réel sur la même fenêtre que la capture KQL ; les quatre résultats ont été comparés. Vos chiffres évoluent avec le flux. Cette capture ne prouve pas encore l’accès aux objectifs Snowflake. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-answer.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
+            <figcaption>Test réel archivé du Data Agent : les quatre résultats avaient été comparés à une lecture KQL de contrôle. Vos chiffres évoluent avec le flux. Cette capture ne prouve pas encore l’accès aux objectifs Snowflake. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-answer.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-trace.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-trace.png" alt="Sortie réelle de l’outil Kusto dans la trace du Fabric Data Agent : StoreId, SalesCount, GrossCentsTotal et heure de lecture." width="1012" height="457" loading="lazy" decoding="async"></a>
             <figcaption>Dans l’étape dépliée, <strong>Output</strong> montre les données réellement retournées. Ici, <code>GrossCentsTotal</code> reste en centimes : divisez par 100 pour le comparer au tableau en euros. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-agent-trace.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
-          <p class="result"><strong>Votre premier constat :</strong> « Sur ce run et cette période, Lille a vendu … pour … € TTC. » Gardez-le comme référence. En partie 3, vous demanderez à l’agent d’y ajouter les objectifs, pas de réinventer ces ventes.</p>
+          <p class="result"><strong>Votre premier constat :</strong> « Sur cette période, Lille a vendu … pour … € TTC. » Gardez les chiffres et les bornes UTC comme référence.</p>
+          <p class="note"><strong>Il manque maintenant l’objectif de Lille.</strong> Vous allez l’apporter depuis Snowflake via le <strong>mirroring</strong>. En partie 3, vous ajouterez cette nouvelle source au Data Agent pour comparer les ventes à l’objectif prévu sur la même durée. Une absence de ligne n’est pas une vente à zéro.</p>
 
           <h3 id="snowflake-mirroring">Répliquer les objectifs Snowflake dans Fabric</h3>
           <p><strong>Aux commandes : SE Microsoft.</strong> Restez dans Fabric. Le SE Snowflake confirme la base et les deux tables à sélectionner, sans ouvrir Snowsight à ce stade.</p>
@@ -347,7 +323,7 @@ ORDER BY TIMESTAMP DESC
 LIMIT 5;</code></pre></div>
               <p class="result"><strong>Résultat attendu :</strong> cinq ventes avec leurs identifiants, heure UTC, magasin et montant TTC payé en centimes. Le type exact est <code>SaleCompleted</code>, pas <code>sale</code>.</p>
             </li>
-            <li>Relevez un <strong>EventId</strong>, son <strong>RunId</strong>, son heure, son magasin et son montant. Dans Fabric, ouvrez <strong>RetailOperations → New KQL queryset</strong>, comme en partie 1. Adaptez ce contrôle à la vente que vous venez de lire :
+            <li>Relevez un <strong>EventId</strong>, son <strong>RunId</strong>, son heure, son magasin et son montant. Dans Fabric, ouvrez <strong>RetailOperations → New KQL queryset</strong>. Adaptez ce contrôle à la vente que vous venez de lire :
               <div class="codeblock"><div class="codebar"><span>KQL · Même vente dans la base source</span><button class="copy" type="button" data-copy="same-paid-event-kql">Copier</button></div><pre id="same-paid-event-kql"><code>RetailSales()
 | where Timestamp &gt;= datetime(2026-12-01T08:40:00Z)
   and Timestamp &lt; datetime(2026-12-01T08:42:00Z)
