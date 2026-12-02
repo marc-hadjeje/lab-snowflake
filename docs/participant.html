@@ -127,7 +127,6 @@
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" alt="Sélection réelle du miroir : seules KIT.DIM_PRODUCT et KIT.SALES_TARGET_RATE sont cochées ; Automatically mirror future tables reste décoché." width="1360" height="880" loading="lazy" decoding="async"></a>
             <figcaption>Sélection vérifiée dans <strong>Configure replication → Choose data</strong> sur le miroir personnel de répétition. À la création, gardez le même périmètre : deux tables natives, pas toutes les tables. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
-          <p class="note"><strong>Ne sélectionnez pas les tables Iceberg RTI.</strong> Excluez <code>RETAIL_EVENTS_ONELAKE</code>, <code>RETAIL_CATALOG_ONELAKE</code> et <code>RETAIL_STOCK_ONELAKE</code> : elles viennent déjà de Fabric. L’historique et les autres tables restent facultatifs.</p>
           <p class="result"><strong>Résultat attendu :</strong> la base miroir est créée et la réplication des deux tables démarre. Si la connexion fournie est absente ou refusée, appelez l’organisateur ; ne créez pas de nouveaux identifiants.</p>
 
           <h4>Contrôler la réplication et lire les tables</h4>
