@@ -198,9 +198,9 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 
 | Duree | Activite avec les assets prepares |
 |---|---|
-| 30 min | **1. Fabric : observer les ventes et apporter les objectifs.** Decouvrir les assets et creer le miroir de deux tables natives ; verifier son endpoint SQL. |
+| 30 min | **1. Fabric : observer les ventes et comparer aux objectifs.** Lire les dashboards, repliquer les objectifs Snowflake par mirroring, ajouter le miroir au Data Agent et lui faire comparer les deux sources. |
 | 25 min | **2. Lire les ventes Fabric dans Snowflake.** Creer catalogue, volume read-only et tables ; comparer un evenement. |
-| 10 min | **3. Ajouter la source et verifier les agents.** Ajouter le miroir au Data Agent, tester/publier et verifier les references Cortex. |
+| 10 min | **3. Comparer les reponses de Fabric et Cortex.** Conserver la reponse Fabric de la partie 1 et interroger Cortex sur les references natives ; verifier les sources et les limites. |
 | 15 min | **4. Orchestrer dans Foundry.** Configurer les connexions Fabric IQ natif et Cortex OAuth sur le routeur deja cree, puis verifier les appels, les sources et l'ecart signe. |
 | 10 min | **5. Restituer.** Montrer les lectures, les sources et les reponses avec leurs limites. |
 
@@ -212,7 +212,8 @@ leur inscription au programme ne constitue pas une preuve de disponibilite.
 Le [tutoriel du binome](https://marc-hadjeje.github.io/lab-snowflake/participant.html)
 est un **article a lire en defilant**, avec sommaire, etapes numerotees,
 SQL visible et resultat attendu apres chaque manipulation.
-La premiere partie combine la visite des assets Fabric et la creation du miroir ;
+La premiere partie enchaine dashboards, mirroring des objectifs Snowflake et
+comparaison par le Data Agent sur les ventes temps reel et les objectifs miroirs ;
 la deuxieme passe dans Snowsight. Les commandes et messages aux agents sont copiables.
 Une seule liste de parametres de groupe suffit : liens, noms reserves,
 role/warehouse/namespace, trois identifiants OneLake et connexion de mirroring

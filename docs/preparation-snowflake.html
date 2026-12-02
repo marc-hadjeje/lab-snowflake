@@ -203,7 +203,7 @@ SELECT * FROM LAB_RUN;</code></pre>
   </section>
   <section id="controle-ventes-kql">
     <h2>Référence organisateur : contrôler les ventes en KQL</h2>
-    <p>Le participant observe le dashboard, interroge le Data Agent, puis apporte les objectifs Snowflake par mirroring. Cette mesure manuelle reste un contrôle technique de préparation, pas une étape supplémentaire de son parcours.</p>
+    <p>Dans la première partie, le participant observe les dashboards, apporte les objectifs Snowflake par mirroring, puis utilise le Data Agent pour comparer les ventes temps réel aux objectifs miroir. Cette mesure manuelle reste un contrôle technique de préparation, pas une étape supplémentaire de son parcours.</p>
     <p>Dans <strong>Eventhouse → RetailOperations → RetailOperations_queryset → New tab</strong>, cette requête lit cinq minutes fermées, sans modifier les données. Elle conserve le RunId pour détecter les simulations qui se chevauchent : ne pas les additionner. L’organisateur fournit une période UTC fixe sans mélange de runs ou de versions pour la comparaison dashboard / agent.</p>
     <pre id="organizer-sales-kql"><code>let fin = bin(now(), 1m);
 let debut = fin - 5m;
@@ -220,6 +220,23 @@ RetailSales()
       <figcaption>Capture réelle archivée, valeurs illustratives. Pour une comparaison reproductible, conserver les bornes UTC retournées et les réutiliser ; relancer une fenêtre relative plus tard ne mesure pas la même période.</figcaption>
     </figure>
     <p>Une ligne absente n’est pas un zéro. Ce contrôle des ventes ne vérifie ni les objectifs Snowflake ni la cause d’un éventuel écart.</p>
+    <details>
+      <summary>Archives du test de ventes seules dans le Data Agent</summary>
+      <p>Ces captures réelles précèdent l’ajout de la source miroir. Elles illustrent la lecture des ventes et sa trace ; elles ne prouvent pas la comparaison ventes / objectifs.</p>
+      <pre id="archived-first-fabric-prompt">Pour la fenêtre UTC jointe (début inclus, fin exclue),
+donne le nombre de ventes et le CA TTC en euros par StoreId avec RetailSales().
+Compare Lille aux autres points de vente dans un petit tableau.
+Cite ta source, précise les bornes UTC et montre la requête exécutée si elle est exposée.
+N'invente pas d'objectif Snowflake : le miroir n'est pas encore ajouté.</pre>
+      <figure class="screenshot">
+        <a href="assets/retail-fabric-agent-answer.png" target="_blank" rel="noopener"><img src="assets/retail-fabric-agent-answer.png" alt="Capture réelle archivée du Data Agent publié : ventes et CA TTC par magasin avant ajout du miroir." width="1700" height="1150" loading="lazy" decoding="async"></a>
+        <figcaption>Résultats archivés comparés à la lecture KQL sur la même fenêtre. Les chiffres évoluent avec le flux.</figcaption>
+      </figure>
+      <figure class="screenshot">
+        <a href="assets/retail-fabric-agent-trace.png" target="_blank" rel="noopener"><img src="assets/retail-fabric-agent-trace.png" alt="Trace réelle archivée de l’outil Kusto du Data Agent : StoreId, SalesCount, GrossCentsTotal et heure de lecture." width="1012" height="457" loading="lazy" decoding="async"></a>
+        <figcaption>La sortie de l’outil reste distincte de la réponse finale ; les montants source sont en centimes.</figcaption>
+      </figure>
+    </details>
   </section>
   <p style="margin-top:32px"><a href="participant.html"><strong>Ouvrir le tutoriel participant · 90 minutes →</strong></a></p>
 </main>
