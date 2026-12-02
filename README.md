@@ -139,9 +139,9 @@ et de lecture des donnees sous les identites participantes.
 **Le catalogue Delta, le volume RTI, les tables de lecture Snowflake, le miroir
 Fabric et l'ajout de source a l'agent sont crees par le binome pendant le lab.**
 Ne pas preconstruire ces exercices pour les groupes. En revanche, preparer
-le routeur Foundry, les connexions Fabric IQ / Cortex, les consentements
-et les acces dans chaque groupe avant l'atelier : leur utilisation est
-prevue pendant les 90 minutes. Seules la base native inverse et sa
+le projet Foundry, l'agent routeur, les parametres OAuth et les acces de chaque
+groupe avant l'atelier. Le binome configure les connexions vers les agents
+Fabric et Snowflake pendant les 90 minutes. Seules la base native inverse et sa
 connexion de metadonnees restent les prerequis du bonus OneLake.
 
 Le [guide du SE Snowflake](https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html)
@@ -201,11 +201,11 @@ dans le depot pour reproduire le contexte, pas pour le charger pendant l'atelier
 | 30 min | **1. Fabric : observer les ventes et apporter les objectifs.** Decouvrir les assets et creer le miroir de deux tables natives ; verifier son endpoint SQL. |
 | 25 min | **2. Lire les ventes Fabric dans Snowflake.** Creer catalogue, volume read-only et tables ; comparer un evenement. |
 | 10 min | **3. Ajouter la source et verifier les agents.** Ajouter le miroir au Data Agent, tester/publier et verifier les references Cortex. |
-| 15 min | **4. Orchestrer dans Foundry.** Utiliser Fabric IQ natif et Cortex OAuth, puis verifier les deux appels, les sources et l'ecart signe. |
+| 15 min | **4. Orchestrer dans Foundry.** Configurer les connexions Fabric IQ natif et Cortex OAuth sur le routeur deja cree, puis verifier les appels, les sources et l'ecart signe. |
 | 10 min | **5. Restituer.** Montrer les lectures, les sources et les reponses avec leurs limites. |
 
-**Total : 90 minutes.** Les ressources,
-connexions, consentements et tests d'acces sont prepares avant le chrono.
+**Total : 90 minutes.** Les projets, agents routeurs, parametres OAuth et
+acces sont prepares avant le chrono ; les connexions aux agents sont configurees pendant le lab.
 Le scenario croise natif et les identites participantes restent a valider :
 leur inscription au programme ne constitue pas une preuve de disponibilite.
 

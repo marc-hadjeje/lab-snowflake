@@ -59,7 +59,7 @@
           <h1>Connecter les données Retail entre Fabric et Snowflake</h1>
           <p class="meta">Tutoriel participant · 90 minutes · Un SE Microsoft + un SE Snowflake</p>
           <p class="meta">Fabric et miroir 30 min · Snowsight 25 min · Agents 10 min · Foundry 15 min · Restitution 10 min = 90 min. Seul le bonus natif OneLake reste hors chrono.</p>
-          <p class="meta">Mise à jour du 2 décembre 2026 : <a href="#foundry">interopérabilité Foundry avec Fabric IQ natif et Cortex OAuth</a>. Les ressources et connexions sont préparées avant l’atelier.</p>
+          <p class="meta">Mise à jour du 2 décembre 2026 : <a href="#foundry">interopérabilité Foundry avec Fabric IQ natif et Cortex OAuth</a>. Les projets et agents routeurs sont préparés ; les connexions aux agents sont à configurer pendant le lab.</p>
           <p>Commencez dans Fabric : observez les ventes de Lille, testez le Data Agent et répliquez les objectifs Snowflake. Passez ensuite dans Snowsight pour y lire les ventes Fabric. Vous rapprochez enfin les faits et les objectifs pour répondre à la question : <strong>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</strong></p>
         </header>
 
@@ -76,11 +76,10 @@
             <li>Gardez à côté de l’article les trois valeurs <strong>TENANT_ID, WORKSPACE_ID, LAKEHOUSE_ID</strong>, le nom de la connexion Snowflake de mirroring partagée et le nom réservé au miroir.</li>
             <li>Le droit de créer la base miroir dans le workspace du groupe et de modifier/publier son Data Agent, attribué avant le lab.</li>
             <li><strong>Cortex Agent créé, configuré et testé avant le lab</strong> par le SE Snowflake sur les tables natives ; son lien est sur la fiche. Vous ne le construisez pas pendant les 90 minutes.</li>
-            <li><strong>Routeur Foundry et connexions Fabric IQ / Cortex prêts avant le lab</strong> dans le projet du groupe, avec droits source, consentements personnels et coûts autorisés. Leur configuration administrative ne fait pas partie du créneau de 15 minutes ; leur utilisation et la preuve des deux appels, oui.</li>
+            <li>Les projets Foundry sont configurés avec un <strong>agent routeur déjà créé</strong>. Les connexions vers les agents Snowflake et Fabric sont à configurer pendant le lab.</li>
             <li>Des accès déjà testés par l’organisateur. Si un lien ne s’ouvre pas, demandez son intervention ; ne reconfigurez ni compte ni droits.</li>
           </ul>
-          <p class="warning note"><strong>Accès préparés ≠ parcours validé.</strong> Le provisionnement global couvre 40 participants et 5 organisateurs, 11 groupes, 11 workspaces Fabric et 11 projets Foundry. Les participants sont <strong>Admin de leur propre workspace</strong> ; les organisateurs sont Admin des 11 workspaces. Dans Foundry, les groupes participants sont Project Manager de leur projet et Reader des métadonnées de la ressource parente. Aucun de ces droits ne crée un utilisateur Snowflake, ne donne un rôle administrateur Entra ou ne remplace le consentement OAuth. Les premières connexions, MFA et tests de refus entre groupes restent à vérifier. Les comptes et mots de passe sont remis séparément, jamais dans ce tutoriel public.</p>
-          <p>Les exemples SQL utilisent <code>G01</code>, <code>COMPUTE_WH</code> et <code>RETAIL_CROSS_LAB_KIT_V2.KIT</code>. Remplacez-les par vos noms si différents, et remplacez les valeurs entre <code>&lt;…&gt;</code> dans le volume. <strong>Toutes les commandes utiles sont ci-dessous.</strong> Ne publiez pas vos valeurs privées.</p>
+          <p class="warning note"><strong>Accès préparés ≠ parcours validé.</strong> Le provisionnement global couvre 40 participants et 5 organisateurs, 11 groupes, 11 workspaces Fabric et 11 projets Foundry. Les participants sont <strong>Admin de leur propre workspace</strong>.</p>
           <p class="note"><strong>Assets Fabric déjà disponibles dans l’environnement de prérequis.</strong> Le simulateur est déjà hébergé. Vous ne les déployez pas : vous les découvrez, puis exécutez une requête KQL et une première question à l’agent.</p>
         </section>
 
@@ -456,9 +455,9 @@ Pour une comparaison métier, exige le même run/version, une fenêtre d'au moin
 
         <section id="foundry">
           <h2>4. Orchestrer avec Foundry et Fabric IQ natif <span class="meta">· 15 min</span></h2>
-          <p><strong>Minute 65 à 80.</strong> Utilisez le routeur et les connexions préparés pour votre groupe, sans créer de ressource ni de modèle pendant l’exercice. La capture ci-dessous provient de l’environnement organisateur de référence.</p>
+          <p><strong>Minute 65 à 80.</strong> Ouvrez l’agent routeur déjà créé dans le projet de votre groupe et configurez ses connexions vers les agents Fabric et Snowflake, sans créer de ressource ni de modèle. La capture ci-dessous provient de l’environnement organisateur de référence.</p>
           <p class="warning note"><strong>Prérequis de mise en service encore à terminer :</strong> les dix projets participants ne disposent pas encore d’une copie validée de ce routeur et le scénario croisé natif reste à rejouer. Cette partie n’est pas déclarée prête pour tous les groupes. Si le lien ou l’accès manque le jour du lab, signalez « non validé », conservez le créneau et analysez la configuration illustrée sans prétendre avoir exécuté les appels.</p>
-          <p><strong>Découpage des 15 minutes :</strong> 3 min pour vérifier le projet et les connecteurs, 4 min pour Fabric IQ, 3 min pour Cortex, 5 min pour l’appel croisé et ses sources. Les premières connexions, MFA et consentements doivent avoir été testés avant l’atelier ; ne consacrez pas ce créneau à réparer des droits.</p>
+          <p><strong>Découpage des 15 minutes :</strong> 5 min pour configurer les connexions, 3 min pour Fabric IQ, 2 min pour Cortex, 5 min pour l’appel croisé et ses sources. Les accès, MFA et paramètres OAuth sont préparés avant l’atelier ; ne consacrez pas ce créneau à réparer des droits.</p>
           <figure aria-label="Routage natif des deux spécialistes dans Foundry">
             <p><strong>Foundry → Fabric IQ (OneLake Catalog) → Retail Live Analyst :</strong> ventes et fenêtres UTC observées dans Fabric.</p>
             <p><strong>Foundry → MCP Snowflake avec OAuth → Cortex Agent :</strong> objectifs et références synthétiques natifs.</p>
@@ -470,13 +469,13 @@ Pour une comparaison métier, exige le même run/version, une fenêtre d'au moin
             <li>Ouvrez <a href="https://ai.azure.com/" target="_blank" rel="noopener">Microsoft Foundry</a> avec l’identité de la fiche. Sélectionnez explicitement <strong>le projet et le routeur du groupe indiqués sur cette fiche</strong>, puis <strong>Build → Agents</strong>. Le projet de référence <code>proj-crosslab-test</code> et son agent <code>retail-crosslab-router</code> sont réservés aux organisateurs ; ne basculez pas vers ce projet pour contourner un accès manquant.</li>
             <li>Dans <strong>Version</strong>, sélectionnez <strong>8</strong> ou la version ultérieure validée par l’organisateur. Si l’écran montre encore la version 1, actualisez la page <strong>seulement en l’absence de modifications non enregistrées</strong>.</li>
             <li>Vérifiez le modèle <strong>gpt-5-nano-crosslab</strong> : GPT-5 nano, déploiement <strong>DataZoneStandard Europe, allocation de 5 000 tokens/minute</strong>. Ne déployez pas de modèle de remplacement. Cette allocation n’est pas un budget financier.</li>
-            <li>Sous <strong>Tools</strong>, retrouvez la carte <strong>Fabric IQ (OneLake Catalog)</strong> et la carte Cortex Snowflake en MCP. Si Fabric apparaît comme <strong>Model Context Protocol (MCP)</strong> générique, ne poursuivez pas avec cette configuration ancienne : demandez la bonne version.</li>
+            <li>Sous <strong>Tools → Add → Browse all tools → Fabric IQ → Add tool</strong>, ouvrez <strong>OneLake Catalog</strong>, filtrez sur <strong>Data agent</strong> et sélectionnez l’agent Fabric publié de votre groupe. Ajoutez ensuite Cortex comme outil <strong>MCP avec OAuth</strong> à partir des paramètres préparés sur la fiche du groupe, en autorisant uniquement <code>retail-cortex-reference</code>. Conservez l’approbation par appel et enregistrez. Vérifiez les deux cartes ci-dessous ; n’ajoutez pas Fabric comme outil MCP générique.</li>
           </ol>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-foundry-fabric-iq-native.png?v=20261202" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-foundry-fabric-iq-native.png?v=20261202" alt="Capture réelle des deux outils du routeur Foundry v8 : Snowflake en MCP et Fabric IQ (OneLake Catalog) natif." width="565" height="133" loading="lazy" decoding="async"></a>
             <figcaption>Capture réelle du projet organisateur, <strong>version 8, 1er décembre 2026</strong>. Extrait recadré, sans retouche du contenu. Cette image prouve la configuration affichée, pas l’exécution du scénario croisé.</figcaption>
           </figure>
-          <p>La création de cette configuration, réservée aux organisateurs <strong>avant les 90 minutes</strong>, est décrite dans la <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">préparation Foundry / OAuth</a>.</p>
+          <p>Les organisateurs préparent le projet, l’agent routeur et les paramètres OAuth avant le lab ; vous raccordez les deux agents dans ce projet. Les paramètres et prérequis sont décrits dans la <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">préparation Foundry / OAuth</a>.</p>
 
           <h3>2. Tester Fabric IQ seul</h3>
           <ol>
@@ -573,7 +572,7 @@ SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
             <tr><td>OAuth réussit, mais Cortex signale une erreur de tables.</td><td>L’authentification n’est pas la permission de lecture. Faites vérifier les SELECT explicites des vues et des cinq tables natives, sans ajouter de droit global ni d’outil SQL libre.</td></tr>
           </tbody></table></div>
           <p>Pour la validation métier, l’organisateur utilise les scripts avancés <code>03 → 04 → 05 → 07 → 06</code> avec le vrai run/version. Les seuils restent <strong>300 secondes de fenêtre minimale</strong> et <strong>120 secondes de retard maximal</strong>. La cible Delta Eventhouse → OneLake à 5 minutes n’en garantit pas la réussite ; ne pas abaisser les seuils pour conclure.</p>
-          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> couvre l’installation et Cortex ; sa <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">section Foundry / OAuth</a> prépare les connexions avant le lab pour l’exercice de 15 minutes.</p>
+          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> couvre l’installation et Cortex ; sa <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">section Foundry / OAuth</a> décrit les paramètres à préparer pour configurer les connexions pendant l’exercice de 15 minutes.</p>
           <ul>
             <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql">Script 00 : connexion de lecture Fabric → Snowflake</a>.</li>
             <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql">Script 00b : table native Snowflake → OneLake</a>.</li>

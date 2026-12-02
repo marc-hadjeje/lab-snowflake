@@ -134,8 +134,9 @@ l'[exposition Cortex et OAuth](https://marc-hadjeje.github.io/lab-snowflake/prep
 La configuration organisateur est distincte des scripts 08 a 10 et realisee
 avant l'atelier. **L'etape Foundry dure 15 minutes dans le parcours de 90 minutes**,
 apres 10 minutes de verification des agents.
-Ne pas ajouter Fabric comme outil MCP generique. Preparer les connexions,
-les consentements personnels et les acces avant le chrono.
+Ne pas ajouter Fabric comme outil MCP generique. Preparer les projets, agents
+routeurs, parametres OAuth et acces avant le chrono ; le binome configure
+les connexions vers les agents Fabric et Snowflake pendant le lab.
 
 - Reference Foundry : `retail-crosslab-router` **v8**, projet organisateur
   explicitement selectionne, modele **GPT-5 nano**, deploiement
