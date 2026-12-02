@@ -314,6 +314,7 @@ LIMIT 5;</code></pre></div>
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" alt="Contrôle KQL réellement exécuté dans Fabric retrouvant la vente Snowflake : même EventId et RunId, même heure UTC, magasin LIL et montant de 6282 centimes." width="1910" height="1035" loading="lazy" decoding="async"></a>
             <figcaption>La requête KQL retrouve exactement la vente montrée dans Snowsight : identifiants, heure, Lille et <strong>6 282 centimes</strong>. C’est une preuve de correspondance historique, pas une validation du seuil de fraîcheur de 120 secondes. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-fabric-same-paid-event.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
+          <p class="note"><strong>Ce que montre cette interopérabilité :</strong> les mêmes données Fabric sont lisibles depuis Snowflake, sans recopier les tables. On pourrait aussi configurer Cortex pour croiser ces ventes avec les objectifs natifs Snowflake, comme le Data Agent Fabric avec ses objectifs miroir. Ce raccordement des ventes à Cortex n’est pas réalisé dans ce tutoriel.</p>
           <p class="warning note">Si un objet existe déjà, arrêtez et appelez l’organisateur. Ne le supprimez pas et ne le remplacez pas.</p>
         </section>
 
