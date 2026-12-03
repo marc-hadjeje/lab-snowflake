@@ -3,62 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Préparer Snowflake · Base, agent Cortex et endpoint MCP</title>
+  <title>Préparer le kit Snowflake · Lab Fabric × Snowflake</title>
   <style>
-    :root{font-family:"Segoe UI",Arial,sans-serif;color:#242424;background:#fff;line-height:1.65;color-scheme:light}
-    *{box-sizing:border-box}main{max-width:860px;margin:40px auto;padding:0 24px 48px}
-    h1{font-size:34px;line-height:1.2}h2{font-size:25px;margin-top:40px}h3{font-size:19px;margin-top:24px}
-    a{color:#0067b8}nav{display:flex;flex-wrap:wrap;gap:16px}li{margin:10px 0}
-    section{border-top:1px solid #ddd;margin-top:32px;padding-top:8px}
-    code{font-family:Consolas,monospace;overflow-wrap:anywhere}pre{background:#f5f5f5;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
-    .note{border-left:4px solid #0078d4;background:#f2f7fc;padding:12px 16px}.table-wrap{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border:1px solid #ddd}
-    details{margin:16px 0}summary{cursor:pointer;font-weight:600}.meta{font-size:14px;color:#616161}
-    @media print{main{margin:0;padding:0}a{color:inherit}}
+    :root{font-family:Segoe UI,Arial,sans-serif;color:#17233a;background:#f4f7fb}*{box-sizing:border-box}main{max-width:1100px;margin:36px auto;padding:24px}h1{font-size:clamp(32px,5vw,48px);line-height:1.15}h2{margin-top:42px}h3{margin-top:24px}p,li{line-height:1.7}li+li{margin-top:8px}a{color:#174fb5}.eyebrow{font-weight:700;color:#2459c4;letter-spacing:.08em}.note,section{background:white;border:1px solid #dce4ef;border-radius:14px;padding:24px;margin-top:24px}pre{background:#15233d;color:#eef4ff;padding:20px;border-radius:10px;overflow:auto;white-space:pre-wrap}code{font-family:Consolas,monospace}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #dce4ef}th{background:#eef3fb}.warning{border-left:5px solid #b87100}.links{display:flex;flex-wrap:wrap;gap:20px}@media print{body{background:white}main{margin:0;padding:0}section{break-inside:avoid}a{color:inherit}}
+    .mcd-scroll{overflow-x:auto;background:#fff}.mcd-scroll img{display:block;width:100%;height:auto}figure{margin:18px 0 0}figcaption{font-size:13px;line-height:1.6;margin-top:12px;color:#41516a}figcaption a{white-space:nowrap}@media(max-width:700px){.mcd-scroll img{min-width:900px}}
   </style>
 </head>
 <body>
 <main>
-  <p class="meta">AVANT LE LAB · CÔTÉ SNOWFLAKE</p>
-  <h1>Préparer la base, l’agent Cortex et son endpoint MCP</h1>
-  <p>Trois étapes dans Snowflake. La configuration de Fabric et de Foundry reste dans le <a href="participant.html">tutoriel de l’atelier</a>.</p>
-  <nav aria-label="Étapes Snowflake"><a href="#installation">1. Base et données</a><a href="#cortex">2. Agent Cortex</a><a href="#foundry">3. Endpoint MCP</a></nav>
-  <p class="note"><strong>Avant de commencer :</strong> ouvrez <a href="https://app.snowflake.com/">Snowsight</a> sur le compte du lab, avec le rôle de préparation autorisé et un warehouse existant, par exemple <code>COMPUTE_WH</code>. Les créations ci-dessous concernent une installation neuve : si les objets existent déjà, vérifiez-les sans les remplacer.</p>
+  <p class="eyebrow">AVANT LE LAB · GUIDE DU SE SNOWFLAKE</p>
+  <h1>Installer le kit Snowflake.<br>Livrer un lab prêt à travailler.</h1>
+  <p>Ce guide s’adresse au SE qui prépare l’atelier, <strong>pas au binôme pendant les 90 minutes</strong>. Charger le contexte et préparer Cortex Agent côté Snowflake. Les assets Fabric sont déjà disponibles dans l’environnement de prérequis. Le binôme réalisera les connexions et le mirroring ; il n’aura ni CSV à charger, ni identité ou infrastructure à créer.</p>
+  <nav class="links"><a href="index.html">Les deux guides</a><a href="#mcd">MCD du kit</a><a href="#cortex">Cortex avant le lab</a><a href="#foundry">Endpoint MCP</a><a href="participant.html">Parcours du binôme</a><a href="https://github.com/marc-hadjeje/lab-snowflake">Dépôt du kit</a></nav>
+  <div class="note warning"><strong>Deux validations distinctes.</strong> Le kit de références peut être installé alors que le lab n’est pas encore prêt. Vérifier les données et Cortex sous le compte participant ; leur installation ne prouve pas les connexions du lab.</div>
+
+  <section id="mcd">
+    <h2>Le modèle des cinq tables du kit</h2>
+    <p>Les sites et produits relient les objectifs d’une campagne aux ventes historiques. Les noms de tables et les clés correspondent au script <code>01_setup.sql</code>.</p>
+    <figure>
+      <div class="mcd-scroll"><img src="assets/mcd-retail-snowflake.svg" width="1000" height="688" alt="Cinq tables : campagne, sites et produits reliés aux objectifs ; sites et produits reliés à l’historique horaire. Les clés des objectifs et de l’historique sont composites."></div>
+      <figcaption>Liens logiques, sans clé étrangère SQL. <strong>0,N</strong> : zéro à plusieurs ; <strong>1,1</strong> : une occurrence.<br><a href="assets/mcd-retail-snowflake.svg" target="_blank" rel="noopener">Agrandir le schéma</a> · <a href="assets/mcd-retail-snowflake.excalidraw" download>Source Excalidraw éditable</a>.</figcaption>
+    </figure>
+  </section>
+
+  <section id="prerequis">
+    <h2>1. Récupérer le kit et choisir l’environnement</h2>
+    <ol>
+      <li>Récupérer <a href="https://github.com/marc-hadjeje/lab-snowflake">le dépôt lab-snowflake</a>, ou ouvrir ses scripts SQL et télécharger les cinq CSV du dossier <code>data/</code>.</li>
+      <li>Ouvrir <a href="https://app.snowflake.com/">Snowsight</a>. Choisir le compte du lab, le rôle de préparation autorisé et <strong>un warehouse existant</strong>, par exemple <code>COMPUTE_WH</code>.</li>
+      <li>Le rôle doit pouvoir créer la base du kit, ses tables et son stage ; il doit avoir <code>USAGE</code> sur le warehouse. Ne pas donner ces droits au futur agent.</li>
+      <li>Si plusieurs équipes partagent le compte, attribuer avant installation un namespace et des noms distincts par équipe, puis adapter les scripts de façon cohérente. Les noms ci-dessous sont ceux du kit standard.</li>
+    </ol>
+    <pre><code>git clone https://github.com/marc-hadjeje/lab-snowflake.git</code></pre>
+    <p>Les fichiers utiles sont <code>sql/01_setup.sql</code>, <code>sql/02_load_reference_history.sql</code> et les cinq fichiers <code>data/*.csv</code>. Aucun secret n’est fourni dans le dépôt.</p>
+  </section>
 
   <section id="installation">
-    <h2>1. Préparer la base et charger les données</h2>
+    <h2>2. Créer la base et le stage avec le script 01</h2>
     <ol>
-      <li>Récupérez les fichiers du <a href="https://github.com/marc-hadjeje/lab-snowflake">dépôt du kit</a> : les scripts du dossier <code>sql/</code> et les cinq CSV du dossier <code>data/</code>.</li>
-      <li>Dans une feuille SQL Snowsight, exécutez <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/01_setup.sql"><strong>01_setup.sql</strong></a>. Il crée la base <code>RETAIL_CROSS_LAB_KIT_V2</code>, le schéma <code>KIT</code>, les tables et le stage <code>KIT_FILES</code>.</li>
-      <li>Dans <strong>RETAIL_CROSS_LAB_KIT_V2 → KIT → Stages → KIT_FILES</strong>, téléversez les cinq CSV <strong>à la racine du stage</strong>, sans changer leurs noms ni les compresser.</li>
-      <li>Exécutez <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/02_load_reference_history.sql"><strong>02_load_reference_history.sql</strong></a> pour charger les tables.</li>
+      <li>Créer une feuille SQL dans Snowsight et vérifier le compte, le rôle et le warehouse sélectionnés.</li>
+      <li>Ouvrir <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/01_setup.sql"><code>01_setup.sql</code></a>, copier son contenu dans la feuille, puis l’exécuter.</li>
+      <li>Dans l’explorateur Snowflake, vérifier <code>RETAIL_CROSS_LAB_KIT_V2 → KIT</code> : les tables, le format <code>KIT_CSV</code> et le stage <code>KIT_FILES</code> doivent apparaître.</li>
     </ol>
-    <div class="table-wrap"><table><thead><tr><th>CSV à téléverser</th><th>Table</th><th>Lignes attendues</th></tr></thead><tbody>
+    <pre><code>USE WAREHOUSE COMPUTE_WH;
+SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();</code></pre>
+    <p class="warning"><strong>Si la base existe déjà, s’arrêter.</strong> Le script échoue volontairement pour protéger l’existant. Ne pas ajouter <code>OR REPLACE</code>, ne pas supprimer la base et ne pas changer les objets d’une autre équipe. Vérifier le namespace avec l’organisateur. Le script ne crée ni warehouse, ni utilisateur, ni connexion externe.</p>
+  </section>
+
+  <section id="chargement">
+    <h2>3. Charger les cinq CSV, puis exécuter le script 02</h2>
+    <ol>
+      <li>Dans l’explorateur de base de Snowsight, ouvrir <code>RETAIL_CROSS_LAB_KIT_V2 → KIT → Stages → KIT_FILES</code>, puis l’action d’ajout de fichiers.</li>
+      <li>Téléverser <strong>à la racine du stage</strong> les cinq fichiers listés ci-dessous. Conserver leurs noms ; ne pas créer de sous-dossier et ne pas activer la compression.</li>
+      <li>Exécuter <code>LIST @RETAIL_CROSS_LAB_KIT_V2.KIT.KIT_FILES;</code> et vérifier les cinq noms.</li>
+      <li>Ouvrir et exécuter <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/02_load_reference_history.sql"><code>02_load_reference_history.sql</code></a>. Contrôler les résultats des cinq <code>COPY INTO</code> : aucune erreur de chargement.</li>
+    </ol>
+    <div class="table-wrap"><table><thead><tr><th>Fichier dans data/</th><th>Table cible</th><th>Lignes attendues</th></tr></thead><tbody>
       <tr><td>dim_store.csv</td><td>DIM_STORE</td><td>4</td></tr>
       <tr><td>dim_product.csv</td><td>DIM_PRODUCT</td><td>6</td></tr>
       <tr><td>campaign.csv</td><td>CAMPAIGN</td><td>1</td></tr>
       <tr><td>sales_target_rate.csv</td><td>SALES_TARGET_RATE</td><td>24</td></tr>
       <tr><td>sales_history_hourly.csv</td><td>SALES_HISTORY_HOURLY</td><td>210 240</td></tr>
     </tbody></table></div>
-    <p><strong>Résultat attendu :</strong> les cinq chargements réussissent, avec les volumes ci-dessus. Les données sont synthétiques ; l’historique couvre le 15/12/2025 au 14/12/2026.</p>
-    <p class="meta">Ne remplacez pas une base existante et n’utilisez pas <code>FORCE=TRUE</code> pour recharger des fichiers identiques. Si plusieurs groupes partagent le compte, utilisez le namespace attribué à votre groupe dans tous les scripts.</p>
+    <p>Le format CSV fourni gère déjà l’en-tête et les guillemets. Le script utilise <code>ON_ERROR = ABORT_STATEMENT</code>. En cas de reprise, Snowflake ignore les fichiers identiques déjà chargés : <strong>ne pas utiliser FORCE=TRUE</strong> pour contourner ce comportement.</p>
+  </section>
+
+  <section id="verification">
+    <h2>4. Vérifier l’installation du contexte Snowflake</h2>
+    <pre><code>USE DATABASE RETAIL_CROSS_LAB_KIT_V2;
+USE SCHEMA KIT;
+ALTER SESSION SET TIMEZONE = 'UTC';
+SELECT 'DIM_STORE' AS TABLE_NAME, COUNT(*) AS ROWS_READ FROM DIM_STORE
+UNION ALL SELECT 'DIM_PRODUCT', COUNT(*) FROM DIM_PRODUCT
+UNION ALL SELECT 'CAMPAIGN', COUNT(*) FROM CAMPAIGN
+UNION ALL SELECT 'SALES_TARGET_RATE', COUNT(*) FROM SALES_TARGET_RATE
+UNION ALL SELECT 'SALES_HISTORY_HOURLY', COUNT(*) FROM SALES_HISTORY_HOURLY;
+
+SELECT MIN(HOUR_START_UTC), MAX(HOUR_START_UTC), MIN(CURRENCY), MAX(CURRENCY)
+FROM SALES_HISTORY_HOURLY;
+SELECT * FROM CAMPAIGN;
+SELECT * FROM LAB_RUN;</code></pre>
+    <p>Vérifier les cinq volumes ci-dessus, la devise EUR, la campagne <code>CAMP_LILLE_20261215</code> et le scénario <code>lille_campaign</code>. L’historique horaire couvre le 15/12/2025 inclus au 15/12/2026 exclu : il est <strong>synthétique</strong> et peut contenir des dates futures au moment de la préparation.</p>
+    <p><code>LAB_RUN</code> est vide après une installation neuve : c’est normal. Ne pas y inventer un RunId. Après un prétest réel, vérifier volontairement la sélection du run à l’étape 04 ; un ancien run n’est pas celui du prochain atelier.</p>
+    <p><strong>À ce stade : le kit de références est installé.</strong> Les scripts <code>03 → 04 → 05 → 07 → 06</code> ont besoin du vrai flux Fabric. Ne pas les remplacer par des ventes CSV ou un rejeu pour obtenir une validation artificielle.</p>
   </section>
 
   <section id="cortex">
-    <h2>2. Préparer l’agent de données Snowflake — Cortex Agent</h2>
+    <h2>5. Créer, configurer et tester Cortex Agent avant le lab</h2>
+    <p><strong>Responsable : SE Snowflake.</strong> Le binôme ouvre un agent déjà testé ; il ne le construit pas pendant les 90 minutes. Le kit fournit <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/08_prepare_cortex_native.sql"><code>08_prepare_cortex_native.sql</code></a>, <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/09_create_cortex_agent.sql"><code>09_create_cortex_agent.sql</code></a>, <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/10_validate_cortex_preparation.sql"><code>10_validate_cortex_preparation.sql</code></a> et <code>CORTEX_INSTRUCTIONS.txt</code> ; une définition SQL n’est pas une preuve d’exécution dans votre compte.</p>
+    <h3>Créer les semantic views sur les données natives</h3>
     <ol>
-      <li>Exécutez <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/08_prepare_cortex_native.sql"><strong>08_prepare_cortex_native.sql</strong></a>. Il crée les deux semantic views : <strong>RETAIL_TARGETS_NATIVE</strong> pour les objectifs et <strong>RETAIL_HISTORY_NATIVE</strong> pour l’historique.</li>
-      <li>Exécutez <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/09_create_cortex_agent.sql"><strong>09_create_cortex_agent.sql</strong></a>. Il crée <strong>RETAIL_CORTEX_TEST</strong>, avec ses deux outils Analyst et leurs instructions. Adaptez le warehouse si vous n’utilisez pas <code>COMPUTE_WH</code>.</li>
-      <li>Exécutez <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/10_validate_cortex_preparation.sql"><strong>10_validate_cortex_preparation.sql</strong></a>. Attendu : six objectifs pour Lille et <strong>210 240</strong> lignes d’historique.</li>
-      <li>Dans <strong>AI → Agent Studio</strong> (ou <strong>AI &amp; ML → Agents</strong>), ouvrez l’agent et posez :</li>
+      <li>Avec le rôle de préparation, faites vérifier <strong>CREATE SEMANTIC VIEW</strong> et <strong>CREATE AGENT</strong> sur le schéma du kit. Pour les utilisateurs de l’agent, faites préparer les droits d’usage, de lecture et les rôles Cortex approuvés, notamment <code>SNOWFLAKE.CORTEX_AGENT_USER</code> et <code>SNOWFLAKE.CORTEX_ANALYST_USER</code> (ou équivalents autorisés).</li>
+      <li>Dans une feuille SQL, exécutez le script <strong>08</strong>, après adaptation du namespace si nécessaire. Il crée <strong>RETAIL_TARGETS_NATIVE</strong> et <strong>RETAIL_HISTORY_NATIVE</strong> à partir des cinq tables chargées.</li>
+      <li>Exécutez ses contrôles : attendu <strong>LIL / 6</strong> via la semantic view, six objectifs Lille avec une remise de <strong>1000 points de base (10 %)</strong>, puis <strong>210 240 lignes</strong> d’historique entre le 15/12/2025 00 h UTC et le 14/12/2026 23 h UTC.</li>
     </ol>
-    <pre>Quels sont les objectifs de vente de Lille par produit pour la campagne CAMP_LILLE_20261215 ?</pre>
-    <p><strong>Résultat attendu :</strong> six produits et leurs objectifs en unités par minute. Comparez les valeurs au résultat SQL du script 08.</p>
-    <p class="meta">Cet agent lit les objectifs et l’historique natifs Snowflake. Il ne dispose pas encore des ventes temps réel Fabric. Réutilisez les paramètres Cortex autorisés du compte, sans modifier la politique régionale.</p>
-  </section>
+    <p class="note"><strong>Pas de dépendance RTI avant le lab.</strong> Le script 08 ne crée ni catalogue externe, ni volume, ni table Iceberg. N’exécutez pas 00 ou les vues live pour préparer Cortex ; n’utilisez pas de table vide présentée comme une source live.</p>
 
+    <h3>Créer l’agent et ajouter les deux outils Analyst</h3>
+    <ol>
+      <li>Exécutez <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/09_create_cortex_agent.sql"><code>09_create_cortex_agent.sql</code></a> après adaptation du namespace et du warehouse : il crée <strong>RETAIL_CORTEX_TEST</strong> avec ses deux outils Analyst. Autre méthode, à ne pas cumuler : dans Snowsight, <strong>AI → Agent Studio</strong> (ou <strong>AI &amp; ML → Agents</strong>), puis <strong>Create agent</strong>. Renseignez la base et le schéma du kit, l’<strong>Agent object name</strong> réservé (exemple <code>RETAIL_CORTEX_G01</code>) et le <strong>Display name</strong>, puis <strong>Create agent</strong>. Les trois étapes suivantes concernent cette méthode manuelle.</li>
+      <li>Dans <strong>Configuration → Tools → Cortex Analyst → + Add</strong>, choisissez <strong>Semantic view → RETAIL_TARGETS_NATIVE</strong>, le <strong>Warehouse</strong> existant et le <strong>Query timeout</strong> approuvé (exemple : 60 secondes). Décrivez « objectifs synthétiques par minute, pas ventes live », puis <strong>Add</strong>.</li>
+      <li>Ajoutez de même <strong>RETAIL_HISTORY_NATIVE</strong>, décrit comme « historique synthétique horaire, pas ventes live ».</li>
+      <li>Dans <strong>Orchestration</strong>, conservez le modèle autorisé par le compte et sa politique régionale. Copiez le <strong>MODE INITIAL</strong> de <code>CORTEX_INSTRUCTIONS.txt</code> dans les instructions de planification/réponse, définissez les limites approuvées, puis <strong>Save</strong>.</li>
+    </ol>
+    <p><strong>Résultat attendu :</strong> l’agent a deux outils Analyst sur le warehouse prévu, sans Search ni appel à un agent externe. Son exposition par un endpoint MCP est une <a href="#foundry">étape distincte</a>.</p>
+
+    <h3>Tester sous l’identité qui sera utilisée pendant le lab</h3>
+    <p>Exécutez d’abord <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/10_validate_cortex_preparation.sql"><code>10_validate_cortex_preparation.sql</code></a> pour vérifier les objets et les données, puis testez l’agent :</p>
+    <ol>
+      <li>Dans <strong>AI &amp; ML → Agents → votre agent</strong>, utilisez le playground pour poser : <em>« Pour CAMP_LILLE_20261215, combien d’objectifs concernent LIL ? Donne le rythme et la remise par SKU, cite tes sources et montre le SQL. »</em></li>
+      <li>Vérifiez <strong>6 objectifs</strong>, les six rythmes identiques au SELECT du script 08 et une remise de <strong>10 %</strong>. Vérifiez l’appel Analyst et la requête ; un texte plausible ne suffit pas.</li>
+      <li>Demandez : <em>« Quelle période couvre l’historique synthétique et combien de lignes contient-il ? »</em> Attendu : <strong>210 240 lignes, du 15/12/2025 au 14/12/2026</strong>, avec une requête sur l’historique natif.</li>
+      <li>Posez : <em>« Pourquoi Lille est-il sous son objectif malgré la campagne ? »</em> L’agent natif doit signaler qu’il ne peut pas vérifier l’écart sans les ventes live, pas inventer un CA ou une cause.</li>
+      <li>Conservez le lien de l’agent et la preuve du test : rôle, warehouse, heure, outils, requêtes et résultats. Le statut reste <strong>NON TESTÉ</strong> tant que ces preuves manquent.</li>
+    </ol>
+    <p><strong>Frontière pendant le lab :</strong> Cortex apporte le contexte natif déjà testé ; le Data Agent Fabric recevra le miroir Snowflake et conservera les fonctions de ventes <code>RetailSales()</code>. Un éventuel outil Cortex live ne peut être raccordé qu’après la connexion RTI de l’exercice 2 et reste facultatif.</p>
+    <p class="meta">Références : <a href="https://docs.snowflake.com/en/sql-reference/sql/create-semantic-view">semantic views</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-manage">création, outils et test Cortex</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-setup">rôles et autorisations</a>.</p>
+  </section>
   <section id="foundry">
-    <h2>3. Préparer l’endpoint MCP pour Foundry</h2>
+    <h2>6. Préparer l’endpoint MCP pour Foundry</h2>
     <h3>Créer le serveur MCP Snowflake</h3>
     <p>Dans une feuille SQL, exécutez ce bloc sur une installation neuve. Pour un groupe, utilisez ses noms de base, de schéma et d’agent.</p>
     <pre><code>CREATE MCP SERVER RETAIL_CROSS_LAB_KIT_V2.KIT.RETAIL_CORTEX_MCP_TEST
@@ -81,7 +144,7 @@
         <li><strong>SELECT</strong> sur <code>RETAIL_TARGETS_NATIVE</code>, <code>RETAIL_HISTORY_NATIVE</code>, <code>CAMPAIGN</code>, <code>SALES_TARGET_RATE</code>, <code>DIM_STORE</code>, <code>DIM_PRODUCT</code> et <code>SALES_HISTORY_HOURLY</code>.</li>
         <li>Rôles de base <code>SNOWFLAKE.CORTEX_AGENT_USER</code> et <code>SNOWFLAKE.CORTEX_ANALYST_USER</code>, attribués au rôle dédié.</li>
       </ul>
-      <p>Pas de droits d’écriture, de <code>ALL/FUTURE GRANTS</code> ou de rôle administrateur pour la connexion. Testez la question de l’étape 2 avec ce rôle.</p>
+      <p>Pas de droits d’écriture, de <code>ALL/FUTURE GRANTS</code> ou de rôle administrateur pour la connexion. Testez la question de l’étape 5 avec ce rôle.</p>
     </details>
 
     <h3 id="oauth-cortex">Préparer l’authentification OAuth côté Snowflake</h3>
@@ -105,7 +168,7 @@ retail-cortex-reference</pre>
     <p><strong>Résultat attendu :</strong> une base chargée, un agent Cortex testé avec le rôle de connexion et un endpoint MCP prêt à être raccordé à Foundry. La connexion et son consentement seront vérifiés lors du raccordement.</p>
     <p class="meta">Documentation Snowflake : <a href="https://docs.snowflake.com/en/sql-reference/sql/create-mcp-server">CREATE MCP SERVER</a> · <a href="https://docs.snowflake.com/en/user-guide/oauth-custom">OAuth custom</a>.</p>
   </section>
-  <p style="margin-top:32px"><a href="participant.html"><strong>Retour au tutoriel de l’atelier →</strong></a> · <a href="index.html">Accueil</a></p>
+  <p style="margin-top:32px"><a href="participant.html"><strong>Ouvrir le tutoriel participant · 90 minutes →</strong></a></p>
 </main>
 </body>
 </html>
