@@ -354,8 +354,8 @@ sans remplacer les objets existants.
 
 ### Autoriser les raccourcis et leur source
 
-Le [pas-a-pas complet dans le guide en ligne](https://marc-hadjeje.github.io/lab-snowflake/participant.html#rti-snowflake-access)
-est aussi disponible dans le [guide hors ligne](GUIDE-Track1-Retail.html#rti-snowflake-access).
+Le [pas-a-pas complet dans le guide en ligne](https://marc-hadjeje.github.io/lab-snowflake/participant.html#rti-snowflake-lab)
+est aussi disponible dans le [guide hors ligne](GUIDE-Track1-Retail.html#rti-snowflake-lab).
 Le chemin retenu est **Eventhouse -> disponibilite OneLake -> raccourcis
 Lakehouse -> tables Iceberg Snowflake**, sans pipeline de copie supplementaire.
 

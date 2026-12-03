@@ -41,7 +41,7 @@
     <aside>
       <nav aria-label="Dans cet article">
         <p>Dans cet article</p>
-        <a href="#prerequis">Prérequis</a>
+        <a href="#prerequis">Prérequis</a> · <a href="#acces-directs">Liens directs</a>
         <ol>
           <li><a href="#decouvrir">Scénario 1 : observer les ventes et comparer aux objectifs</a></li>
           <li><a href="#rti-snowflake-lab">Scénario 1 (suite) : lire les ventes Fabric dans Snowflake</a></li>
@@ -49,7 +49,6 @@
           <li><a href="#foundry">Scénario 2 (suite) : Agent Orchestrateur</a></li>
           <li><a href="#restitution">Comparer et restituer</a></li>
         </ol>
-        <p style="margin-top:16px"><a href="#depannage">Dépannage et références</a></p>
         <p><a href="#snowflake-onelake-native">Bonus : écriture native dans OneLake</a></p>
       </nav>
     </aside>
@@ -63,6 +62,85 @@
 
         <section id="prerequis">
           <h2>Prérequis</h2>
+          <h3 id="acces-directs">Liens directs vers les workspaces et les assets</h3>
+          <p>Ouvrez uniquement le groupe qui vous a été attribué. Les liens ne donnent pas de droits supplémentaires et nécessitent votre connexion au tenant du lab.</p>
+          <details>
+            <summary><strong>Groupe 01</strong> · wks_retail_group_01</summary>
+            <ul>
+              <li><a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Ouvrir le workspace et son Task flow</a></li>
+              <li>Eventstream : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/eventstreams/6974f85e-10a4-48b8-81fb-5d20eb24250a?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailLiveEvents</a></li>
+              <li>Eventhouse : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/eventhouses/7163d591-20ce-46df-8dc4-b26cb648b72b?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailEventhouse</a></li>
+              <li>Base KQL : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/databases/4167d161-9dca-4818-a9fc-f7771ee0dabc?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailOperations</a></li>
+              <li>Lakehouse : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/lakehouses/ed580367-2721-41c7-864f-d34aa74a4a6b?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReference</a></li>
+              <li>Dashboard temps réel : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/kustodashboards/65641053-32f8-45e8-9c9e-0edb2514139b?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Omnichannel Live</a></li>
+              <li>Modèle sémantique temps réel : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/datasets/d4e80e61-2d1e-4416-809e-a6bde5da36dc?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live DirectQuery</a></li>
+              <li>Rapport Power BI temps réel : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/reports/91525b8c-a199-4464-b861-7fefa86c72d5?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live — pilotage des ventes</a></li>
+              <li>Data Agent temps réel : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/aiskills/2fe307c9-cb40-44c9-9504-bc4808429025/stage/published?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live Analyst</a></li>
+              <li>Notebook de référence : <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/synapsenotebooks/97acab12-fc65-4170-86d3-c540409f73dd?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReferenceLoad</a></li>
+            </ul>
+          </details>
+          <details>
+            <summary><strong>Groupe 02</strong> · wks_retail_group_02</summary>
+            <ul>
+              <li><a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Ouvrir le workspace et son Task flow</a></li>
+              <li>Eventstream : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/eventstreams/ffd2b5f9-0425-4bba-950b-01c032b236c0?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailLiveEvents</a></li>
+              <li>Eventhouse : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/eventhouses/e8a4d9d5-914d-4524-a778-9820d933caee?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailEventhouse</a></li>
+              <li>Base KQL : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/databases/30b42ba8-8cf1-4f83-9a69-84b5e340a771?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailOperations</a></li>
+              <li>Lakehouse : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/lakehouses/9554088f-febb-4e9b-9e3a-9f22c48577d3?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReference</a></li>
+              <li>Dashboard temps réel : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/kustodashboards/2d2c8aa7-d690-4010-bfdd-6b9ee8b356cb?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Omnichannel Live</a></li>
+              <li>Modèle sémantique temps réel : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/datasets/7b9ecf89-4691-460d-8011-78869a8ae308?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live DirectQuery</a></li>
+              <li>Rapport Power BI temps réel : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/reports/6a465c73-ee8b-4127-aaea-ba72cea648b6?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live — pilotage des ventes</a></li>
+              <li>Data Agent temps réel : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/aiskills/4115ae69-0f06-4cbc-9f7a-7ddd35a2f6e9/stage/published?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live Analyst</a></li>
+              <li>Notebook de référence : <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/synapsenotebooks/405ac117-aa69-4117-9abe-bb5910ccf7ab?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReferenceLoad</a></li>
+            </ul>
+          </details>
+          <details>
+            <summary><strong>Groupe 03</strong> · wks_retail_group_03</summary>
+            <ul>
+              <li><a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Ouvrir le workspace et son Task flow</a></li>
+              <li>Eventstream : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/eventstreams/5ef0298d-4d52-4e6e-90a3-0c668b7bfca3?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailLiveEvents</a></li>
+              <li>Eventhouse : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/eventhouses/206b228c-e4f3-407b-b628-b45e6be8c901?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailEventhouse</a></li>
+              <li>Base KQL : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/databases/76045e13-edeb-4c81-8ebc-8e22fe101488?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailOperations</a></li>
+              <li>Lakehouse : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/lakehouses/bc2d3c98-7e7c-4b56-8148-4988212aea46?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReference</a></li>
+              <li>Dashboard temps réel : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/kustodashboards/328bae8a-3dd6-452e-91ff-d34c8aa87027?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Omnichannel Live</a></li>
+              <li>Modèle sémantique temps réel : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/datasets/cae13db9-b666-48a3-998e-e4975584dfb1?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live DirectQuery</a></li>
+              <li>Rapport Power BI temps réel : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/reports/49a4d216-fab7-4e92-a103-ed3a9e528975?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live — pilotage des ventes</a></li>
+              <li>Data Agent temps réel : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/aiskills/bb830687-62cf-4fac-ac00-2a97e742f497/stage/published?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live Analyst</a></li>
+              <li>Notebook de référence : <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/synapsenotebooks/f7e8608c-11fd-4478-92fe-076cf7bdb640?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReferenceLoad</a></li>
+            </ul>
+          </details>
+          <details>
+            <summary><strong>Groupe 04</strong> · wks_retail_group_04</summary>
+            <ul>
+              <li><a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Ouvrir le workspace et son Task flow</a></li>
+              <li>Eventstream : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/eventstreams/c9ba084d-9f60-4c3f-a1d4-5532b4b97d76?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailLiveEvents</a></li>
+              <li>Eventhouse : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/eventhouses/9c636367-ad9a-4997-8bf1-ff9913318582?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailEventhouse</a></li>
+              <li>Base KQL : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/databases/f167eb28-bba5-4285-8def-47c1df7314cc?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailOperations</a></li>
+              <li>Lakehouse : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/lakehouses/69e18bfa-5372-4da1-8663-d17b22ce56e4?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReference</a></li>
+              <li>Dashboard temps réel : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/kustodashboards/03b2a98d-4760-4fc8-a94d-811f50883bcf?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Omnichannel Live</a></li>
+              <li>Modèle sémantique temps réel : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/datasets/f7d0deeb-fdb8-42d3-acd0-991074252d09?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live DirectQuery</a></li>
+              <li>Rapport Power BI temps réel : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/reports/73f94354-09ed-4652-a741-839d56781001?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live — pilotage des ventes</a></li>
+              <li>Data Agent temps réel : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/aiskills/e625f1e8-6909-489a-8c25-50f3045439ec/stage/published?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live Analyst</a></li>
+              <li>Notebook de référence : <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/synapsenotebooks/b55a4379-fb10-4162-b427-0473cecf5967?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReferenceLoad</a></li>
+            </ul>
+          </details>
+          <details>
+            <summary><strong>Répétition organisateur</strong> · wks_retail_snowflake_test</summary>
+            <ul>
+              <li><a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Ouvrir le workspace et son Task flow</a></li>
+              <li>Eventstream : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/eventstreams/85a8d43e-eb85-4c77-9e6a-5d7fd9f4d2c9?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailLiveEvents</a></li>
+              <li>Eventhouse : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/eventhouses/49369611-b4e2-4ff8-8a66-f2f3628093ed?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailEventhouse</a></li>
+              <li>Base KQL : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/databases/6c08e898-9e86-4c36-a531-7709fd00cf33?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailOperations</a></li>
+              <li>Lakehouse : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/lakehouses/9f3b9a40-40a0-46a9-92a6-f36a099c46dc?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReference</a></li>
+              <li>Dashboard temps réel : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/kustodashboards/44c632d7-8fde-43ae-ae6a-9997df87c5e7?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Omnichannel Live</a></li>
+              <li>Modèle sémantique temps réel : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/datasets/ea036048-2ab3-4399-8090-1bb7f3020ad5?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live DirectQuery</a></li>
+              <li>Rapport Power BI temps réel : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/reports/8ba7ac25-c239-4f8a-a603-3c8dc26d0b22?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live — pilotage des ventes</a></li>
+              <li>Data Agent temps réel : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/aiskills/1fd52a93-1bb3-4cc6-96e9-1776096aa2e8/stage/published?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Live Analyst</a></li>
+              <li>Notebook de référence : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/synapsenotebooks/2a3c62ab-9ca7-4f92-86c5-8a9faed6d5c4?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">RetailReferenceLoad</a></li>
+            </ul>
+          </details>
+          <p>Snowflake : <a href="https://app.snowflake.com/" target="_blank" rel="noopener">ouvrir Snowsight</a>, puis sélectionner l’environnement du SE Snowflake. Le miroir et les raccourcis sont créés pendant l’exercice.</p>
+          <p>Les liens du rapport agrégé, de son modèle et des deux spécialistes du scénario 2 seront ajoutés après leur déploiement. Ils ne pointent pas vers les assets temps réel ci-dessus.</p>
           <ul>
             <li>Récupérez une fois les <strong>paramètres privés du groupe</strong> : liens du workspace Fabric, du Data Agent temps réel, de Snowsight, du rapport Power BI agrégé et du routeur Foundry ; groupe, rôle, warehouse, base et schéma Snowflake.</li>
             <li>Gardez à côté de l’article les trois valeurs <strong>TENANT_ID, WORKSPACE_ID, LAKEHOUSE_ID</strong> et le nom réservé au miroir. Le SE Snowflake utilise <strong>son environnement Snowflake préparé</strong> ; la connexion avec Fabric sera créée pendant le lab.</li>
@@ -422,32 +500,6 @@ SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
           <p>Cette sonde n’est pas une vente du scénario. Ce bonus ne présume pas que l’élément natif soit sélectionnable directement dans le Data Agent : le parcours principal utilise la source miroir, explicitement prise en charge.</p>
         </section>
 
-        <section id="depannage">
-          <h2>Dépannage et références</h2>
-          <span id="rti-snowflake-access"></span>
-          <div class="table-wrap"><table><thead><tr><th>Vous constatez…</th><th>Action</th></tr></thead><tbody>
-            <tr><td>Un lien ou un rapport ne s’ouvre pas.</td><td>Signalez-le à l’organisateur ; ne changez pas votre identité ou les permissions.</td></tr>
-            <tr><td>Une erreur <code>403</code> / <code>091003</code> bloque OneLake.</td><td>Demandez le contrôle de l’application et de ses droits sur la source KQL, pas seulement sur le Lakehouse.</td></tr>
-            <tr><td>La lecture est vide, ancienne ou différente entre les deux plateformes.</td><td>Faites vérifier la propagation, la période et le run. Ne concluez pas à zéro vente.</td></tr>
-            <tr><td>Le miroir ne passe pas à Running ou n’apparaît pas dans l’agent.</td><td>Vérifiez la réplication et l’endpoint SQL avec l’organisateur, puis les droits et Refresh dans l’agent. N’ajoutez pas de Lakehouse intermédiaire ni de tables Iceberg pour contourner.</td></tr>
-            <tr><td>Un agent ou l’hôte commun ne répond pas.</td><td>Gardez les preuves disponibles et signalez la limite ; ne créez pas un nouvel agent.</td></tr>
-            <tr><td>Fabric apparaît comme MCP générique dans Foundry.</td><td>Vérifiez projet et version. L’intégration attendue est <strong>Fabric IQ (OneLake Catalog)</strong> ; son transport interne MCP n’en fait pas un outil générique à configurer à la main.</td></tr>
-            <tr><td>L’agent Fabric ne retrouve pas les chiffres du rapport.</td><td>Vérifiez le modèle agrégé sélectionné, Lille et la journée ou le mois de référence. Les filtres du rapport ne sont pas transmis automatiquement à Foundry.</td></tr>
-            <tr><td>OAuth réussit, mais l’agent Snowflake ne lit pas les tickets.</td><td>Faites vérifier l’outil de détail et les droits sur ses vues. Un agent configuré uniquement sur les objectifs ou l’historique horaire ne peut pas retrouver les tickets.</td></tr>
-          </tbody></table></div>
-          <p>Pour le second scénario, l’organisateur valide les agrégats et le détail sur <strong>les mêmes journées, les mêmes runs et les mêmes versions</strong>, puis prépare la période de référence dans le rapport et le routeur. Les objectifs couvrent exactement la même durée ; toute période incomplète doit être signalée. Cette lecture importée est distincte du suivi temps réel de la première partie.</p>
-          <p>Le <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#cortex">guide de préparation Snowflake</a> couvre l’installation et Cortex ; sa <a href="https://marc-hadjeje.github.io/lab-snowflake/preparation-snowflake.html#foundry">section MCP / OAuth</a> décrit les paramètres organisateur. Les binômes utilisent les connexions déjà préparées.</p>
-          <ul>
-            <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00_connect_rti_onelake_TEMPLATE.sql">Script 00 : connexion de lecture Fabric → Snowflake</a>.</li>
-            <li><a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/00b_native_snowflake_onelake_TEMPLATE.sql">Script 00b : table native Snowflake → OneLake</a>.</li>
-            <li><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/query-onelake-from-snowflake">Microsoft Learn : interroger OneLake depuis Snowflake</a> — référence produit ; les commandes ci-dessus sont adaptées au kit et à la lecture seule.</li>
-            <li><a href="https://learn.microsoft.com/en-us/fabric/onelake/snowflake/create-snowflake-database-item">Microsoft Learn : intégration native Snowflake / OneLake</a> — configuration organisateur.</li>
-            <li><a href="https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-tutorial">Microsoft Learn : créer un miroir Snowflake</a> — dans ce lab, Mirror all data reste désactivé.</li>
-            <li><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-add-datasources">Sources SQL du Data Agent, dont les bases miroir Snowflake</a> ; <a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent">ajout, sélection et publication</a>.</li>
-            <li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/fabric-iq">Connecteur natif Fabric IQ dans Foundry</a> ; <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp">MCP Snowflake et gouvernance OAuth</a>.</li>
-          </ul>
-        </section>
-        <footer>Lecture et commandes disponibles hors ligne dans la copie autonome du tutoriel. Les liens vers les plateformes nécessitent les accès du groupe ; ce document ne certifie pas leur disponibilité.</footer>
       </article>
     </main>
   </div>
