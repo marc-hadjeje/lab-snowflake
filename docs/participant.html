@@ -65,7 +65,7 @@
           <h2>Prérequis</h2>
           <ul>
             <li>Récupérez une fois les <strong>paramètres privés du groupe</strong> : liens du workspace Fabric, du Data Agent temps réel, de Snowsight, du rapport Power BI agrégé et du routeur Foundry ; groupe, rôle, warehouse, base et schéma Snowflake.</li>
-            <li>Gardez à côté de l’article les trois valeurs <strong>TENANT_ID, WORKSPACE_ID, LAKEHOUSE_ID</strong>, le nom de la connexion Snowflake de mirroring partagée et le nom réservé au miroir.</li>
+            <li>Gardez à côté de l’article les trois valeurs <strong>TENANT_ID, WORKSPACE_ID, LAKEHOUSE_ID</strong> et le nom réservé au miroir. Le SE Snowflake utilise <strong>son environnement Snowflake préparé</strong> ; la connexion avec Fabric sera créée pendant le lab.</li>
             <li>Le droit de créer la base miroir dans le workspace du groupe et de modifier/publier son Data Agent, attribué avant le lab.</li>
             <li>Pour le second scénario, l’organisateur doit préparer le <strong>rapport Power BI à deux pages</strong> et son <strong>modèle sémantique agrégé</strong>. Les binômes les consultent et les filtrent, sans les créer ni les modifier.</li>
             <li>Le <strong>routeur Foundry et ses deux spécialistes</strong> doivent être configurés et testés avant l’atelier : l’agent Fabric sur le modèle agrégé, l’agent Snowflake sur les transactions détaillées. Leurs connexions et les accès sont préparés par les organisateurs.</li>
@@ -93,7 +93,7 @@
               </figure>
             </li>
             <li>Ouvrez l’<strong>Eventhouse du groupe → RetailOperations → Tables</strong>, puis prévisualisez <strong>RetailEvents</strong>, <strong>RetailCatalog</strong> et <strong>RetailStock</strong> : vous retrouvez les événements, les produits et les stocks à lire ensuite depuis Snowflake.</li>
-            <li>Ouvrez <strong>RetailReference → Tables → snowflake_live</strong> : les raccourcis <strong>RetailEvents</strong>, <strong>RetailCatalog</strong> et <strong>RetailStock</strong> seront le point d’entrée de Snowflake dans OneLake.</li>
+            <li>Repérez le Lakehouse <strong>RetailReference</strong> et son dossier <strong>Tables</strong>. Vous y <a href="#create-onelake-shortcuts">créerez les trois raccourcis OneLake pendant l’exercice</a> ; ils ne sont pas un prérequis à fournir déjà créés.</li>
             <li>Ouvrez le dashboard RTI <strong>Retail Omnichannel Live</strong> depuis la fiche et sélectionnez <strong>Lille</strong> : les graphiques situent les ventes et leur période avant la comparaison.
               <figure class="screenshot">
                 <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-rti-dashboard.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-rti-dashboard.png" alt="Capture réelle du dashboard Retail Omnichannel Live : période Last 30 minutes, indicateurs, courbes des ventes et carte des magasins." width="2000" height="1250" loading="lazy" decoding="async"></a>
@@ -127,7 +127,10 @@
           <ol>
             <li>Revenez au <strong>workspace Fabric du groupe</strong>. Sélectionnez <strong>Create</strong>, puis <strong>Mirrored Snowflake</strong>.</li>
             <li>Saisissez le nom réservé sur la fiche, par exemple <code>RetailSnowflake_G01</code>, puis sélectionnez <strong>Create</strong>.</li>
-            <li>Choisissez la <strong>connexion Snowflake de mirroring</strong> indiquée sur la fiche, puis la base du kit, par exemple <code>RETAIL_CROSS_LAB_KIT_V2</code>.</li>
+            <li>Le <strong>SE Snowflake</strong> sélectionne <strong>Snowflake → New connection</strong> (ou <strong>Create new connection</strong>) pour raccorder <strong>son environnement Snowflake</strong> à Fabric. Il ne faut pas sélectionner une connexion de démonstration de l’organisateur.</li>
+            <li>Renseignez le <strong>Server</strong> du compte Snowflake, en minuscules et sans <code>https://</code>, le <strong>Warehouse</strong> existant et un <strong>Connection name</strong> propre au groupe. Le warehouse est le compute, pas la base de données ; conservez sa casse exacte.</li>
+            <li>Choisissez l’<strong>Authentication kind</strong> autorisé dans cet environnement : <strong>Snowflake</strong>, <strong>Microsoft Entra ID</strong> ou <strong>Key Pair</strong>. Le SE Snowflake effectue la connexion avec ses accès prévus pour le lab, uniquement dans le formulaire sécurisé Fabric. Ne copiez aucun mot de passe ni clé dans ce guide ou dans le chat.</li>
+            <li>Validez la nouvelle connexion, puis sélectionnez la <strong>base du kit préparée dans cet environnement</strong>, par exemple <code>RETAIL_CROSS_LAB_KIT_V2</code>.</li>
             <li>Dans <strong>Choose data</strong>, dépliez <strong>Tables</strong> et cochez uniquement <strong>KIT.SALES_TARGET_RATE</strong> et <strong>KIT.DIM_PRODUCT</strong>. Laissez <strong>Automatically mirror future tables</strong> décoché. Selon la version, cet écran s’appelle <strong>Configure mirroring</strong> : désactivez alors <strong>Mirror all data</strong> avant la sélection.</li>
             <li>Sélectionnez <strong>Connect</strong>, confirmez le nom du miroir, puis <strong>Create mirrored database</strong>.</li>
           </ol>
@@ -135,7 +138,7 @@
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" alt="Sélection réelle du miroir : seules KIT.DIM_PRODUCT et KIT.SALES_TARGET_RATE sont cochées ; Automatically mirror future tables reste décoché." width="1360" height="880" loading="lazy" decoding="async"></a>
             <figcaption>Sélection vérifiée dans <strong>Configure replication → Choose data</strong> sur le miroir personnel de répétition. À la création, gardez le même périmètre : deux tables natives, pas toutes les tables. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowflake-mirror-selection.png" target="_blank" rel="noopener">Agrandir la capture</a>.</figcaption>
           </figure>
-          <p class="result"><strong>Résultat attendu :</strong> la base miroir est créée et la réplication des deux tables démarre. Si la connexion fournie est absente ou refusée, appelez l’organisateur ; ne créez pas de nouveaux identifiants.</p>
+          <p class="result"><strong>Résultat attendu :</strong> vous avez créé pendant le lab la connexion au compte Snowflake du SE et la base miroir ; la réplication des deux tables démarre. Il est normal qu’aucune connexion Snowflake ne soit disponible avant cet exercice. En cas de refus, vérifiez avec les SE le compte, le mode d’authentification et les droits, sans créer de nouveaux comptes.</p>
 
           <h4>Vérifier la réplication</h4>
           <ol>
@@ -222,6 +225,15 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
           <h2>2. Snowflake : lire les ventes Fabric <span class="meta">· 25 min</span></h2>
           <p class="note"><strong>Passons maintenant dans Snowflake pour lire les ventes temps réel de Fabric, sans recopier les tables.</strong> Les données restent dans OneLake ; Snowflake les interroge sur place.</p>
           <p><strong>Aux commandes : SE Snowflake.</strong> Vous allez créer le catalogue, le volume de lecture et les trois tables qui donnent accès aux données Fabric. Les raccourcis OneLake vus en partie 1 existent déjà.</p>
+          <h3 id="create-onelake-shortcuts">Créer les trois raccourcis OneLake dans Fabric</h3>
+          <ol>
+            <li>Le <strong>SE Microsoft</strong> ouvre le Lakehouse <strong>RetailReference</strong> du groupe. Sous <strong>Tables</strong>, créez le schéma <strong>snowflake_live</strong> s’il n’existe pas.</li>
+            <li>Dans ce schéma, ouvrez le menu puis <strong>New shortcut</strong> ou <strong>New table shortcut</strong>. Sous <strong>Internal sources</strong>, choisissez <strong>Microsoft OneLake</strong>.</li>
+            <li>Sélectionnez la base KQL <strong>RetailOperations du workspace du groupe</strong>, puis <strong>Next</strong>. Conservez la méthode de connexion <strong>Pass-through</strong>. Dans <strong>Tables</strong>, cochez <strong>RetailEvents</strong>, <strong>RetailCatalog</strong> et <strong>RetailStock</strong>.</li>
+            <li>Sélectionnez <strong>Next</strong>, vérifiez les noms et la destination <strong>Tables/snowflake_live</strong>, puis <strong>Create</strong>. Les trois raccourcis doivent apparaître sous ce schéma, sans copier les tables source.</li>
+          </ol>
+          <p class="note">Si ces raccourcis existent déjà dans un espace de répétition, ne les écrasez pas et ne les supprimez pas sans l’organisateur. Leur présence ne valide pas l’exercice de création. Le compte Snowflake du SE sera raccordé à ces chemins dans les étapes suivantes.</p>
+
           <h3>Lire les données OneLake</h3>
           <ol>
             <li>Ouvrez le lien <strong>Snowsight</strong> de la fiche, puis <strong>Workspaces → My Workspace → + Add new → SQL file</strong> ; selon la version, Workspaces est sous <strong>Projects</strong>. Nommez le fichier <strong>lecture_fabric.sql</strong>, puis validez avec <strong>Entrée</strong>. Sélectionnez le <strong>rôle du groupe</strong> et le <strong>warehouse</strong> du lab dans l’éditeur.</li>
