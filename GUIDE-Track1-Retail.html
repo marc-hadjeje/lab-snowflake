@@ -50,6 +50,7 @@
           <li><a href="#restitution">Comparer et restituer</a></li>
         </ol>
         <p><a href="#snowflake-onelake-native">Bonus : écriture native dans OneLake</a></p>
+        <p><a href="#copilot365">Extension : Microsoft 365 Copilot</a></p>
       </nav>
     </aside>
     <main id="tutoriel">
@@ -405,6 +406,37 @@ LIMIT 5;</code></pre></div>
           </ol>
           <p class="result"><strong>Le message à retenir :</strong> Power BI montre, Fabric mesure, Snowflake détaille, l’Agent Orchestrateur coordonne. Les tickets permettent d’examiner les faits ; ils ne démontrent pas à eux seuls la cause d’un écart.</p>
           <p class="note">Si une approbation d’outil est demandée, contrôlez <strong>LIL, SKU001/SKU004, les mêmes bornes UTC et le même run/version</strong> avant d’approuver. Les totaux de journée doivent conserver ces deux SKU, pas couvrir tout le magasin. Pour une reconnexion, utilisez uniquement le consentement officiel et l’identité de la fiche. Si une source manque ou si les chiffres ne concordent pas, signalez la limite à l’organisateur au lieu de conclure.</p>
+        </section>
+
+        <section id="copilot365">
+          <h2>Extension — Ouvrir l’agent Foundry dans Microsoft 365 Copilot</h2>
+          <p><strong>Facultatif, hors des 90 minutes.</strong> Le même <code>retail-aggregate-detail-router</code> est publié dans Microsoft 365 : Copilot est une nouvelle interface, pas un troisième agent de données. Le routeur reste dans Foundry, Fabric fournit les agrégats et Snowflake les tickets.</p>
+          <p class="note"><strong>Accès actuellement limité à l’organisateur.</strong> L’approbation administrateur ne donne pas accès à tous les participants. L’organisateur doit d’abord valider l’audience du catalogue, les droits d’invocation Foundry, les sources et les consentements de chaque identité. Un lien partagé ne donne aucun de ces droits.</p>
+          <ol>
+            <li>Avec le <strong>compte organisateur du tenant du lab</strong>, ouvrez <a href="https://copilot.cloud.microsoft/chat/agent/T_1d13a86e-34b5-bc29-eab7-93746c177a47.b1e18311-8ef6-4f52-8b2d-541d76a668a7" target="_blank" rel="noopener"><strong>retail-aggregate-detail-router dans Copilot</strong></a>. Le <a href="https://m365.cloud.microsoft/chat/?titleId=T_1d13a86e-34b5-bc29-eab7-93746c177a47" target="_blank" rel="noopener">lien de partage du catalogue</a> peut ouvrir l’accueil général selon l’interface ; dans ce cas, sélectionnez explicitement l’agent dans <strong>Agents</strong>.</li>
+            <li>Si l’agent n’est pas encore ajouté : <strong>Agents → More agents &amp; plugins → Built by your org → retail-aggregate-detail-router → Add</strong>. L’interface testée appelle désormais le catalogue <strong>Plugins</strong> ; les agents ajoutés apparaissent dans <strong>Added</strong> et le menu <strong>Agents</strong>.</li>
+            <li>Vérifiez que la zone de saisie affiche <strong>Message retail-aggregate-detail-router</strong>, et non <strong>Message Copilot</strong>. Ouvrez <strong>New chat</strong> avec cet agent et envoyez cette question, qui précise la limite globale de l’échantillon :
+              <div class="codeblock"><div class="codebar"><span>Message · Copilot, de l’agrégé au détail</span><button class="copy" type="button" data-copy="copilot-prompt">Copier</button></div><pre id="copilot-prompt">Pour Lille Centre (LIL), le 2 décembre 2026 UTC, identifie avec Fabric les deux produits les plus en retard sur leur objectif, puis retrouve dans Snowflake cinq tickets distincts correspondants avec leurs lignes produits, quantités, CA TTC et remises en euros. Compare les totaux de journée des deux sources, pas les seuls tickets de l’échantillon. Conserve le run 064baae5-ab06-450c-a905-9fcbcbd2d880 et la version 1. Cite les deux sources et précise la période. Pour l’échantillon, applique une limite globale : exactement cinq tickets distincts au total pour les deux SKU réunis, et non cinq par SKU, avec au moins un ticket de chaque SKU. Si l’outil retourne davantage de lignes, ne présente que ces cinq tickets, sans modifier les totaux de journée.</pre></div>
+            </li>
+            <li>Au premier usage, la carte <strong>User Sign-in / Open sign-in link</strong> peut demander la connexion Foundry. Sélectionnez uniquement l’identité du lab dans la fenêtre Microsoft officielle. Après <strong>Foundry login complete</strong>, ouvrez une nouvelle conversation avec l’agent et renvoyez la question si elle n’a pas repris.</li>
+            <li>Approuvez uniquement les spécialistes attendus : <code>fabric_aggregates / DataAgent_Retail_Aggregate_Analyst</code>, puis <code>snowflake_tickets / retail-ticket-detail</code>. La carte Copilot peut n’afficher que le nom de l’outil, sans ses arguments : gardez la question bornée à LIL, au 02/12/2026 UTC, au run indiqué et à v1 ; contrôlez ces filtres dans les résultats. Si une reconnexion Snowflake est demandée, utilisez son consentement officiel avec l’identité prévue.</li>
+            <li>La réussite attendue est la même que dans Foundry : <strong>SKU001 et SKU004, cinq tickets distincts, puis les totaux de journée conformes aux deux sources</strong>. Les quantités sont 6 521 et 6 340 ; les CA TTC, 351 547,11 € et 398 849,40 €. Une connexion réussie ou une carte d’approbation ne prouve pas ce rapprochement.</li>
+          </ol>
+          <figure class="screenshot">
+            <img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-fabric-approval.png" alt="Carte native Copilot demandant l’approbation de fabric_aggregates / DataAgent_Retail_Aggregate_Analyst." width="961" height="349" loading="lazy" decoding="async">
+            <img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-snowflake-approval.png" alt="Carte native Copilot demandant ensuite l’approbation de snowflake_tickets / retail-ticket-detail." width="960" height="349" loading="lazy" decoding="async">
+            <figcaption>Les deux cartes réellement reçues dans Copilot, dans l’ordre Fabric puis Snowflake. Approuver une seule fois chaque appel ; les cartes historiques peuvent rester visibles. Le message intermédiaire « No text was streamed » a précédé ces appels : ce n’est pas encore la réponse métier, et il ne faut pas renvoyer la question pendant leur exécution.</figcaption>
+          </figure>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-copilot-result.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-copilot-result.png" alt="Extrait réel de la réponse Copilot : SKU001 et SKU004, quantités 6 521 et 6 340, objectifs, écarts, taux d’atteinte et CA TTC conformes au rapport Fabric." width="769" height="300" loading="lazy" decoding="async"></a>
+            <figcaption>Extrait des agrégats de la réponse Copilot réelle, pas du Playground Foundry. La même conversation a fourni cinq tickets distincts et les totaux de journée concordants.</figcaption>
+          </figure>
+          <figure class="screenshot">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-copilot-tickets.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-copilot-tickets.png" alt="Partie gauche du tableau réel Copilot : cinq identifiants de tickets distincts, chacun décliné en deux lignes SKU001 et SKU004 avec event_id, line_index, quantités et CA TTC." width="769" height="870" loading="lazy" decoding="async"></a>
+            <figcaption><strong>Cinq tickets, dix lignes :</strong> plusieurs produits d’un même ticket ne sont pas plusieurs tickets. La capture montre la partie gauche du tableau natif ; dans Copilot, faire défiler horizontalement pour lire les remises et les horodatages. Les dix lignes, leurs clés, montants, remises et heures ont été rapprochées de Snowflake.</figcaption>
+          </figure>
+          <p class="result"><strong>À conserver :</strong> la réponse réellement obtenue et les deux contributions. Si le canal reste sans résultat après une approbation, signalez-le et revenez au <a href="#foundry">parcours Foundry validé</a> ; ne présentez pas la preuve Foundry comme une réussite Copilot.</p>
+          <p>La publication, son approbation et le périmètre de recette sont détaillés dans la <a href="preparation-snowflake.html#copilot365">préparation Microsoft 365 de l’organisateur</a>.</p>
         </section>
 
         <section id="restitution">
