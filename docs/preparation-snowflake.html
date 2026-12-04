@@ -191,7 +191,15 @@ retail-cortex-reference</pre>
   </section>
   <section id="copilot365">
     <h2>8. Publier l’agent Foundry dans Microsoft 365 Copilot</h2>
-    <p><strong>Organisateur et administrateur Microsoft 365, avant l’extension.</strong> L’agent du lab a été approuvé dans le catalogue et ajouté dans Copilot avec le compte organisateur. Conserver cette publication existante : il n’est pas nécessaire de recréer un agent, un bot ou un paquet à chaque répétition.</p>
+    <p><strong>Trois étapes : publier → autoriser → utiliser.</strong> L’agent du lab est déjà publié et autorisé ; ne pas recréer sa publication.</p>
+    <ol>
+      <li><strong>Dans Foundry :</strong> ouvrir l’agent, puis <strong>Publish → Teams and Microsoft Copilot → People in your organization</strong> pour envoyer la demande à l’administrateur.</li>
+      <li><strong>Côté administrateur Microsoft 365 :</strong> ouvrir <a href="https://admin.cloud.microsoft/?#/agents/all/requested" target="_blank" rel="noopener">Agents → All agents → Requests</a>, sélectionner l’agent, puis <strong>Publish to store</strong>, choisir les utilisateurs autorisés et confirmer.</li>
+      <li><strong>Dans Copilot :</strong> ouvrir l’agent et poser une question combinant les indicateurs Fabric et les tickets Snowflake.</li>
+    </ol>
+    <p><a href="participant.html#copilot365"><strong>Voir les trois étapes en captures et les exemples de questions →</strong></a></p>
+    <details>
+    <summary>Détails techniques et périmètre de validation</summary>
     <h3>A. Préparer la publication dans Foundry</h3>
     <ol>
       <li>Ouvrir le <a href="participant.html#foundry">routeur Foundry du scénario 2</a>. Dans <strong>Details → Agent configuration → Active version</strong>, vérifier la version testée <strong>7</strong>, plutôt que <strong>Always use latest</strong>. Le point de terminaison stable dessert cette version.</li>
@@ -224,6 +232,7 @@ retail-cortex-reference</pre>
     </tbody></table></div>
     <p class="note warning"><strong>Avant d’ouvrir aux binômes :</strong> autoriser explicitement les seules identités prévues, recetter leurs droits et consentements, puis mesurer la charge simultanée. Le libellé « Free to add and use » du catalogue ne rend pas gratuits les modèles Foundry, Cortex ou les autres ressources consommées.</p>
     <p class="meta">Procédures produit : <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot" target="_blank" rel="noopener">publication Foundry vers Microsoft 365</a> et <a href="https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-requests" target="_blank" rel="noopener">validation des demandes d’agents</a>. Ne jamais mettre de secret, de jeton ou de lien OAuth temporaire dans la fiche distribuée.</p>
+    </details>
   </section>
   <p style="margin-top:32px"><a href="participant.html"><strong>Ouvrir le tutoriel participant · 90 minutes →</strong></a></p>
 </main>
