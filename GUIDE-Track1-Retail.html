@@ -47,10 +47,9 @@
           <li><a href="#rti-snowflake-lab">Scénario 1 (suite) : lire les ventes Fabric dans Snowflake</a></li>
           <li><a href="#agents">Scénario 2 : passer des agrégats aux tickets</a></li>
           <li><a href="#foundry">Scénario 2 (suite) : Agent Orchestrateur</a></li>
+          <li><a href="#copilot365">Scénario 2 (suite) : Microsoft 365 Copilot</a></li>
           <li><a href="#restitution">Comparer et restituer</a></li>
         </ol>
-        <p><a href="#snowflake-onelake-native">Bonus : écriture native dans OneLake</a></p>
-        <p><a href="#copilot365">Extension : Microsoft 365 Copilot</a></p>
       </nav>
     </aside>
     <main id="tutoriel">
@@ -325,21 +324,21 @@ LIMIT 5;</code></pre></div>
 
         <section id="agents">
           <h2>Scénario 2 — Passer des agrégats aux tickets <span class="meta">· 10 min</span></h2>
-          <p class="meta"><strong>Rapport et spécialistes déployés.</strong> Les captures ci-dessous proviennent du vrai rapport publié. Le modèle agrégé et les deux spécialistes ont été interrogés avec l’identité organisateur ; la recette de connexion des binômes reste distincte.</p>
+          <p class="meta">Les captures proviennent de la recette organisateur. Pendant l’atelier, utilisez les ressources de votre groupe G01–G04.</p>
           <p><strong>Second scénario : du pilotage au ticket de caisse.</strong> Vous avez montré que les plateformes peuvent lire les mêmes données. Vous allez maintenant utiliser deux niveaux de lecture : les indicateurs agrégés dans Fabric et les transactions détaillées accessibles dans Snowflake.</p>
           <p class="note"><strong>Préparation avant l’atelier :</strong> l’organisateur crée et teste le rapport, le modèle sémantique et les agents de ce scénario. <strong>Les binômes ne créent pas les rapports : ils les lisent et les filtrent.</strong></p>
-          <p class="note"><strong>Environnement du scénario 2 :</strong> les liens ci-dessous ouvrent le workspace isolé partagé <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">wks_retail_snowflake_test</a>, et non les workspaces G01–G04 du scénario 1. L’organisateur doit valider l’accès du binôme avant l’exercice ; un lien seul ne donne aucun droit.</p>
-          <p>Assets préparés : <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/datasets/f47ad6aa-f648-4f9f-9003-eead6719e990?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">modèle Retail - Agregats journaliers</a> · <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/aiskills/fc349571-6cea-463c-9039-3c801e281358?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Fabric Data Agent Retail Aggregate Analyst</a>.</p>
+          <p class="note" id="scenario-two-resources"><strong>Workspace du groupe :</strong> <a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G01</a> · <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G02</a> · <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G03</a> · <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G04</a>. Restez dans votre groupe, pas dans le workspace de test.</p>
+          <p>Ressources de ce scénario : rapport <strong>Retail - Pilotage agrege</strong>, modèle <strong>Retail - Agregats journaliers</strong> et agent Fabric <strong>Retail Aggregate Analyst</strong>. L’organisateur valide leur accès avant l’atelier.</p>
           <h3>Repérer les écarts dans le rapport préparé</h3>
           <ol>
-            <li>Ouvrez le <a href="https://app.powerbi.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/reports/10d2f7fc-ebb8-4ff8-a678-f88f033d283e?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener"><strong>Rapport Power BI — Pilotage agrégé</strong></a>. Ce rapport est distinct du rapport temps réel visité en partie 1.</li>
-            <li>Sur la <a href="https://app.powerbi.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/reports/10d2f7fc-ebb8-4ff8-a678-f88f033d283e/00e1393d33310858c0ae?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener"><strong>première page, consacrée aux magasins</strong></a>, lisez les quantités vendues, les objectifs, les écarts, le taux d’atteinte et le CA TTC. Comparez Lille aux autres magasins.
+            <li>Dans le <a href="#scenario-two-resources">workspace de votre groupe</a>, ouvrez le <strong>rapport Power BI — Retail - Pilotage agrege</strong>. Ce rapport est distinct du rapport temps réel visité en partie 1.</li>
+            <li>Sur la <strong>première page, consacrée aux magasins</strong>, lisez les quantités vendues, les objectifs, les écarts, le taux d’atteinte et le CA TTC. Comparez Lille aux autres magasins.
               <figure class="screenshot">
                 <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-aggregate-magasins.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-aggregate-magasins.png" alt="Vrai rapport agrégé publié : quatre magasins, 937 778 unités vendues, objectif 1 160 016,0 unités, écart moins 222 238,0 et CA TTC de 30 460 354,38 euros." width="2304" height="1400" loading="lazy" decoding="async"></a>
                 <figcaption>Capture réelle de la page magasins. Pour Lille : 140 464 unités vendues, objectif 226 608,0 et CA TTC de 3 496 962,24 €. Les objectifs gris et les ventes vertes portent sur les mêmes jours UTC. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-aggregate-magasins.png" target="_blank" rel="noopener">Agrandir</a>.</figcaption>
               </figure>
             </li>
-            <li>Sur la <a href="https://app.powerbi.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/reports/10d2f7fc-ebb8-4ff8-a678-f88f033d283e/de24494a8b5399e55bd1?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener"><strong>deuxième page, consacrée aux produits</strong></a>, sélectionnez <strong>Lille Centre</strong>. Repérez les deux produits les plus en retard sur leur objectif et relevez leurs SKU, quantités, objectifs et écarts.
+            <li>Sur la <strong>deuxième page, consacrée aux produits</strong>, sélectionnez <strong>Lille Centre</strong>. Repérez les deux produits les plus en retard sur leur objectif et relevez leurs SKU, quantités, objectifs et écarts.
               <figure class="screenshot">
                 <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-aggregate-produits.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-aggregate-produits.png" alt="Vraie page produits à Lille : les six SKU sont visibles ; Casque audio SKU001 et Sac week-end SKU004 présentent les deux écarts les plus négatifs." width="2304" height="1400" loading="lazy" decoding="async"></a>
                 <figcaption>Capture réelle de la page produits, filtrée sur Lille Centre et le 02/12/2026. Le tableau précise les objectifs et écarts ; il ne contient aucun ticket. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-aggregate-produits.png" target="_blank" rel="noopener">Agrandir</a>.</figcaption>
@@ -369,8 +368,9 @@ LIMIT 5;</code></pre></div>
             <tr><td><strong>Snowflake — Détail</strong></td><td>Transactions détaillées accessibles dans Snowflake</td><td>Tickets identifiables, lignes produits, heures et remises appliquées.</td></tr>
           </tbody></table></div>
           <p>L’agent Fabric de ce second scénario est dédié au modèle agrégé : <strong>ce n’est pas le Data Agent temps réel utilisé en partie 1</strong>. Les indicateurs restent calculés dans le modèle sémantique ; l’Agent Orchestrateur coordonne les appels aux deux agents, sans interroger directement leurs données ni redéfinir les KPI.</p>
-          <p>Ouvrez le <a href="https://ai.azure.com/nextgen/r/saNOtVbcQNSHXpkxG4mOqg,rg-crosslab-foundry-swc,,foundry-crosslab-391369-swc,proj-crosslab-test/build/agents/retail-aggregate-detail-router/build?tid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener"><strong>routeur Foundry retail-aggregate-detail-router</strong></a>, puis son <strong>Playground</strong> et une <strong>New chat</strong>. Il est séparé du routeur du scénario 1. Les connexions aux deux spécialistes sont préparées ; vous n’avez pas à créer les agents ni à ajouter leurs outils.</p>
-          <p>Le spécialiste Fabric est <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/aiskills/fc349571-6cea-463c-9039-3c801e281358?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail Aggregate Analyst</a>. Dans <a href="https://app.snowflake.com/nfhtxdc/gg96899/#/homepage" target="_blank" rel="noopener">Snowsight du lab</a>, le spécialiste de détail est <code>RETAIL_CROSS_LAB_KIT_V2.SCENARIO_TWO.RETAIL_TICKET_ANALYST</code>, sur la semantic view <code>RETAIL_TICKETS_DETAIL</code>. Son <a href="https://nfhtxdc-gg96899.snowflakecomputing.com/api/v2/databases/RETAIL_CROSS_LAB_KIT_V2/schemas/SCENARIO_TWO/mcp-servers/RETAIL_TICKET_MCP" target="_blank" rel="noopener">endpoint MCP de tickets</a> est appelé par Foundry avec OAuth ; ce lien technique n’est pas une page de conversation publique.</p>
+          <p>Ouvrez l’<strong>agent orchestrateur Foundry du scénario 2 de votre groupe</strong> avec le lien remis par l’organisateur, puis son <strong>Playground → New chat</strong>. Il est séparé du routeur du scénario 1. Les organisateurs raccordent les deux spécialistes avant l’atelier ; vous n’avez pas à créer les agents ni à ajouter leurs outils.</p>
+          <p>Le spécialiste Fabric est <strong>Retail Aggregate Analyst</strong> dans votre workspace. Le spécialiste de tickets est <strong>préparé et testé en amont par le SE Snowflake responsable du lab</strong>, puis raccordé à Foundry par le SE Microsoft. La <a href="preparation-snowflake.html#snowflake-ticket-agent">préparation et le code sont dans le guide SE Snowflake</a>.</p>
+          <p class="note"><strong>Avant d’ouvrir l’exercice :</strong> l’organisateur doit avoir reçu l’endpoint de tickets du SE Snowflake et validé les deux connexions. Les captures de référence ne prouvent pas ce raccordement pour votre groupe.</p>
           <p class="note"><strong>Même période de référence :</strong> l’Agent Orchestrateur utilise la journée ou le mois indiqué dans la fiche et dans le rapport. Foundry ne reçoit pas automatiquement vos changements de filtres Power BI. Pour cet exercice, gardez la période de référence et vérifiez ses bornes UTC dans les réponses. Les tickets Snowflake doivent appartenir à cette même période.</p>
 
           <h3>1. Une question agrégée : Fabric répond</h3>
@@ -409,11 +409,11 @@ LIMIT 5;</code></pre></div>
         </section>
 
         <section id="copilot365">
-          <h2>Extension — De Foundry à Microsoft 365 Copilot</h2>
+          <h2>Scénario 2 (suite) — De Foundry à Microsoft 365 Copilot</h2>
           <p><strong>Publier dans Foundry → faire autoriser par l’administrateur → utiliser dans Copilot.</strong> Le même agent orchestre Fabric pour les indicateurs et Snowflake pour les tickets.</p>
 
           <h3>1. Publier depuis Foundry</h3>
-          <p><strong>Organisateur.</strong> Ouvrez <a href="https://ai.azure.com/nextgen/r/saNOtVbcQNSHXpkxG4mOqg,rg-crosslab-foundry-swc,,foundry-crosslab-391369-swc,proj-crosslab-test/build/agents/retail-aggregate-detail-router/build?tid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">l’agent dans Foundry</a>, puis <strong>Publish → Teams and Microsoft Copilot</strong>. Choisissez <strong>People in your organization</strong> pour envoyer la demande à l’administrateur.</p>
+          <p><strong>Organisateur.</strong> Une fois les deux spécialistes raccordés, ouvrez l’agent du groupe dans Foundry, puis <strong>Publish → Teams and Microsoft Copilot</strong>. Choisissez <strong>People in your organization</strong> pour envoyer la demande à l’administrateur.</p>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-foundry-publish.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-foundry-publish.png" alt="Agent réel dans Microsoft Foundry : bouton Publish en haut à droite et connexions Snowflake et Fabric IQ à gauche." width="1440" height="650" loading="lazy" decoding="async"></a>
             <figcaption>Foundry : un agent, deux spécialistes. Le bouton <strong>Publish</strong> est en haut à droite. Cliquez sur la capture pour l’agrandir.</figcaption>
@@ -423,11 +423,11 @@ LIMIT 5;</code></pre></div>
           <p><strong>Administrateur Microsoft 365.</strong> Dans <a href="https://admin.cloud.microsoft/?#/agents/all/requested" target="_blank" rel="noopener">Agents → All agents → Requests</a>, ouvrez <code>retail-aggregate-detail-router</code>, puis <strong>Publish to store</strong>. Sélectionnez les utilisateurs autorisés et confirmez avec <strong>Publish</strong>.</p>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-admin-approved.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-admin-approved.png" alt="Confirmation réelle de publication de l’agent par l’administrateur Microsoft 365 pour le compte organisateur." width="1440" height="630" loading="lazy" decoding="async"></a>
-            <figcaption>Confirmation administrateur obtenue pour le lab. Inutile de republier l’agent déjà autorisé.</figcaption>
+            <figcaption>Confirmation obtenue pour la publication organisateur de référence. L’administrateur doit autoriser la publication destinée à votre groupe.</figcaption>
           </figure>
 
           <h3>3. Poser une question dans Copilot</h3>
-          <p><strong>Utilisateur autorisé.</strong> <a href="https://copilot.cloud.microsoft/chat/agent/T_1d13a86e-34b5-bc29-eab7-93746c177a47.b1e18311-8ef6-4f52-8b2d-541d76a668a7" target="_blank" rel="noopener"><strong>Ouvrez l’agent dans Microsoft 365 Copilot</strong></a> et ajoutez-le si demandé. Au premier usage, connectez-vous avec le compte du lab, puis approuvez les appels à Fabric et Snowflake.</p>
+          <p><strong>Utilisateur autorisé.</strong> Ouvrez l’agent dans Microsoft 365 Copilot avec <strong>le lien remis pour votre groupe</strong> et ajoutez-le si demandé. Au premier usage, connectez-vous avec le compte du lab, puis approuvez les appels à Fabric et Snowflake.</p>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-conversation.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-conversation.png" alt="Interface réelle Microsoft 365 Copilot avec l’agent retail-aggregate-detail-router : agrégats Fabric pour SKU001 et SKU004, puis début des tickets détaillés Snowflake dans la même réponse." width="1280" height="900" loading="lazy" decoding="async"></a>
             <figcaption><strong>La réponse dans Copilot :</strong> les indicateurs Fabric, puis les tickets Snowflake. Capture réelle, à cliquer pour agrandir.</figcaption>
@@ -440,6 +440,7 @@ LIMIT 5;</code></pre></div>
 
           <details>
             <summary>Voir les appels réels et la question complète utilisée pour la capture</summary>
+            <p><a href="https://copilot.cloud.microsoft/chat/agent/T_1d13a86e-34b5-bc29-eab7-93746c177a47.b1e18311-8ef6-4f52-8b2d-541d76a668a7" target="_blank" rel="noopener">Publication organisateur de référence</a> : ce n’est pas le lien Copilot de votre groupe.</p>
             <figure class="screenshot">
               <img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-fabric-approval.png" alt="Appel réel à l’agent Fabric dans Copilot." width="961" height="349" loading="lazy" decoding="async">
               <img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-snowflake-approval.png" alt="Appel réel à l’agent Snowflake dans la même conversation Copilot." width="960" height="349" loading="lazy" decoding="async">
@@ -448,7 +449,7 @@ LIMIT 5;</code></pre></div>
             <div class="codeblock"><div class="codebar"><span>Question de recette · Capture ci-dessus</span><button class="copy" type="button" data-copy="copilot-prompt">Copier</button></div><pre id="copilot-prompt">Pour Lille Centre (LIL), le 2 décembre 2026 UTC, identifie avec Fabric les deux produits les plus en retard sur leur objectif, puis retrouve dans Snowflake cinq tickets distincts correspondants avec leurs lignes produits, quantités, CA TTC et remises en euros. Compare les totaux de journée des deux sources, pas les seuls tickets de l’échantillon. Conserve le run 064baae5-ab06-450c-a905-9fcbcbd2d880 et la version 1. Cite les deux sources et précise la période. Pour l’échantillon, applique une limite globale : exactement cinq tickets distincts au total pour les deux SKU réunis, et non cinq par SKU, avec au moins un ticket de chaque SKU. Si l’outil retourne davantage de lignes, ne présente que ces cinq tickets, sans modifier les totaux de journée.</pre></div>
             <p>Cette conversation a fourni cinq tickets distincts, dix lignes de vente et des totaux journaliers concordants. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-copilot-tickets.png" target="_blank" rel="noopener">Voir l’extrait des cinq tickets</a> ; les colonnes de droite se consultent par défilement horizontal dans Copilot.</p>
           </details>
-          <p class="meta">Extension facultative, hors des 90 minutes. Testée avec le compte organisateur ; accès participants à préparer. <a href="preparation-snowflake.html#copilot365">Détails organisateur</a>.</p>
+          <p class="meta">Parcours testé avec le compte organisateur ; accès participants à préparer. <a href="preparation-snowflake.html#copilot365">Détails organisateur</a>.</p>
         </section>
 
         <section id="restitution">
@@ -460,35 +461,6 @@ LIMIT 5;</code></pre></div>
             <li>Présentez en croisé : <strong>le SE Snowflake présente Fabric ; le SE Microsoft présente Snowflake</strong>.</li>
           </ol>
           <p class="result"><strong>À remettre :</strong> une lecture croisée des données, la comparaison rapport Power BI / agent Fabric, les tickets Snowflake et la trace Foundry du passage de l’agrégé au détail. Signalez toute étape non validée.</p>
-        </section>
-
-        <section id="snowflake-onelake-native">
-          <h2>Bonus : écrire nativement depuis Snowflake dans OneLake</h2>
-          <p><strong>Facultatif, hors des 90 minutes.</strong> Ce second chemin ne remplace pas le mirroring du parcours principal. Il utilise la base native, l’élément Fabric Snowflake database, le volume d’écriture et la connexion de métadonnées préparés par l’organisateur.</p>
-          <ol>
-            <li>Dans <a href="https://app.snowflake.com/" target="_blank" rel="noopener">Snowsight</a> : <strong>Projects → Workspaces → My Workspace → + Add New → SQL File</strong>. Sélectionnez le rôle d’écriture et le warehouse fournis pour le bonus, puis exécutez ce contexte avec le nom de votre base native :
-              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="write-context">Copier</button></div><pre id="write-context"><code>USE WAREHOUSE COMPUTE_WH;
-USE DATABASE RETAIL_G01_ONELAKE_NATIVE;
-USE SCHEMA PUBLIC;
-SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();</code></pre></div>
-            </li>
-            <li>Créez la table et ses trois lignes :
-              <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="write-probe">Copier</button></div><pre id="write-probe"><code>CREATE ICEBERG TABLE RETAIL_PROBE (
-  ID INT, LABEL STRING, AMOUNT_CENTS NUMBER(18, 0)
-)
-CATALOG = 'SNOWFLAKE';
-
-INSERT INTO RETAIL_PROBE VALUES
-  (1, 'probe-1', 5990), (2, 'probe-2', 3490), (3, 'probe-3', 1990);
-SELECT * FROM RETAIL_PROBE ORDER BY ID;</code></pre></div>
-            </li>
-            <li>Dans le workspace d’écriture de la fiche, ouvrez l’élément <strong>Snowflake database → SQL analytics endpoint → New SQL query</strong>. Exécutez :
-              <div class="codeblock"><div class="codebar"><span>T-SQL · Fabric</span><button class="copy" type="button" data-copy="read-probe">Copier</button></div><pre id="read-probe"><code>SELECT * FROM [PUBLIC].[RETAIL_PROBE] ORDER BY ID;</code></pre></div>
-            </li>
-            <li>Après propagation, comparez les mêmes lignes : <strong>1 / probe-1 / 5990 ; 2 / probe-2 / 3490 ; 3 / probe-3 / 1990</strong>.</li>
-          </ol>
-          <p class="result"><strong>Résultat attendu :</strong> la table créée dans Snowflake est lisible depuis Fabric avec les mêmes valeurs. L’UPDATE puis la quatrième ligne du script <code>00b</code> sont une extension de ce bonus.</p>
-          <p>Cette sonde n’est pas une vente du scénario. Ce bonus ne présume pas que l’élément natif soit sélectionnable directement dans le Data Agent : le parcours principal utilise la source miroir, explicitement prise en charge.</p>
         </section>
 
       </article>

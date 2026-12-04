@@ -171,6 +171,36 @@ retail-cortex-reference</pre>
   </section>
   <section id="scenario-two">
     <h2>7. Scénario 2 : agrégats Fabric et tickets Snowflake</h2>
+    <h3 id="snowflake-ticket-agent">SE Snowflake : préparer l’agent de tickets avant l’atelier</h3>
+    <p><strong>Le SE Snowflake responsable du lab prépare et teste cet agent en amont.</strong> Il est distinct de l’agent objectifs/historique de la première partie. Le SE Microsoft raccorde ensuite son endpoint à l’orchestrateur Foundry des groupes G01–G04.</p>
+    <ol>
+      <li><strong>Préparer les données de détail :</strong> convenir avec le SE Microsoft du même jeu de données que le rapport agrégé, puis disposer des vues <code>SCENARIO_TWO.V_SALES_DETAIL</code>, <code>V_STORES</code> et <code>V_PRODUCTS</code>. Les cinq CSV du kit ne contiennent pas les tickets. Si ces vues manquent, préparer la source avant de poursuivre ; ne pas substituer l’historique aux tickets.</li>
+      <li><strong>Créer l’agent :</strong> ouvrir <a href="https://github.com/marc-hadjeje/lab-snowflake/blob/main/sql/11_prepare_ticket_agent.sql"><code>11_prepare_ticket_agent.sql</code> — code complet</a>, adapter le namespace et le warehouse, puis exécuter les blocs dans l’ordre. Le script crée la semantic view <code>RETAIL_TICKETS_DETAIL</code>, l’agent <code>RETAIL_TICKET_ANALYST</code> avec l’outil Analyst <code>retail_ticket_lines</code>, puis le serveur MCP <code>RETAIL_TICKET_MCP</code>. Aucun objet de la première partie n’est remplacé.</li>
+      <li><strong>Tester avec le rôle prévu :</strong> attribuer uniquement les droits de lecture nécessaires, ouvrir l’agent dans Snowsight et poser la question ci-dessous. Vérifier l’appel Analyst, les tickets distincts, leurs lignes et les totaux journaliers face au rapport — pas seulement la qualité du texte.</li>
+      <li><strong>Remettre au SE Microsoft :</strong> le lien de l’agent, l’endpoint MCP ci-dessous, le nom du rôle et la preuve du test. Préparer l’<a href="#oauth-cortex">OAuth selon la procédure précédente</a> pour ce rôle de tickets et les callbacks exacts des connexions Foundry. Transmettre les secrets par le canal sécurisé, jamais dans la fiche publique.</li>
+    </ol>
+    <pre><code>Pour Lille (LIL), le 2 décembre 2026 UTC, retrouve cinq tickets
+distincts contenant SKU001 ou SKU004, avec leurs lignes produits,
+quantités, CA TTC et remises en euros. Donne séparément les totaux
+de journée pour ces deux SKU. Conserve le run
+064baae5-ab06-450c-a905-9fcbcbd2d880 et la version 1.
+Cite ta source et le SQL exécuté.</code></pre>
+    <details>
+      <summary>Droits et paramètres à remettre pour le raccordement</summary>
+      <p>Pour le rôle de tickets : <strong>USAGE</strong> sur le warehouse, la base, <code>SCENARIO_TWO</code>, l’agent et le serveur MCP ; <strong>SELECT</strong> sur les trois vues source et la semantic view ; rôles Cortex approuvés <code>SNOWFLAKE.CORTEX_AGENT_USER</code> et <code>SNOWFLAKE.CORTEX_ANALYST_USER</code>. Pas d’écriture, de rôle administrateur, de droits futurs ni d’élargissement du compte BI agrégé.</p>
+      <pre><code>Endpoint MCP (adapter l’hôte et le namespace) :
+https://&lt;org&gt;-&lt;account&gt;.snowflakecomputing.com/api/v2/databases/RETAIL_CROSS_LAB_KIT_V2/schemas/SCENARIO_TWO/mcp-servers/RETAIL_TICKET_MCP
+
+Seul outil MCP à autoriser dans Foundry :
+retail-ticket-detail
+
+Scope OAuth :
+refresh_token session:role:&lt;ROLE_TICKETS&gt;</code></pre>
+      <p>Le SE Microsoft valide ensuite chaque raccordement G01–G04 et le consentement de l’utilisateur réel. La création SQL ne vaut ni test de l’agent, ni connexion Foundry réussie. La politique régionale Cortex reste celle approuvée par l’administrateur Snowflake.</p>
+    </details>
+    <p class="note"><strong>À livrer avant l’atelier :</strong> un agent de tickets testé et son endpoint MCP utilisable. Le raccordement Foundry et la publication Microsoft 365 Copilot viennent ensuite ; ils ne sont pas déclarés prêts tant que cette préparation manque.</p>
+    <details>
+      <summary>Recette organisateur de référence — environnement de test existant</summary>
     <p><strong>Déploiement isolé réalisé.</strong> Le <a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/list?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">workspace wks_retail_snowflake_test</a> contient un nouveau modèle Import et un nouveau rapport ; les rapports, modèles et agents temps réel du scénario 1 n’ont pas été remplacés. Les binômes consultent ces assets préparés, sans les reconstruire.</p>
     <div class="table-wrap"><table><thead><tr><th>Asset</th><th>Rôle et preuve organisateur</th><th>Avant l’atelier</th></tr></thead><tbody>
       <tr><td><a href="https://app.fabric.microsoft.com/groups/f973fa36-8bff-4d54-94de-e26f2f0ce26c/datasets/f47ad6aa-f648-4f9f-9003-eead6719e990?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">Retail - Agregats journaliers</a></td><td>Sept tables Import ; 24 cellules jour/magasin/SKU rapprochées de Snowflake. Aucun identifiant de ticket dans le modèle.</td><td>Vérifier Read/Build avec l’identité destinée à questionner l’agent. Ne pas élargir le compte BI aux vues de tickets.</td></tr>
@@ -188,10 +218,11 @@ retail-cortex-reference</pre>
     <p>L’inférence Foundry est déployée en zone de données Europe. La source Snowflake est physiquement en <code>AZURE_UKSOUTH</code> ; le périmètre d’inférence Cortex du compte a été explicitement autorisé et vérifié à <code>AZURE_EU</code>. Ce sont deux paramètres distincts. Les participants ne modifient pas ce réglage de compte.</p>
     <p class="note"><strong>Capacité de répétition :</strong> le déploiement mini est limité à 20 000 jetons et 20 requêtes par minute. La répétition individuelle a abouti ; la charge simultanée des binômes n’est pas validée. Des essais rapprochés ont rencontré des HTTP 429 : respecter le délai de reprise indiqué par le service, sans relancer plusieurs fois une même requête de tickets.</p>
     <p class="meta">Le rendu Service et les interactions sont vérifiés. Power BI Desktop n’a pas été validé : le passage à Service a été approuvé. Le validateur PBIR installé signale encore deux diagnostics sur les sélecteurs natifs à deux champs mois/jour ; ils ne sont pas présentés comme une validation sans erreur. Le canal Microsoft 365 est traité séparément ci-dessous.</p>
+    </details>
   </section>
   <section id="copilot365">
     <h2>8. Publier l’agent Foundry dans Microsoft 365 Copilot</h2>
-    <p><strong>Trois étapes : publier → autoriser → utiliser.</strong> L’agent du lab est déjà publié et autorisé ; ne pas recréer sa publication.</p>
+    <p><strong>Trois étapes : publier → autoriser → utiliser.</strong> Pour G01–G04, raccorder d’abord l’agent de tickets préparé par le SE Snowflake, puis publier l’orchestrateur de chaque groupe. La publication organisateur de référence existe déjà : ne pas la recréer ni la confondre avec celles des groupes.</p>
     <ol>
       <li><strong>Dans Foundry :</strong> ouvrir l’agent, puis <strong>Publish → Teams and Microsoft Copilot → People in your organization</strong> pour envoyer la demande à l’administrateur.</li>
       <li><strong>Côté administrateur Microsoft 365 :</strong> ouvrir <a href="https://admin.cloud.microsoft/?#/agents/all/requested" target="_blank" rel="noopener">Agents → All agents → Requests</a>, sélectionner l’agent, puis <strong>Publish to store</strong>, choisir les utilisateurs autorisés et confirmer.</li>
