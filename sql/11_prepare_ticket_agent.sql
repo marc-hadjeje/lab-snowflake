@@ -1,9 +1,11 @@
 -- SE SNOWFLAKE ONLY: scenario 2, before the workshop.
 -- Select the approved account and preparation role. Adapt the namespace,
 -- warehouse and certified period consistently before running.
--- Prerequisites: SCENARIO_TWO.V_SALES_DETAIL, V_STORES and V_PRODUCTS
--- on the SAME certified dataset as the aggregate Power BI report.
--- The five reference CSVs do NOT contain these receipt lines.
+-- Prerequisites supplied before the workshop:
+-- SCENARIO_TWO.RETAIL_EVENTS_ONELAKE: organizer's tested OneLake source;
+-- KIT.DIM_STORE and KIT.DIM_PRODUCT: reference tables from steps 01/02.
+-- Do NOT use a participant's future scenario-one connection for preparation.
+-- This script creates the three source views, semantic view, agent and MCP.
 -- Run each block in order; STOP at the first error.
 -- No replacements, grants, account/region changes or inference calls.
 
@@ -13,6 +15,49 @@ USE WAREHOUSE COMPUTE_WH;
 ALTER SESSION SET TIMEZONE = 'UTC';
 
 SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();
+SELECT EVENTID, RECEIPTID, "TIMESTAMP", STOREID, LINEITEMS
+FROM RETAIL_EVENTS_ONELAKE
+WHERE RUNID = '064baae5-ab06-450c-a905-9fcbcbd2d880'
+  AND SCENARIOVERSION = 1 AND EVENTTYPE = 'SaleCompleted'
+  AND "TIMESTAMP" >= '2026-12-02 00:00:00 +00:00'::TIMESTAMP_TZ
+  AND "TIMESTAMP" < '2026-12-03 00:00:00 +00:00'::TIMESTAMP_TZ
+ORDER BY "TIMESTAMP", EVENTID
+LIMIT 5;
+-- STOP if this fails or returns no rows: the organizer's source is not ready.
+-- Resolve that source with the Microsoft organizer before creating anything.
+
+CREATE VIEW V_SALES_EVENTS AS
+SELECT *
+FROM RETAIL_CROSS_LAB_KIT_V2.SCENARIO_TWO.RETAIL_EVENTS_ONELAKE
+WHERE RUNID = '064baae5-ab06-450c-a905-9fcbcbd2d880'
+  AND SCENARIOVERSION = 1 AND EVENTTYPE = 'SaleCompleted'
+  AND "TIMESTAMP" >= '2026-12-02 00:00:00 +00:00'::TIMESTAMP_TZ
+  AND "TIMESTAMP" < '2026-12-03 00:00:00 +00:00'::TIMESTAMP_TZ
+QUALIFY ROW_NUMBER() OVER (PARTITION BY EVENTID ORDER BY "TIMESTAMP") = 1;
+
+CREATE VIEW V_SALES_DETAIL AS
+SELECT TO_DATE(CONVERT_TIMEZONE('UTC', e."TIMESTAMP")) AS DAY_UTC,
+       CONVERT_TIMEZONE('UTC', e."TIMESTAMP")::TIMESTAMP_NTZ AS EVENT_UTC,
+       e.RUNID AS RUN_ID, e.SCENARIOVERSION AS SCENARIO_VERSION,
+       e.EVENTID AS EVENT_ID, e.RECEIPTID AS RECEIPT_ID,
+       l.INDEX AS LINE_INDEX, e.STOREID AS STORE_ID, e.CURRENCY,
+       l.VALUE:sku::VARCHAR AS SKU,
+       l.VALUE:quantity::NUMBER(18,0) AS QUANTITY,
+       l.VALUE:grossCents::NUMBER(18,0) AS GROSS_CENTS,
+       l.VALUE:netCents::NUMBER(18,0) AS NET_CENTS,
+       l.VALUE:taxCents::NUMBER(18,0) AS TAX_CENTS,
+       l.VALUE:discountCents::NUMBER(18,0) AS DISCOUNT_CENTS
+FROM RETAIL_CROSS_LAB_KIT_V2.SCENARIO_TWO.V_SALES_EVENTS e,
+     LATERAL FLATTEN(INPUT => PARSE_JSON(e.LINEITEMS)) l;
+
+CREATE VIEW V_STORES AS
+SELECT STORE_ID, STORE_NAME
+FROM RETAIL_CROSS_LAB_KIT_V2.KIT.DIM_STORE;
+
+CREATE VIEW V_PRODUCTS AS
+SELECT SKU, PRODUCT_NAME
+FROM RETAIL_CROSS_LAB_KIT_V2.KIT.DIM_PRODUCT;
+
 SELECT EVENT_ID, LINE_INDEX, RECEIPT_ID, EVENT_UTC, DAY_UTC, STORE_ID, SKU,
        RUN_ID, SCENARIO_VERSION, CURRENCY, QUANTITY,
        GROSS_CENTS, NET_CENTS, TAX_CENTS, DISCOUNT_CENTS
