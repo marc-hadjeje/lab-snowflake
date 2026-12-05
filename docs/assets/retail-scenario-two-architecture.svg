@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title description">
+<title id="title">Scénario 2 — du pilotage aux tickets</title>
+<desc id="description">Copilot et le playground utilisent un même orchestrateur Foundry. Fabric Data Agent lit les indicateurs du modèle Power BI Import. Snowflake Cortex Agent lit les vues de tickets. Snowflake accède aux détails conservés dans OneLake ; seuls les agrégats journaliers sont importés dans le modèle Fabric.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M 0 0 L 9 5 L 0 10 Z" fill="#52657a"/></marker></defs>
+<rect width="1440" height="900" rx="20" fill="#f5f8fc"/>
+<text x="64" y="64.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="34" font-weight="650" fill="#000000">Scénario 2 — du pilotage aux tickets</text>
+<text x="64" y="104.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="400" fill="#000000">Un orchestrateur, deux agents natifs, deux niveaux de lecture.</text>
+<rect x="220" y="140" width="450" height="96" rx="16" fill="#ffffff" stroke="#b8cce0" stroke-width="2.5"/>
+<text x="244" y="179.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="650" fill="#000000">Microsoft 365 Copilot</text>
+<text x="244" y="212.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Publier puis questionner pendant le lab</text>
+<rect x="770" y="140" width="450" height="96" rx="16" fill="#ffffff" stroke="#b8cce0" stroke-width="2.5"/>
+<text x="794" y="179.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="650" fill="#000000">Playground Foundry</text>
+<text x="794" y="212.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Tester les questions dans Foundry</text>
+<polyline points="445,236 445,282" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="995,236 995,282" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="220" y="282" width="1000" height="104" rx="16" fill="#e7f2fc" stroke="#0078d4" stroke-width="2.5"/>
+<text x="244" y="325.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="650" fill="#000000">Microsoft Foundry — agent orchestrateur</text>
+<text x="244" y="354.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Choisit le spécialiste, transmet les filtres et réunit les réponses</text>
+<polyline points="430,386 430,464" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="1010,386 1010,464" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="450" y="426.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Fabric IQ</text>
+<text x="1030" y="426.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">MCP + OAuth</text>
+<rect x="100" y="464" width="560" height="104" rx="16" fill="#ffffff" stroke="#00866b" stroke-width="2.5"/>
+<text x="124" y="503.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="650" fill="#000000">Fabric Data Agent</text>
+<text x="124" y="536.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Quantités · CA · objectifs · écarts</text>
+<rect x="780" y="464" width="560" height="104" rx="16" fill="#ffffff" stroke="#23b5df" stroke-width="2.5"/>
+<text x="804" y="503.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="650" fill="#000000">Snowflake Cortex Agent</text>
+<text x="804" y="536.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Tickets · lignes produits · remises</text>
+<polyline points="380,568 380,624" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<polyline points="1060,568 1060,624" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="100" y="624" width="560" height="104" rx="16" fill="#eff9f5" stroke="#00866b" stroke-width="2.5"/>
+<text x="124" y="663.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="650" fill="#000000">Modèle sémantique Power BI</text>
+<text x="124" y="696.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Import : agrégats par jour, magasin et produit</text>
+<rect x="780" y="624" width="560" height="104" rx="16" fill="#edf8fd" stroke="#23b5df" stroke-width="2.5"/>
+<text x="804" y="663.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="650" fill="#000000">Vues Snowflake</text>
+<text x="804" y="696.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Détail des ventes + agrégats journaliers</text>
+<polyline points="780,675 660,675" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)" stroke-dasharray="7 5"/>
+<text x="719.0" y="658.0" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="400" fill="#000000">Import</text>
+<polyline points="1060,798 1060,728" fill="none" stroke="#52657a" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="1082" y="767.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="400" fill="#000000">Lecture externe</text>
+<rect x="100" y="798" width="1240" height="78" rx="16" fill="#ffffff" stroke="#b8cce0" stroke-width="2.5"/>
+<text x="124" y="836.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="650" fill="#000000">OneLake — les tickets restent ici</text>
+<text x="124" y="870.0" text-anchor="start" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="400" fill="#000000">Pas de copie native des tickets dans Snowflake ; seuls les agrégats sont importés dans Fabric.</text>
+</svg>
