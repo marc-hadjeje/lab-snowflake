@@ -44,6 +44,7 @@
     <aside>
       <nav aria-label="Dans cet article">
         <p>Dans cet article</p>
+        <a href="#deroule">Déroulé — 90 minutes</a>
         <a href="#prerequis">Prérequis</a>
         <div class="toc-scenario">
           <p>Scénario 1</p>
@@ -71,6 +72,21 @@
           <p>Deux scénarios se suivent. D’abord, observez les ventes dans Fabric, apportez les objectifs Snowflake par mirroring, puis lisez les données Fabric depuis Snowflake. Ensuite, consultez les agrégats dans Power BI et utilisez l’Agent Orchestrateur, hébergé dans Foundry, pour passer des indicateurs de l’agent Fabric aux tickets détaillés de l’agent Snowflake. Le fil rouge : <strong>« Où Lille se situe-t-il par rapport à ses objectifs, et quelles ventes peut-on examiner ? »</strong></p>
         </header>
 
+        <section id="deroule">
+          <h2>Démarrer l’atelier <span class="meta">· 5 min</span></h2>
+          <p>Repérez les liens et paramètres de votre groupe, puis vérifiez l’ouverture de Fabric et Snowsight. Suivez le parcours principal ; les blocs <strong>Bonus</strong> sont réservés au temps restant.</p>
+          <div class="table-wrap"><table id="workshop-schedule"><thead><tr><th>Parcours principal</th><th>Durée</th></tr></thead><tbody>
+            <tr><td>Introduction et ouverture des environnements</td><td>5 min</td></tr>
+            <tr><td>Objectifs Snowflake → Fabric et Data Agent</td><td>25 min</td></tr>
+            <tr><td>Lecture des ventes Fabric dans Snowflake</td><td>20 min</td></tr>
+            <tr><td>Rapport agrégé et orchestration Foundry</td><td>20 min</td></tr>
+            <tr><td>Utilisation dans Microsoft 365 Copilot</td><td>10 min</td></tr>
+            <tr><td>Restitution et marge</td><td>10 min</td></tr>
+          </tbody></table></div>
+          <p class="note">L’organisateur valide les droits, les consentements et les agents avant l’atelier. L’agent Copilot doit être <strong>publié et autorisé en amont</strong> : aucune publication ni demande administrative pendant les 90 minutes.</p>
+          <p class="meta">Foundry : deux questions obligatoires. Copilot : une question. Les 10 dernières minutes comprennent 5 minutes de restitution et 5 minutes de marge ; si une étape bloque, faites intervenir l’organisateur sans reconfigurer les droits.</p>
+        </section>
+
         <section id="prerequis">
           <h2>Prérequis</h2>
           <ul>
@@ -84,7 +100,7 @@
         </section>
 
         <section id="decouvrir">
-          <h2>Scénario 1 — Observer les ventes et comparer aux objectifs <span class="meta">· 30 min</span></h2>
+          <h2>Scénario 1 — Observer les ventes et comparer aux objectifs <span class="meta">· 25 min</span></h2>
           <h3>Ouvrir les assets Fabric</h3>
           <p>Le SE Microsoft guide la visite ; le SE Snowflake repère où sont les ventes. Votre premier repère métier : <strong>combien Lille a-t-il vendu, et sur quelle période ?</strong></p>
           <ol>
@@ -231,7 +247,7 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
         </section>
 
         <section id="rti-snowflake-lab">
-          <h2>Scénario 1 (suite) — Lire les ventes Fabric dans Snowflake <span class="meta">· 25 min</span></h2>
+          <h2>Scénario 1 (suite) — Lire les ventes Fabric dans Snowflake <span class="meta">· 20 min</span></h2>
           <p class="note"><strong>Passons maintenant dans Snowflake pour lire les ventes temps réel de Fabric, sans recopier les tables.</strong> Les données restent dans OneLake ; Snowflake les interroge sur place.</p>
           <p>Le <strong>SE Microsoft</strong> crée les raccourcis OneLake du groupe ; le <strong>SE Snowflake</strong> crée ensuite le catalogue, le volume et les trois tables de lecture.</p>
           <h3 id="create-onelake-shortcuts">Créer les trois raccourcis OneLake dans Fabric</h3>
@@ -342,7 +358,7 @@ LIMIT 5;</code></pre></div>
         </section>
 
         <section id="agents">
-          <h2>Scénario 2 — Passer des agrégats aux tickets <span class="meta">· 10 min</span></h2>
+          <h2>Scénario 2 — Passer des agrégats aux tickets <span class="meta">· 5 min</span></h2>
           <p class="meta">Les captures proviennent de la recette organisateur. Pendant l’atelier, utilisez les ressources de votre groupe G01–G04.</p>
           <p><strong>Second scénario : du pilotage au ticket de caisse.</strong> Vous avez montré que les plateformes peuvent lire les mêmes données. Vous allez maintenant utiliser deux niveaux de lecture : les indicateurs agrégés dans Fabric et les transactions détaillées accessibles dans Snowflake.</p>
           <figure class="screenshot" id="scenario-two-architecture">
@@ -391,6 +407,7 @@ LIMIT 5;</code></pre></div>
           <p>Ouvrez le lien de l’<strong>orchestrateur Foundry de votre groupe</strong>, puis <strong>Playground → New chat</strong>. Les deux agents sont préparés avant l’atelier.</p>
           <p id="aggregate-specialists">Le spécialiste Fabric est <strong>Retail Aggregate Analyst</strong> <span class="meta">(<a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/aiskills/153f29fa-cd4e-45b4-aae1-0411b2a5b83b?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G01</a> · <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/aiskills/25696edc-0e5f-49c5-baee-4accf6d7e12d?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G02</a> · <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/aiskills/da97e290-8a7d-4098-9915-12c86024caea?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G03</a> · <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/aiskills/7756bfdb-ca20-4faf-8050-bd483e09ad0e?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G04</a>)</span>. Le spécialiste de tickets est <strong>préparé et testé en amont par le SE Snowflake responsable du lab</strong>, puis raccordé à Foundry par le SE Microsoft. La <a href="preparation-snowflake.html#snowflake-ticket-agent">préparation et le code sont dans le guide SE Snowflake</a>.</p>
           <p class="note">Les filtres Power BI ne sont pas transmis au chat. Indiquez <strong>Lille et le 2 décembre 2026 UTC</strong> dans vos questions et vérifiez ce périmètre dans les réponses.</p>
+          <p><strong>Deux questions à réaliser :</strong> chiffrer les écarts, puis passer des indicateurs aux tickets en une seule question. Le test séparé des tickets est proposé en bonus.</p>
 
           <h3>1. Chiffrer les écarts</h3>
           <ol>
@@ -406,20 +423,7 @@ LIMIT 5;</code></pre></div>
             <figcaption>Preuve réelle de l’appel au spécialiste Fabric. Les ratios 0,16527 et 0,16977 correspondent à 16,5 % et 17,0 %. L’agent lit le modèle agrégé ; il n’invente aucun ticket. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-aggregate-agent.png" target="_blank" rel="noopener">Agrandir</a>.</figcaption>
           </figure>
 
-          <h3>2. Retrouver les tickets</h3>
-          <ol>
-            <li>Dans <strong>la même conversation</strong>, envoyez :
-              <div class="codeblock"><div class="codebar"><span>Message · Tickets détaillés</span><button class="copy" type="button" data-copy="foundry-cortex-prompt">Copier</button></div><pre id="foundry-cortex-prompt">Pour ces deux produits, retrouve cinq tickets distincts au total à Lille Centre le même jour. Montre les lignes produits, quantités, montants TTC et remises en euros. Donne séparément les totaux de journée pour ces deux produits et cite tes sources.</pre></div>
-            </li>
-            <li>Repérez l’appel à <strong>Snowflake — Détail</strong>. Les produits et la période doivent être repris de la réponse précédente.</li>
-          </ol>
-          <p class="result"><strong>Résultat attendu :</strong> des tickets et des lignes produits identifiables. Cinq tickets constituent un échantillon, pas le total des ventes ; s’il y en a moins, l’agent ne doit pas en inventer.</p>
-          <figure class="screenshot" id="snowsight-ticket-response">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" alt="Réponse réelle de Retail Ticket Analyst dans Snowsight : extrait des lignes de tickets, quantités, TTC et remises ; totaux journaliers distincts pour SKU001 et SKU004." width="2053" height="700" loading="lazy" decoding="async"></a>
-            <figcaption>Capture de référence dans Snowsight : lignes de tickets et totaux de journée séparés. Le tableau défile pour consulter les autres lignes. <strong>L’exercice se poursuit dans Foundry.</strong> <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener">Agrandir</a>.</figcaption>
-          </figure>
-
-          <h3>3. Passer des indicateurs aux tickets en une question</h3>
+          <h3>2. Passer des indicateurs aux tickets en une question</h3>
           <ol>
             <li>Ouvrez une <strong>nouvelle conversation</strong> et envoyez :
               <div class="codeblock"><div class="codebar"><span>Message · De l’agrégé au détail</span><button class="copy" type="button" data-copy="joint-prompt">Copier</button></div><pre id="joint-prompt">Pour Lille Centre, le 2 décembre 2026 UTC, quels sont les deux produits les plus en retard sur leur objectif ? Retrouve cinq tickets distincts au total pour ces produits, avec leurs lignes, quantités, montants TTC et remises en euros. Vérifie que les totaux de journée concordent avec les indicateurs, sans les confondre avec l’échantillon. Cite tes sources.</pre></div>
@@ -427,7 +431,21 @@ LIMIT 5;</code></pre></div>
             <li>Dans la trace, retrouvez <strong>Fabric pour les produits et les écarts</strong>, puis <strong>Snowflake pour les tickets correspondants</strong>. Vérifiez Lille, les mêmes SKU et les mêmes bornes UTC.</li>
             <li>Conservez la réponse et la trace des deux contributions pour la restitution.</li>
           </ol>
+          <figure class="screenshot" id="snowsight-ticket-response">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" alt="Réponse réelle de Retail Ticket Analyst dans Snowsight : extrait des lignes de tickets, quantités, TTC et remises ; totaux journaliers distincts pour SKU001 et SKU004." width="2053" height="700" loading="lazy" decoding="async"></a>
+            <figcaption>Capture de référence dans Snowsight : lignes de tickets et totaux de journée séparés. Le tableau défile pour consulter les autres lignes. <strong>L’exercice se poursuit dans Foundry.</strong> <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener">Agrandir</a>.</figcaption>
+          </figure>
           <p class="result"><strong>Le message à retenir :</strong> Power BI montre, Fabric mesure, Snowflake détaille, l’Agent Orchestrateur coordonne. Les tickets permettent d’examiner les faits ; ils ne démontrent pas à eux seuls la cause d’un écart.</p>
+          <details id="foundry-ticket-bonus">
+            <summary>Bonus — Tester les tickets séparément dans la même conversation</summary>
+            <ol>
+              <li>Après l’une des deux réponses précédentes, dans <strong>la même conversation</strong>, envoyez :
+                <div class="codeblock"><div class="codebar"><span>Message · Tickets détaillés</span><button class="copy" type="button" data-copy="foundry-cortex-prompt">Copier</button></div><pre id="foundry-cortex-prompt">Pour ces deux produits, retrouve cinq tickets distincts au total à Lille Centre le même jour. Montre les lignes produits, quantités, montants TTC et remises en euros. Donne séparément les totaux de journée pour ces deux produits et cite tes sources.</pre></div>
+              </li>
+              <li>Repérez l’appel à <strong>Snowflake — Détail</strong>. Les produits et la période doivent être repris de la réponse précédente.</li>
+            </ol>
+            <p class="result"><strong>Résultat attendu :</strong> des tickets et des lignes produits identifiables. Cinq tickets constituent un échantillon, pas le total des ventes ; s’il y en a moins, l’agent ne doit pas en inventer.</p>
+          </details>
           <details>
             <summary>Contrôler les appels et les sources</summary>
             <p>Si une approbation d’outil est demandée, contrôlez <strong>LIL, SKU001/SKU004, les mêmes bornes UTC et le même run/version</strong> avant d’approuver. Les totaux de journée doivent conserver ces deux SKU, pas couvrir tout le magasin. Pour une reconnexion, utilisez uniquement le consentement officiel et l’identité de la fiche. Si une source manque ou si les chiffres ne concordent pas, signalez la limite à l’organisateur au lieu de conclure.</p>
@@ -435,34 +453,23 @@ LIMIT 5;</code></pre></div>
         </section>
 
         <section id="copilot365">
-          <h2>Scénario 2 (suite) — De Foundry à Microsoft 365 Copilot</h2>
-          <p><strong>Publier dans Foundry → faire autoriser par l’administrateur → utiliser dans Copilot.</strong> Le même agent orchestre Fabric pour les indicateurs et Snowflake pour les tickets.</p>
+          <h2>Scénario 2 (suite) — De Foundry à Microsoft 365 Copilot <span class="meta">· 10 min</span></h2>
+          <p>Pour le parcours de 90 minutes, l’agent de votre groupe doit être <strong>déjà publié et autorisé</strong>. Vous l’utilisez ici, sans refaire la publication. Le même agent orchestre Fabric pour les indicateurs et Snowflake pour les tickets.</p>
 
-          <h3>1. Publier depuis Foundry</h3>
-          <p><strong>Organisateur.</strong> Une fois les deux spécialistes raccordés, ouvrez l’agent du groupe dans Foundry, puis <strong>Publish → Teams and Microsoft Copilot</strong>. Choisissez <strong>People in your organization</strong> pour envoyer la demande à l’administrateur.</p>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-foundry-publish.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-foundry-publish.png" alt="Agent réel dans Microsoft Foundry : bouton Publish en haut à droite et connexions Snowflake et Fabric IQ à gauche." width="1440" height="650" loading="lazy" decoding="async"></a>
-            <figcaption>Foundry : un agent, deux spécialistes. Le bouton <strong>Publish</strong> est en haut à droite. Cliquez sur la capture pour l’agrandir.</figcaption>
-          </figure>
-
-          <h3>2. Faire autoriser dans Microsoft 365</h3>
-          <p><strong>Administrateur Microsoft 365.</strong> Dans <a href="https://admin.cloud.microsoft/?#/agents/all/requested" target="_blank" rel="noopener">Agents → All agents → Requests</a>, ouvrez <code>retail-aggregate-detail-router</code>, puis <strong>Publish to store</strong>. Sélectionnez les utilisateurs autorisés et confirmez avec <strong>Publish</strong>.</p>
-          <figure class="screenshot">
-            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-admin-approved.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-admin-approved.png" alt="Confirmation réelle de publication de l’agent par l’administrateur Microsoft 365 pour le compte organisateur." width="1440" height="630" loading="lazy" decoding="async"></a>
-            <figcaption>Confirmation obtenue pour la publication organisateur de référence. L’administrateur doit autoriser la publication destinée à votre groupe.</figcaption>
-          </figure>
-
-          <h3>3. Poser une question dans Copilot</h3>
+          <h3>Poser une question dans Copilot</h3>
           <p>Ouvrez l’agent dans Microsoft 365 Copilot avec <strong>le lien remis pour votre groupe</strong> et ajoutez-le si demandé. Au premier usage, connectez-vous avec le compte du lab, puis approuvez les appels à Fabric et Snowflake.</p>
           <figure class="screenshot">
             <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-conversation.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-conversation.png" alt="Interface réelle Microsoft 365 Copilot avec l’agent retail-aggregate-detail-router : agrégats Fabric pour SKU001 et SKU004, puis début des tickets détaillés Snowflake dans la même réponse." width="1280" height="900" loading="lazy" decoding="async"></a>
             <figcaption><strong>Réponse de référence observée pendant la recette :</strong> les indicateurs Fabric, puis les tickets Snowflake. Capture réelle, à cliquer pour agrandir.</figcaption>
           </figure>
 
-          <h4>Deux exemples de questions à essayer</h4>
+          <h4>Une question à réaliser</h4>
           <div class="codeblock"><div class="codebar"><span>1 · Des écarts aux tickets</span><button class="copy" type="button" data-copy="copilot-question-kpis">Copier</button></div><pre id="copilot-question-kpis">À Lille Centre, le 2 décembre 2026 UTC, quels sont les deux produits les plus en retard sur leur objectif ? Montre cinq tickets distincts au total pour ces produits et vérifie que les totaux de journée concordent avec les indicateurs. Cite tes sources.</pre></div>
-          <div class="codeblock"><div class="codebar"><span>2 · Vérifier les chiffres et les remises</span><button class="copy" type="button" data-copy="copilot-question-tickets">Copier</button></div><pre id="copilot-question-tickets">À Lille Centre, le 2 décembre 2026 UTC, montre cinq tickets distincts au total pour SKU001 et SKU004, avec les quantités, montants TTC et remises. Vérifie que les totaux de journée pour ces produits correspondent aux chiffres du rapport et cite tes sources.</pre></div>
           <p class="result"><strong>À observer :</strong> un appel à Fabric, puis un appel à Snowflake, réunis dans une seule réponse.</p>
+          <details id="copilot-question-bonus">
+            <summary>Bonus — Vérifier les chiffres et les remises</summary>
+            <div class="codeblock"><div class="codebar"><span>Message · Chiffres et remises</span><button class="copy" type="button" data-copy="copilot-question-tickets">Copier</button></div><pre id="copilot-question-tickets">À Lille Centre, le 2 décembre 2026 UTC, montre cinq tickets distincts au total pour SKU001 et SKU004, avec les quantités, montants TTC et remises. Vérifie que les totaux de journée pour ces produits correspondent aux chiffres du rapport et cite tes sources.</pre></div>
+          </details>
 
           <details>
             <summary>Voir les appels réels de la recette organisateur</summary>
@@ -473,7 +480,22 @@ LIMIT 5;</code></pre></div>
             </figure>
             <p>Cette conversation a fourni cinq tickets distincts, dix lignes de vente et des totaux journaliers concordants. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-copilot-tickets.png" target="_blank" rel="noopener">Voir l’extrait des cinq tickets</a> ; les colonnes de droite se consultent par défilement horizontal dans Copilot.</p>
           </details>
-          <p class="meta">À réaliser pendant le lab : publication et utilisation dans Copilot. Captures issues de la recette organisateur ; accès participants à préparer.</p>
+          <details id="copilot-publication-reference">
+            <summary>Référence organisateur — Publier et autoriser l’agent avant l’atelier</summary>
+            <h3>1. Publier depuis Foundry</h3>
+            <p><strong>Organisateur.</strong> Une fois les deux spécialistes raccordés, ouvrez l’agent du groupe dans Foundry, puis <strong>Publish → Teams and Microsoft Copilot</strong>. Choisissez <strong>People in your organization</strong> pour envoyer la demande à l’administrateur.</p>
+            <figure class="screenshot">
+              <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-foundry-publish.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-foundry-publish.png" alt="Agent réel dans Microsoft Foundry : bouton Publish en haut à droite et connexions Snowflake et Fabric IQ à gauche." width="1440" height="650" loading="lazy" decoding="async"></a>
+              <figcaption>Foundry : un agent, deux spécialistes. Le bouton <strong>Publish</strong> est en haut à droite. Cliquez sur la capture pour l’agrandir.</figcaption>
+            </figure>
+            <h3>2. Faire autoriser dans Microsoft 365</h3>
+            <p><strong>Administrateur Microsoft 365.</strong> Dans <a href="https://admin.cloud.microsoft/?#/agents/all/requested" target="_blank" rel="noopener">Agents → All agents → Requests</a>, ouvrez <code>retail-aggregate-detail-router</code>, puis <strong>Publish to store</strong>. Sélectionnez les utilisateurs autorisés et confirmez avec <strong>Publish</strong>.</p>
+            <figure class="screenshot">
+              <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-admin-approved.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-m365-admin-approved.png" alt="Confirmation réelle de publication de l’agent par l’administrateur Microsoft 365 pour le compte organisateur." width="1440" height="630" loading="lazy" decoding="async"></a>
+              <figcaption>Confirmation obtenue pour la publication organisateur de référence. L’administrateur doit autoriser la publication destinée à votre groupe.</figcaption>
+            </figure>
+          </details>
+          <p class="meta">Pendant le lab : utilisation de l’agent déjà publié. Captures issues de la recette organisateur.</p>
         </section>
 
         <section id="restitution">
