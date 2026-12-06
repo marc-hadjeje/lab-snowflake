@@ -233,7 +233,7 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
         <section id="rti-snowflake-lab">
           <h2>Scénario 1 (suite) — Lire les ventes Fabric dans Snowflake <span class="meta">· 25 min</span></h2>
           <p class="note"><strong>Passons maintenant dans Snowflake pour lire les ventes temps réel de Fabric, sans recopier les tables.</strong> Les données restent dans OneLake ; Snowflake les interroge sur place.</p>
-          <p><strong>Aux commandes : SE Snowflake.</strong> Vous allez créer le catalogue, le volume de lecture et les trois tables qui donnent accès aux données Fabric. Les raccourcis OneLake vus en partie 1 existent déjà.</p>
+          <p>Le <strong>SE Microsoft</strong> crée les raccourcis OneLake du groupe ; le <strong>SE Snowflake</strong> crée ensuite le catalogue, le volume et les trois tables de lecture.</p>
           <h3 id="create-onelake-shortcuts">Créer les trois raccourcis OneLake dans Fabric</h3>
           <ol>
             <li>Le <strong>SE Microsoft</strong> ouvre le Lakehouse <strong>RetailReference</strong> du groupe <span class="meta">(<a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/lakehouses/ed580367-2721-41c7-864f-d34aa74a4a6b?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G01</a> · <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/lakehouses/9554088f-febb-4e9b-9e3a-9f22c48577d3?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G02</a> · <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/lakehouses/bc2d3c98-7e7c-4b56-8148-4988212aea46?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G03</a> · <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/lakehouses/69e18bfa-5372-4da1-8663-d17b22ce56e4?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G04</a>)</span>. Sous <strong>Tables</strong>, créez le schéma <strong>snowflake_live</strong> s’il n’existe pas.</li>
@@ -310,6 +310,10 @@ CREATE ICEBERG TABLE RETAIL_STOCK_ONELAKE
 SELECT COUNT(*) FROM RETAIL_CATALOG_ONELAKE;
 SELECT COUNT(*) FROM RETAIL_STOCK_ONELAKE;</code></pre></div>
               <p class="result"><strong>Résultat attendu :</strong> les trois lectures renvoient des données. Les volumes évoluent avec le simulateur ; le compte brut du catalogue n’est pas nécessairement 6, car plusieurs émissions peuvent être présentes.</p>
+              <figure class="screenshot" id="snowsight-live-counts">
+                <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-onelake-counts.png" alt="Snowsight : lecture réussie des trois tables OneLake, avec leurs nombres de lignes dans le panneau Results." width="1700" height="1150" loading="lazy" decoding="async"></a>
+                <figcaption>Lecture réelle des trois tables dans Snowsight. Les nombres de lignes varient avec le flux de ventes. Cliquez pour agrandir.</figcaption>
+              </figure>
             </li>
             <li>Pour comparer une vente payée, plutôt qu’un événement quelconque, exécutez :
               <div class="codeblock"><div class="codebar"><span>SQL · Dernières ventes payées lues depuis OneLake</span><button class="copy" type="button" data-copy="sf-paid-events">Copier</button></div><pre id="sf-paid-events"><code>SELECT EVENTID, RUNID, TIMESTAMP, STOREID, GROSSCENTS
@@ -318,6 +322,10 @@ WHERE EVENTTYPE = 'SaleCompleted'
 ORDER BY TIMESTAMP DESC
 LIMIT 5;</code></pre></div>
               <p class="result"><strong>Résultat attendu :</strong> cinq ventes avec leurs identifiants, heure UTC, magasin et montant TTC payé en centimes. Le type exact est <code>SaleCompleted</code>, pas <code>sale</code>.</p>
+              <figure class="screenshot" id="snowsight-paid-sales">
+                <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-paid-events.png" alt="Snowsight : requête des cinq dernières ventes payées et résultat avec EventId, RunId, heure, magasin et montant en centimes." width="1700" height="1150" loading="lazy" decoding="async"></a>
+                <figcaption>Requête et résultat réels. Relevez une vente de votre résultat pour la retrouver dans Fabric ; les identifiants de la capture sont des exemples.</figcaption>
+              </figure>
             </li>
             <li>Relevez un <strong>EventId</strong>, son <strong>RunId</strong>, son heure, son magasin et son montant. Dans Fabric, ouvrez <strong>RetailOperations</strong> <span class="meta">(<a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/databases/4167d161-9dca-4818-a9fc-f7771ee0dabc?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G01</a> · <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/databases/30b42ba8-8cf1-4f83-9a69-84b5e340a771?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G02</a> · <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/databases/76045e13-edeb-4c81-8ebc-8e22fe101488?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G03</a> · <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/databases/f167eb28-bba5-4285-8def-47c1df7314cc?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G04</a>)</span>, puis <strong>New KQL queryset</strong>. Adaptez ce contrôle à la vente que vous venez de lire :
               <div class="codeblock"><div class="codebar"><span>KQL · Même vente dans la base source</span><button class="copy" type="button" data-copy="same-paid-event-kql">Copier</button></div><pre id="same-paid-event-kql"><code>RetailSales()
@@ -330,7 +338,7 @@ LIMIT 5;</code></pre></div>
               <p class="note">Les identifiants et dates de ce bloc sont des exemples : remplacez-les par votre vente et une fenêtre UTC qui l’encadre. <code>RetailSales()</code> sélectionne les ventes payées, déduplique les événements et couvre 24 heures au maximum. Si la vente est plus ancienne, choisissez-en une récente ; n’élargissez pas aveuglément la requête.</p>
             </li>
           </ol>
-          <p class="note"><strong>Ce que montre cette interopérabilité :</strong> les mêmes données Fabric sont lisibles depuis Snowflake, sans recopier les tables. On pourrait aussi configurer Cortex pour croiser ces ventes avec les objectifs natifs Snowflake, comme le Data Agent Fabric avec ses objectifs miroir. Ce raccordement des ventes à Cortex n’est pas réalisé dans ce tutoriel.</p>
+          <p class="result"><strong>À retenir :</strong> vous avez lu dans Snowflake une vente stockée dans Fabric, sans recopier les tables.</p>
         </section>
 
         <section id="agents">
@@ -374,17 +382,15 @@ LIMIT 5;</code></pre></div>
 
         <section id="foundry">
           <h2>Scénario 2 (suite) — Agent Orchestrateur : passer de l’agrégé au détail <span class="meta">· 15 min</span></h2>
-          <p><strong>Deux agents pilotés par l’Agent Orchestrateur.</strong> Hébergé dans Foundry, l’Agent Orchestrateur accède aux données <strong>au travers des agents natifs des deux solutions</strong> : le <strong>Fabric Data Agent</strong> pour les agrégats et le <strong>Cortex Agent Snowflake</strong> pour les tickets détaillés. Il choisit le spécialiste selon la question, puis rassemble leurs réponses si nécessaire.</p>
+          <p>Foundry coordonne les deux agents natifs : <strong>Fabric pour les indicateurs, Snowflake pour les tickets</strong>.</p>
           <p><strong>Le routage est automatique.</strong> Posez une question métier, sans nommer Fabric ou Snowflake ni choisir un outil. Les instructions de l’orchestrateur déterminent quel agent appeler et quelle source consulter ; une question mêlant indicateurs et tickets déclenche les deux contributions.</p>
           <div class="table-wrap"><table><thead><tr><th>Spécialiste</th><th>Source</th><th>Ce qu’il apporte</th></tr></thead><tbody>
             <tr><td><strong>Fabric — Pilotage</strong></td><td>Modèle sémantique Power BI agrégé</td><td>Quantités, CA, objectifs, écarts et classement des produits.</td></tr>
             <tr><td><strong>Snowflake — Détail</strong></td><td>Transactions détaillées accessibles dans Snowflake</td><td>Tickets identifiables, lignes produits, heures et remises appliquées.</td></tr>
           </tbody></table></div>
-          <p>L’agent Fabric de ce second scénario est dédié au modèle agrégé : <strong>ce n’est pas le Data Agent temps réel utilisé en partie 1</strong>. Les indicateurs restent calculés dans le modèle sémantique ; l’Agent Orchestrateur coordonne les appels aux deux agents, sans interroger directement leurs données ni redéfinir les KPI.</p>
-          <p>Ouvrez l’<strong>agent orchestrateur Foundry du scénario 2 de votre groupe</strong> avec le lien remis par l’organisateur, puis son <strong>Playground → New chat</strong>. Il est séparé du routeur du scénario 1. Les organisateurs raccordent les deux spécialistes avant l’atelier ; vous n’avez pas à créer les agents ni à ajouter leurs outils.</p>
+          <p>Ouvrez le lien de l’<strong>orchestrateur Foundry de votre groupe</strong>, puis <strong>Playground → New chat</strong>. Les deux agents sont préparés avant l’atelier.</p>
           <p id="aggregate-specialists">Le spécialiste Fabric est <strong>Retail Aggregate Analyst</strong> <span class="meta">(<a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/aiskills/153f29fa-cd4e-45b4-aae1-0411b2a5b83b?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G01</a> · <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/aiskills/25696edc-0e5f-49c5-baee-4accf6d7e12d?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G02</a> · <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/aiskills/da97e290-8a7d-4098-9915-12c86024caea?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G03</a> · <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/aiskills/7756bfdb-ca20-4faf-8050-bd483e09ad0e?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G04</a>)</span>. Le spécialiste de tickets est <strong>préparé et testé en amont par le SE Snowflake responsable du lab</strong>, puis raccordé à Foundry par le SE Microsoft. La <a href="preparation-snowflake.html#snowflake-ticket-agent">préparation et le code sont dans le guide SE Snowflake</a>.</p>
-          <p class="note"><strong>Avant d’ouvrir l’exercice :</strong> l’organisateur doit avoir reçu l’endpoint de tickets du SE Snowflake et validé les deux connexions. Les captures de référence ne prouvent pas ce raccordement pour votre groupe.</p>
-          <p class="note"><strong>Même période de référence :</strong> l’Agent Orchestrateur utilise la journée ou le mois indiqué dans la fiche et dans le rapport. Foundry ne reçoit pas automatiquement vos changements de filtres Power BI. Pour cet exercice, gardez la période de référence et vérifiez ses bornes UTC dans les réponses. Les tickets Snowflake doivent appartenir à cette même période.</p>
+          <p class="note">Les filtres Power BI ne sont pas transmis au chat. Indiquez <strong>Lille et le 2 décembre 2026 UTC</strong> dans vos questions et vérifiez ce périmètre dans les réponses.</p>
 
           <h3>1. Chiffrer les écarts</h3>
           <ol>
@@ -408,6 +414,10 @@ LIMIT 5;</code></pre></div>
             <li>Repérez l’appel à <strong>Snowflake — Détail</strong>. Les produits et la période doivent être repris de la réponse précédente.</li>
           </ol>
           <p class="result"><strong>Résultat attendu :</strong> des tickets et des lignes produits identifiables. Cinq tickets constituent un échantillon, pas le total des ventes ; s’il y en a moins, l’agent ne doit pas en inventer.</p>
+          <figure class="screenshot" id="snowsight-ticket-response">
+            <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" alt="Réponse réelle de Retail Ticket Analyst dans Snowsight : extrait des lignes de tickets, quantités, TTC et remises ; totaux journaliers distincts pour SKU001 et SKU004." width="2053" height="700" loading="lazy" decoding="async"></a>
+            <figcaption>Capture de référence dans Snowsight : lignes de tickets et totaux de journée séparés. Le tableau défile pour consulter les autres lignes. <strong>L’exercice se poursuit dans Foundry.</strong> <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener">Agrandir</a>.</figcaption>
+          </figure>
 
           <h3>3. Passer des indicateurs aux tickets en une question</h3>
           <ol>
@@ -418,7 +428,10 @@ LIMIT 5;</code></pre></div>
             <li>Conservez la réponse et la trace des deux contributions pour la restitution.</li>
           </ol>
           <p class="result"><strong>Le message à retenir :</strong> Power BI montre, Fabric mesure, Snowflake détaille, l’Agent Orchestrateur coordonne. Les tickets permettent d’examiner les faits ; ils ne démontrent pas à eux seuls la cause d’un écart.</p>
-          <p class="note">Si une approbation d’outil est demandée, contrôlez <strong>LIL, SKU001/SKU004, les mêmes bornes UTC et le même run/version</strong> avant d’approuver. Les totaux de journée doivent conserver ces deux SKU, pas couvrir tout le magasin. Pour une reconnexion, utilisez uniquement le consentement officiel et l’identité de la fiche. Si une source manque ou si les chiffres ne concordent pas, signalez la limite à l’organisateur au lieu de conclure.</p>
+          <details>
+            <summary>Contrôler les appels et les sources</summary>
+            <p>Si une approbation d’outil est demandée, contrôlez <strong>LIL, SKU001/SKU004, les mêmes bornes UTC et le même run/version</strong> avant d’approuver. Les totaux de journée doivent conserver ces deux SKU, pas couvrir tout le magasin. Pour une reconnexion, utilisez uniquement le consentement officiel et l’identité de la fiche. Si une source manque ou si les chiffres ne concordent pas, signalez la limite à l’organisateur au lieu de conclure.</p>
+          </details>
         </section>
 
         <section id="copilot365">

@@ -84,6 +84,10 @@ SELECT MIN(HOUR_START_UTC), MAX(HOUR_START_UTC), MIN(CURRENCY), MAX(CURRENCY)
 FROM SALES_HISTORY_HOURLY;
 SELECT * FROM CAMPAIGN;
 SELECT * FROM LAB_RUN;</code></pre>
+    <figure id="snowsight-kit-counts">
+      <a href="assets/retail-snowsight-native-counts.png" target="_blank" rel="noopener"><img src="assets/retail-snowsight-native-counts.png" alt="Contrôle réel des cinq tables du kit dans Snowsight : 4 magasins, 6 produits, 1 campagne, 24 objectifs et 210240 lignes d’historique." width="1700" height="1150" style="display:block;width:100%;height:auto" loading="lazy" decoding="async"></a>
+      <figcaption>Les cinq volumes attendus, vérifiés dans Snowsight. Cliquez pour agrandir.</figcaption>
+    </figure>
     <p>Vérifier les cinq volumes ci-dessus, la devise EUR, la campagne <code>CAMP_LILLE_20261215</code> et le scénario <code>lille_campaign</code>. L’historique horaire couvre le 15/12/2025 inclus au 15/12/2026 exclu : il est <strong>synthétique</strong> et peut contenir des dates futures au moment de la préparation.</p>
     <p><code>LAB_RUN</code> est vide après une installation neuve : c’est normal. Ne pas y inventer un RunId. Après un prétest réel, vérifier volontairement la sélection du run à l’étape 04 ; un ancien run n’est pas celui du prochain atelier.</p>
     <p><strong>À ce stade : le kit de références est installé.</strong> Les scripts <code>03 → 04 → 05 → 07 → 06</code> ont besoin du vrai flux Fabric. Ne pas les remplacer par des ventes CSV ou un rejeu pour obtenir une validation artificielle.</p>
@@ -99,6 +103,10 @@ SELECT * FROM LAB_RUN;</code></pre>
       <li>Exécutez ses contrôles : attendu <strong>LIL / 6</strong> via la semantic view, six objectifs Lille avec une remise de <strong>1000 points de base (10 %)</strong>, puis <strong>210 240 lignes</strong> d’historique entre le 15/12/2025 00 h UTC et le 14/12/2026 23 h UTC.</li>
     </ol>
     <p class="note"><strong>Pas de dépendance RTI avant le lab.</strong> Le script 08 ne crée ni catalogue externe, ni volume, ni table Iceberg. N’exécutez pas 00 ou les vues live pour préparer Cortex ; n’utilisez pas de table vide présentée comme une source live.</p>
+    <figure id="snowsight-lille-targets">
+      <a href="assets/retail-snowsight-lille-targets.png" target="_blank" rel="noopener"><img src="assets/retail-snowsight-lille-targets.png" alt="Snowsight : six objectifs de Lille avec le rythme de vente prévu par SKU et la remise de 1000 points de base." width="1700" height="1150" style="display:block;width:100%;height:auto" loading="lazy" decoding="async"></a>
+      <figcaption>Contrôle SQL réel des objectifs natifs de Lille : six SKU et une remise prévue de 10 %.</figcaption>
+    </figure>
 
     <h3>Créer l’agent et ajouter les deux outils Analyst</h3>
     <ol>
@@ -187,6 +195,10 @@ quantités, CA TTC et remises en euros. Donne séparément les totaux
 de journée pour ces deux SKU. Conserve le run
 064baae5-ab06-450c-a905-9fcbcbd2d880 et la version 1.
 Cite ta source et le SQL exécuté.</code></pre>
+    <figure id="snowsight-ticket-reference">
+      <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener"><img src="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" alt="Agent de tickets réel dans Snowsight, onglet Preview : lignes de vente et totaux journaliers pour Lille, SKU001 et SKU004." width="2053" height="700" loading="lazy" decoding="async" style="display:block;width:100%;height:auto"></a>
+      <figcaption>Onglet <strong>Preview</strong> de l’agent de tickets. Capture de référence : l’extrait du tableau et les totaux journaliers sont distincts. Le test complet a retourné cinq tickets et dix lignes ; les autres lignes se consultent par défilement. <a href="https://marc-hadjeje.github.io/lab-snowflake/assets/retail-snowsight-ticket-agent.png" target="_blank" rel="noopener">Agrandir</a>.</figcaption>
+    </figure>
     <details>
       <summary>Droits et paramètres à remettre pour le raccordement</summary>
       <p>Pour le rôle de tickets : <strong>USAGE</strong> sur le warehouse, la base, <code>SCENARIO_TWO</code>, l’agent et le serveur MCP ; <strong>SELECT</strong> sur les trois vues source et la semantic view ; rôles Cortex approuvés <code>SNOWFLAKE.CORTEX_AGENT_USER</code> et <code>SNOWFLAKE.CORTEX_ANALYST_USER</code>. Pas d’écriture, de rôle administrateur, de droits futurs ni d’élargissement du compte BI agrégé.</p>
