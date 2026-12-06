@@ -3,36 +3,218 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab Retail Fabric × Snowflake</title>
+  <title>Retail Lab · Fabric × Snowflake</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme = param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <style>
-    :root{font-family:"Segoe UI",Arial,sans-serif;line-height:1.65;color:#242424;background:#fff;color-scheme:light}
-    main{max-width:760px;margin:56px auto;padding:0 24px}h1{font-size:36px;line-height:1.2}
-    h2{font-size:23px;margin:0 0 8px}a{color:#0067b8;text-underline-offset:3px}a:focus-visible{outline:3px solid #0067b8;outline-offset:4px}
-    section{margin-top:32px;padding-top:24px;border-top:1px solid #ddd}.meta{color:#616161;font-size:14px}p{margin:10px 0}
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.55; }
+    a { color: var(--cp-link); text-underline-offset: 4px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 5px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+    header { border-bottom: 1px solid var(--cp-border); }
+    .topbar { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brands { display: flex; align-items: center; gap: 16px; font-size: 17px; font-weight: 650; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand img { width: 32px; height: 32px; object-fit: contain; }
+    .cross { color: var(--cp-text-soft); font-size: 22px; font-weight: 400; }
+    .top-actions { display: flex; align-items: center; gap: 20px; font-size: 14px; }
+    .top-actions a { color: var(--cp-text-muted); text-decoration: none; }
+    .theme-toggle { background: var(--cp-surface); color: var(--cp-text); border: 1px solid var(--cp-border); border-radius: 10px; padding: 8px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+    main.wrap { padding-top: 64px; padding-bottom: 40px; }
+    .hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: center; margin-bottom: 56px; }
+    .eyebrow { margin: 0 0 16px; color: var(--cp-accent); font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    h1 { font-size: clamp(36px, 4vw, 52px); line-height: 1.08; letter-spacing: -1.5px; margin: 0 0 24px; max-width: 620px; }
+    .hero-copy { font-size: 18px; color: var(--cp-text-muted); max-width: 560px; margin: 0 0 28px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; }
+    .chip { border: 1px solid var(--cp-border); border-radius: 10px; padding: 6px 12px; font-size: 13px; color: var(--cp-text-muted); }
+    .primary { display: inline-flex; align-items: center; gap: 24px; background: var(--cp-accent); color: var(--cp-accent-fg); border: 1px solid var(--cp-accent); border-radius: 10px; padding: 14px 20px; font-weight: 650; text-decoration: none; }
+    .primary:hover { background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
+    .overview { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; padding: 28px; }
+    .overview-title { font-size: 13px; color: var(--cp-text-muted); margin: 0 0 20px; }
+    .flow-row { display: grid; grid-template-columns: 32px 1fr; gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid var(--cp-border); }
+    .flow-row:first-of-type { padding-top: 0; border-top: 0; }
+    .flow-number { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: var(--cp-accent-soft); color: var(--cp-accent); border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .flow-row strong { display: block; font-size: 17px; }
+    .flow-row p { margin: 4px 0 0; color: var(--cp-text-muted); font-size: 14px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 20px; }
+    h2 { font-size: 24px; letter-spacing: -.4px; margin: 0; }
+    .section-heading p { margin: 0; color: var(--cp-text-muted); font-size: 14px; }
+    .scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .scenario { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; }
+    .scenario h3 { font-size: 23px; line-height: 1.25; margin: 12px 0 16px; }
+    .step-label { font-size: 12px; font-weight: 700; color: var(--cp-accent); letter-spacing: 1px; }
+    .scenario p { color: var(--cp-text-muted); margin: 0 0 24px; font-size: 16px; }
+    .scenario a { margin-top: auto; font-size: 15px; font-weight: 650; }
+    .scenario .extra-link { margin-top: 12px; font-size: 14px; font-weight: 400; }
+    .organizer { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center; margin-top: 28px; padding: 28px; background: var(--cp-bg-elevated); border: 1px solid var(--cp-border); border-radius: 16px; }
+    .organizer h2 { font-size: 21px; margin-bottom: 8px; }
+    .organizer p { margin: 0; max-width: 680px; color: var(--cp-text-muted); font-size: 15px; }
+    .organizer a { font-weight: 650; white-space: nowrap; }
+    .resources { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; font-size: 13px; }
+    .resources a { color: var(--cp-text-muted); }
+    footer { margin-top: 40px; padding: 24px 0; border-top: 1px solid var(--cp-border); }
+    .footer-row { display: flex; justify-content: space-between; gap: 20px; font-size: 13px; color: var(--cp-text-muted); }
+    .footer-row a { color: var(--cp-text-muted); }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; }
+      .organizer { grid-template-columns: 1fr; gap: 20px; }
+      main.wrap { padding-top: 40px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 20px; }
+      .topbar { min-height: 76px; gap: 12px; }
+      .brands { gap: 8px; font-size: 14px; }
+      .brand { gap: 6px; }
+      .brand img { width: 24px; height: 24px; }
+      .top-actions { gap: 0; }
+      .top-actions a { display: none; }
+      .theme-toggle { padding: 8px; font-size: 12px; }
+      .hero { margin-bottom: 36px; }
+      .overview, .scenario, .organizer { padding: 24px; }
+      .scenarios { grid-template-columns: 1fr; gap: 16px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 8px; }
+      .footer-row { flex-direction: column; gap: 12px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .primary, .theme-toggle { transition: background .15s ease; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Lab Retail Fabric × Snowflake</h1>
-    <p>Deux scénarios : connecter les données entre Fabric et Snowflake, puis passer <strong>des agrégats Power BI aux tickets détaillés au travers des agents natifs de Fabric et de Snowflake</strong>, pilotés par l’Agent Orchestrateur hébergé dans Foundry.</p>
-    <section>
-      <h2><a href="participant.html">Tutoriel participant →</a></h2>
-      <p class="meta">90 minutes · Un SE Microsoft + un SE Snowflake</p>
-      <p>Fabric et miroir 30 min · Snowflake 25 min · Lecture Power BI 10 min · Foundry et Copilot 15 min · Restitution 10 min : <strong>90 minutes au total</strong>.</p>
-      <p><a href="participant.html#decouvrir"><strong>Scénario 1 — Observer les ventes et comparer aux objectifs →</strong></a></p>
-      <p class="meta">Observer les ventes Fabric, répliquer les objectifs Snowflake dans Fabric, puis lire les ventes Fabric depuis Snowflake.</p>
-      <p><a href="participant.html#agents"><strong>Scénario 2 — Passer des agrégats aux tickets →</strong></a></p>
-      <p class="meta">Rapport à deux pages et spécialistes déployés : agrégats journaliers consultables par jour ou par mois, puis tickets détaillés Snowflake. Les binômes consultent le rapport et interrogent le routeur, sans créer ces éléments.</p>
-      <p class="meta"><strong>Captures et parcours organisateur disponibles :</strong> le <a href="participant.html#agents">tutoriel montre le vrai rapport et ses filtres</a>. Une nouvelle conversation Foundry a rapproché les agrégats de cinq tickets distincts ; les accès et consentements des binômes ainsi que la charge simultanée restent à valider avant l’atelier. Voir la <a href="preparation-snowflake.html#scenario-two">préparation du scénario 2</a>.</p>
-      <p><a href="participant.html#copilot365"><strong>Scénario 2 (suite) — De Foundry à Microsoft 365 Copilot →</strong></a></p>
-      <p class="meta">Publier, faire autoriser, puis questionner Fabric et Snowflake depuis Copilot : captures réelles et deux exemples de questions.</p>
+  <header>
+    <div class="wrap topbar">
+      <div class="brands" aria-label="Microsoft Fabric et Snowflake">
+        <span class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgZmlsbD0iY3VycmVudENvbG9yIj48cGF0aCBmaWxsPSJ1cmwoI2k3ZmExYzEtYSkiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0ibTUuNjQgMzEuNi0uNTg2IDIuMTQ0Yy0uMjE4LjY4NS0uNTI0IDEuNjkzLS42ODkgMi41OWE1LjYzIDUuNjMgMCAwIDAgNC42MzggNy41ODhjLjc5Mi4xMTQgMS42ODguMTA4IDIuNjkyLS4wNGw0LjYxMy0uNjM2YTIuOTIgMi45MiAwIDAgMCAyLjQyMS0yLjEyN2wzLjE3NS0xMS42NjJMNS42NCAzMS41OTlaIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz48cGF0aCBmaWxsPSJ1cmwoI2k3ZmExYzEtYikiIGQ9Ik0xMC4xNCAzMi4xNTJjLTQuODYzLjc1My01Ljg2MSA0LjQyMy01Ljg2MSA0LjQyM2w0LjY1Ni0xNy4xMSAyNC4zMzMtMy4yOTItMy4zMTggMTIuMDUyYTEuNzEgMS43MSAwIDAgMS0xLjM4OCAxLjI0NGwtLjEzNi4wMjItMTguNDIzIDIuNjg0eiIvPjxwYXRoIGZpbGw9InVybCgjaTdmYTFjMS1jKSIgZmlsbC1vcGFjaXR5PSIuOCIgZD0iTTEwLjE0IDMyLjE1MmMtNC44NjMuNzUzLTUuODYxIDQuNDIzLTUuODYxIDQuNDIzbDQuNjU2LTE3LjExIDI0LjMzMy0zLjI5Mi0zLjMxOCAxMi4wNTJhMS43MSAxLjcxIDAgMCAxLTEuMzg4IDEuMjQ0bC0uMTM2LjAyMi0xOC40MjMgMi42ODR6Ii8+PHBhdGggZmlsbD0idXJsKCNpN2ZhMWMxLWQpIiBkPSJtMTIuODk5IDIxLjIzNSAyNi45MzgtMy45OGExLjYgMS42IDAgMCAwIDEuMzIzLTEuMTdsMi43OC0xMC4wNmExLjU5NSAxLjU5NSAwIDAgMC0xLjc0LTIuMDEyTDE2LjQ5OCA3LjgxYTcuMTkgNy4xOSAwIDAgMC01Ljc3NyA1LjE5M0w3LjAxMyAyNi40MzhjLjc0NC0yLjcxNyAxLjIwMi00LjM1NSA1Ljg4Ni01LjIwMyIvPjxwYXRoIGZpbGw9InVybCgjaTdmYTFjMS1lKSIgZD0ibTEyLjg5OSAyMS4yMzUgMjYuOTM4LTMuOThhMS42IDEuNiAwIDAgMCAxLjMyMy0xLjE3bDIuNzgtMTAuMDZhMS41OTUgMS41OTUgMCAwIDAtMS43NC0yLjAxMkwxNi40OTggNy44MWE3LjE5IDcuMTkgMCAwIDAtNS43NzcgNS4xOTNMNy4wMTMgMjYuNDM4Yy43NDQtMi43MTcgMS4yMDItNC4zNTUgNS44ODYtNS4yMDMiLz48cGF0aCBmaWxsPSJ1cmwoI2k3ZmExYzEtZikiIGZpbGwtb3BhY2l0eT0iLjQiIGQ9Im0xMi44OTkgMjEuMjM1IDI2LjkzOC0zLjk4YTEuNiAxLjYgMCAwIDAgMS4zMjMtMS4xN2wyLjc4LTEwLjA2YTEuNTk1IDEuNTk1IDAgMCAwLTEuNzQtMi4wMTJMMTYuNDk4IDcuODFhNy4xOSA3LjE5IDAgMCAwLTUuNzc3IDUuMTkzTDcuMDEzIDI2LjQzOGMuNzQ0LTIuNzE3IDEuMjAyLTQuMzU1IDUuODg2LTUuMjAzIi8+PHBhdGggZmlsbD0idXJsKCNpN2ZhMWMxLWcpIiBkPSJNMTIuODk5IDIxLjIzNmMtMy45MDEuNzA2LTQuODcgMS45NjItNS41MTQgMy45MzJMNC4yNzkgMzYuNTc3cy45OTItMy42MzMgNS43OTYtNC40MWwxOC4zNTItMi42NzMuMTM2LS4wMjJhMS43MSAxLjcxIDAgMCAwIDEuMzg4LTEuMjQ0bDIuNzMtOS45MTV6Ii8+PHBhdGggZmlsbD0idXJsKCNpN2ZhMWMxLWgpIiBmaWxsLW9wYWNpdHk9Ii4yIiBkPSJNMTIuODk5IDIxLjIzNmMtMy45MDEuNzA2LTQuODcgMS45NjItNS41MTQgMy45MzJMNC4yNzkgMzYuNTc3cy45OTItMy42MzMgNS43OTYtNC40MWwxOC4zNTItMi42NzMuMTM2LS4wMjJhMS43MSAxLjcxIDAgMCAwIDEuMzg4LTEuMjQ0bDIuNzMtOS45MTV6Ii8+PHBhdGggZmlsbD0idXJsKCNpN2ZhMWMxLWkpIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMC4wNzUgMzIuMTY3Yy00LjA2LjY1Ny01LjM5MiAzLjM0NS01LjcxIDQuMTY0YTUuNjMgNS42MyAwIDAgMCA0LjYzOCA3LjU5Yy43OTIuMTE0IDEuNjg4LjEwOCAyLjY5Mi0uMDM5bDQuNjEzLS42MzdhMi45MiAyLjkyIDAgMCAwIDIuNDIxLTIuMTI3bDIuODk0LTEwLjYzMy0xMS41NDcgMS42ODN6IiBjbGlwLXJ1bGU9ImV2ZW5vZGQiLz48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9Imk3ZmExYzEtYSIgeDE9IjEyLjk1MyIgeDI9IjEyLjk1MyIgeTE9IjQ0LjAwMSIgeTI9IjI5LjQ1NyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iLjA1NiIgc3RvcC1jb2xvcj0iIzJBQUM5NCIvPjxzdG9wIG9mZnNldD0iLjE1NSIgc3RvcC1jb2xvcj0iIzIzOUM4NyIvPjxzdG9wIG9mZnNldD0iLjM3MiIgc3RvcC1jb2xvcj0iIzE3N0U3MSIvPjxzdG9wIG9mZnNldD0iLjU4OCIgc3RvcC1jb2xvcj0iIzBFNjk2MSIvPjxzdG9wIG9mZnNldD0iLjc5OSIgc3RvcC1jb2xvcj0iIzA5NUQ1NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4NTk1NCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJpN2ZhMWMxLWIiIHgxPSIzMS4zMzEiIHgyPSIxNy4yODYiIHkxPSIzMy40NDgiIHkyPSIxOC4xNzMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9Ii4wNDIiIHN0b3AtY29sb3I9IiNBQkU4OEUiLz48c3RvcCBvZmZzZXQ9Ii41NDkiIHN0b3AtY29sb3I9IiMyQUFBOTIiLz48c3RvcCBvZmZzZXQ9Ii45MDYiIHN0b3AtY29sb3I9IiMxMTc4NjUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iaTdmYTFjMS1jIiB4MT0iLTMuMTgyIiB4Mj0iMTAuMTgzIiB5MT0iMzIuNzA2IiB5Mj0iMjguMTQ4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agc3RvcC1jb2xvcj0iIzZBRDZGOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZBRDZGOSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Imk3ZmExYzEtZCIgeDE9IjcuMDEzIiB4Mj0iNDIuNTg5IiB5MT0iMTUuMjE5IiB5Mj0iMTUuMjE5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMDQzIiBzdG9wLWNvbG9yPSIjMjVGRkQ0Ii8+PHN0b3Agb2Zmc2V0PSIuODc0IiBzdG9wLWNvbG9yPSIjNTVEREI5Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Imk3ZmExYzEtZSIgeDE9IjcuMDEzIiB4Mj0iMzkuMDYiIHkxPSIxMC4yNDciIHkyPSIyNS4xMjgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjNkFENkY5Ii8+PHN0b3Agb2Zmc2V0PSIuMjMiIHN0b3AtY29sb3I9IiM2MEU5RDAiLz48c3RvcCBvZmZzZXQ9Ii42NTEiIHN0b3AtY29sb3I9IiM2REU5QkIiLz48c3RvcCBvZmZzZXQ9Ii45OTQiIHN0b3AtY29sb3I9IiNBQkU4OEUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iaTdmYTFjMS1mIiB4MT0iOS45NzgiIHgyPSIyNy40MDQiIHkxPSIxMy4wMzEiIHkyPSIxNi44ODUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9Ii40NTkiIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJpN2ZhMWMxLWciIHgxPSIxNS43NTYiIHgyPSIxNi4xNjgiIHkxPSIyNy45NiIgeTI9IjE1Ljc0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMjA1IiBzdG9wLWNvbG9yPSIjMDYzRDNCIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9Ii41ODYiIHN0b3AtY29sb3I9IiMwNjNEM0IiIHN0b3Atb3BhY2l0eT0iLjIzNyIvPjxzdG9wIG9mZnNldD0iLjg3MiIgc3RvcC1jb2xvcj0iIzA2M0QzQiIgc3RvcC1vcGFjaXR5PSIuNzUiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iaTdmYTFjMS1oIiB4MT0iMi44MSIgeDI9IjE3LjcwMSIgeTE9IjI2Ljc0NCIgeTI9IjI5LjU0NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjxzdG9wIG9mZnNldD0iLjQ1OSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9Imk3ZmExYzEtaSIgeDE9IjEzLjU2NyIgeDI9IjEwLjY2MiIgeTE9IjM5Ljk3IiB5Mj0iMjUuNzY0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMDY0IiBzdG9wLWNvbG9yPSIjMDYzRDNCIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9Ii4xNyIgc3RvcC1jb2xvcj0iIzA2M0QzQiIgc3RvcC1vcGFjaXR5PSIuMTM1Ii8+PHN0b3Agb2Zmc2V0PSIuNTYyIiBzdG9wLWNvbG9yPSIjMDYzRDNCIiBzdG9wLW9wYWNpdHk9Ii41OTkiLz48c3RvcCBvZmZzZXQ9Ii44NSIgc3RvcC1jb2xvcj0iIzA2M0QzQiIgc3RvcC1vcGFjaXR5PSIuOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA2M0QzQiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjwvc3ZnPg==" alt="">Fabric</span>
+        <span class="cross" aria-hidden="true">×</span>
+        <span class="brand"><img src="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDYuMzYgMTM5LjE2Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6IzI5YjVlODtmaWxsLXJ1bGU6ZXZlbm9kZDt9PC9zdHlsZT48L2RlZnM+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTM0LjgxLDYwLjFsLTE2LjQ3LDkuNDlMMTM0LjgxLDc5YTguNjUsOC42NSwwLDEsMS04LjY3LDE1bC0yOS41MS0xN2E4LjY4LDguNjgsMCwwLDEtNC4zMy03Ljc1LDguNDgsOC40OCwwLDAsMSwuMzEtMiw4LjY4LDguNjgsMCwwLDEsNC01LjE5bDI5LjUxLTE2Ljk0QTguNjksOC42OSwwLDAsMSwxMzgsNDguMzEsOC41OCw4LjU4LDAsMCwxLDEzNC44MSw2MC4xWm0tMTUuNTksNDZMODkuNzIsODkuMTNhOC43Miw4LjcyLDAsMCwwLTEzLjA2LDcuNDh2MzMuOWE4LjY5LDguNjksMCwwLDAsMTcuMzcsMHYtMTlMMTEwLjU0LDEyMWE4LjY2LDguNjYsMCwxLDAsOC42OC0xNVptLTM0LTMzLjE2TDcyLjkyLDg1LjA5YTIuNDQsMi40NCwwLDAsMS0xLjU0LjY1SDY3Ljc3YTIuNTEsMi41MSwwLDAsMS0xLjU0LS42NUw1NCw3Mi45YTIuNDUsMi40NSwwLDAsMS0uNjQtMS41MnYtMy42QTIuNSwyLjUsMCwwLDEsNTQsNjYuMjVMNjYuMjMsNTQuMDZhMi41LDIuNSwwLDAsMSwxLjU0LS42NGgzLjYxYTIuNDUsMi40NSwwLDAsMSwxLjU0LjY0TDg1LjE4LDY2LjI1YTIuNDksMi40OSwwLDAsMSwuNjMsMS41M3YzLjZBMi40NCwyLjQ0LDAsMCwxLDg1LjE4LDcyLjlabS05LjgtMy4zOEEyLjU5LDIuNTksMCwwLDAsNzQuNzMsNjhsLTMuNTUtMy41MWEyLjUxLDIuNTEsMCwwLDAtMS41NC0uNjRoLS4xM2EyLjQ2LDIuNDYsMCwwLDAtMS41My42NEw2NC40Myw2OGEyLjUxLDIuNTEsMCwwLDAtLjYzLDEuNTV2LjEzYTIuNDEsMi40MSwwLDAsMCwuNjMsMS41Mkw2OCw3NC43YTIuNDgsMi40OCwwLDAsMCwxLjUzLjY0aC4xM2EyLjUxLDIuNTEsMCwwLDAsMS41NC0uNjRsMy41NS0zLjUzYTIuNDksMi40OSwwLDAsMCwuNjUtMS41MlpNMTkuOTMsMzMuMDgsNDkuNDQsNTBhOC43Myw4LjczLDAsMCwwLDEzLjA3LTcuNDlWOC42NGE4LjY5LDguNjksMCwwLDAtMTcuMzcsMHYxOWwtMTYuNTMtOS41YTguNjUsOC42NSwwLDEsMC04LjY4LDE1Wk04NC42OSw1MS4xNmE4LjY0LDguNjQsMCwwLDAsNS0xLjEzbDI5LjUtMTdhOC42NSw4LjY1LDAsMSwwLTguNjgtMTVMOTQsMjcuNjF2LTE5YTguNjksOC42OSwwLDAsMC0xNy4zNywwdjMzLjlBOC42Niw4LjY2LDAsMCwwLDg0LjY5LDUxLjE2Wk01NC40OCw4OGE4LjU4LDguNTgsMCwwLDAtNSwxLjEzTDE5LjkzLDEwNi4wNmE4LjY2LDguNjYsMCwxLDAsOC42OCwxNWwxNi41My05LjQ5djE5YTguNjksOC42OSwwLDAsMCwxNy4zNywwVjk2LjYxQTguNjUsOC42NSwwLDAsMCw1NC40OCw4OFptLTgtMTUuODdhOC42MSw4LjYxLDAsMCwwLTQtMTBMMTMsNDUuMTRBOC42OSw4LjY5LDAsMCwwLDEuMTcsNDguMzEsOC41OSw4LjU5LDAsMCwwLDQuMzUsNjAuMWwxNi40Nyw5LjQ5TDQuMzUsNzlBOC42NSw4LjY1LDAsMSwwLDEzLDk0bDI5LjQ4LTE3QTguNTksOC41OSwwLDAsMCw0Ni40Nyw3Mi4xM1ptOTMuMTUtNTYuMjJIMTM4LjN2MS42M2gxLjMyYy42MSwwLDEtLjI4LDEtLjhTMTQwLjI2LDE1LjkxLDEzOS42MiwxNS45MVptLTIuOTQtMS41aDNjMS42MiwwLDIuNy44OSwyLjcsMi4yN2EyLjE2LDIuMTYsMCwwLDEtMS4wOCwxLjlsMS4xNywxLjY4di4zNGgtMS42OUwxMzkuNjIsMTlIMTM4LjNWMjAuNmgtMS42MlptOC4zLDMuMjJhNS40OCw1LjQ4LDAsMCwwLTUuNTgtNS44M2MtMy4zMSwwLTUuNTEsMi4zOS01LjUxLDUuODMsMCwzLjI4LDIuMiw1LjgyLDUuNTEsNS44MkE1LjQ3LDUuNDcsMCwwLDAsMTQ1LDE3LjYzWm0xLjM4LDBjMCwzLjg5LTIuNiw3LjE0LTcsNy4xNHMtNi44OS0zLjI4LTYuODktNy4xNCwyLjU3LTcuMTQsNi44OS03LjE0UzE0Ni4zNiwxMy43MywxNDYuMzYsMTcuNjNaIi8+PC9zdmc+" alt="">Snowflake</span>
+      </div>
+      <div class="top-actions">
+        <a href="preparation-snowflake.html">Préparation</a>
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Passer au thème sombre">Sombre</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Track 1 · Retail</p>
+        <h1 id="hero-title">Des ventes<br>aux tickets.</h1>
+        <p class="hero-copy">Croisez les données Fabric et Snowflake, puis faites répondre leurs agents à une même question métier.</p>
+        <div class="meta"><span class="chip">90 minutes</span><span class="chip">Un binôme Microsoft + Snowflake</span></div>
+        <a class="primary" href="participant.html">Ouvrir le tuto participant <span aria-hidden="true">→</span></a>
+      </div>
+      <aside class="overview" aria-label="Les trois moments du lab">
+        <p class="overview-title">Le fil rouge du lab</p>
+        <div class="flow-row"><span class="flow-number">01</span><div><strong>Comparer les ventes aux objectifs</strong><p>Les données circulent entre Fabric et Snowflake.</p></div></div>
+        <div class="flow-row"><span class="flow-number">02</span><div><strong>Passer des indicateurs aux tickets</strong><p>Chaque agent apporte son expertise.</p></div></div>
+        <div class="flow-row"><span class="flow-number">03</span><div><strong>Réunir les réponses</strong><p>Foundry orchestre ; Copilot restitue.</p></div></div>
+      </aside>
     </section>
-    <section>
-      <h2><a href="preparation-snowflake.html">Préparation organisateur →</a></h2>
-      <p class="meta">Avant le lab · SE Snowflake avec le SE Microsoft</p>
-      <p>Installer le kit et préparer les accès, le rapport agrégé, les agents et leurs connexions avant l’atelier, puis remettre la fiche du binôme. Le <a href="preparation-snowflake.html#snowflake-ticket-agent">SE Snowflake prépare et teste l’agent de tickets en amont</a>. <a href="preparation-snowflake.html#foundry">Paramètres MCP / OAuth Snowflake</a>. Les créations du miroir et des objets de lecture OneLake restent les exercices de la première partie.</p>
+    <section aria-labelledby="scenarios-title">
+      <div class="section-heading"><h2 id="scenarios-title">Deux scénarios, un parcours.</h2><p>Questions, étapes et captures dans le tuto.</p></div>
+      <div class="scenarios">
+        <article class="scenario">
+          <span class="step-label">SCÉNARIO 1 · LES DONNÉES</span>
+          <h3>Observer les ventes.<br>Comparer aux objectifs.</h3>
+          <p>Apportez les objectifs Snowflake dans Fabric, puis lisez les ventes Fabric depuis Snowflake.</p>
+          <a href="participant.html#decouvrir">Commencer le scénario 1 →</a>
+        </article>
+        <article class="scenario">
+          <span class="step-label">SCÉNARIO 2 · LES AGENTS</span>
+          <h3>Repérer les écarts.<br>Examiner les tickets.</h3>
+          <p>Fabric fournit les indicateurs, Snowflake retrouve le détail. Foundry réunit les deux réponses.</p>
+          <a href="participant.html#agents">Commencer le scénario 2 →</a>
+          <a class="extra-link" href="participant.html#copilot365">Puis utiliser l’agent dans Copilot →</a>
+        </article>
+      </div>
     </section>
-    <p class="meta" style="margin-top:40px"><a href="https://github.com/marc-hadjeje/lab-snowflake">Dépôt : données et scripts</a></p>
+    <section class="organizer" aria-labelledby="organizer-title">
+      <div><h2 id="organizer-title">Avant l’atelier</h2><p>Rapports, agents, connexions et accès sont préparés en amont. Les binômes les utilisent pendant le lab.</p></div>
+      <a href="preparation-snowflake.html">Préparation organisateur →</a>
+    </section>
+    <nav class="resources" aria-label="Ressources de préparation">
+      <a href="preparation-snowflake.html#scenario-two">Préparer le scénario 2</a>
+      <a href="preparation-snowflake.html#snowflake-ticket-agent">Préparer l’agent Snowflake</a>
+      <a href="preparation-snowflake.html#foundry">Connexions MCP / OAuth</a>
+    </nav>
+    <footer>
+      <div class="footer-row"><span>Retail Cross-Lab · Données synthétiques</span><a href="https://github.com/marc-hadjeje/lab-snowflake">Données et scripts sur GitHub →</a></div>
+    </footer>
   </main>
+  <script>
+    (() => {
+      const button = document.getElementById("theme-toggle");
+      const sync = () => {
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        button.textContent = dark ? "Clair" : "Sombre";
+        button.setAttribute("aria-label", dark ? "Passer au thème clair" : "Passer au thème sombre");
+      };
+      button.addEventListener("click", () => {
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>
