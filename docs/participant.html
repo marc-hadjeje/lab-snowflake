@@ -96,6 +96,21 @@
             <li>Le <strong>routeur Foundry et ses deux spécialistes</strong> doivent être configurés et testés avant l’atelier : l’agent Fabric sur le modèle agrégé, l’agent Snowflake sur les transactions détaillées. Leurs connexions et les accès sont préparés par les organisateurs.</li>
             <li>Des accès déjà testés par l’organisateur. Si un lien ne s’ouvre pas, demandez son intervention ; ne reconfigurez ni compte ni droits.</li>
           </ul>
+          <h3>Snowflake → Fabric : prérequis du mirroring</h3>
+          <ul>
+            <li>Le compte Snowflake et son warehouse existent, et le workspace cible est affecté à une capacité Fabric active. Le rôle utilisé par la connexion Fabric a accès au compte et, pour les tables sélectionnées, dispose de <code>CREATE STREAM</code>, <code>SELECT</code>, <code>SHOW TABLES</code> et <code>DESCRIBE</code>.</li>
+            <li>Le suivi des modifications (<code>CHANGE_TRACKING = TRUE</code>) est activé sur chaque table par un rôle propriétaire. Les noms de compte, warehouse, base, schéma et tables doivent respecter exactement leur casse Snowflake.</li>
+            <li>Si Snowflake n’est pas accessible publiquement, le SE Microsoft prépare une passerelle de réseau virtuel ou une passerelle de données locale ; le réseau de la passerelle doit joindre Snowflake via un endpoint privé ou une règle de pare-feu autorisée. Si <code>PREVENT_UNLOAD_TO_INLINE_URL=TRUE</code>, le SE Snowflake prépare une <strong>storage integration</strong> avec accès en lecture et écriture au staging du mirroring ; le SE Microsoft sélectionne cette configuration dans Fabric. Ne désactivez pas la restriction.</li>
+          </ul>
+          <p class="meta">Référence : <a href="https://learn.microsoft.com/en-us/fabric/mirroring/snowflake-tutorial" target="_blank" rel="noopener">Microsoft Learn — Configurer une base miroir Fabric depuis Snowflake</a>.</p>
+          <h3>OneLake Delta → Snowflake : prérequis de lecture</h3>
+          <ul>
+            <li>Un workspace Fabric sur capacité Fabric et un Lakehouse accessible. Pour les données Eventhouse du lab, <strong>OneLake Availability</strong> doit être activé avant la création des raccourcis OneLake prévue pendant l’exercice.</li>
+            <li>Dans Snowflake, le rôle doit pouvoir créer l’intégration de catalogue Delta et le volume externe OneLake. Le scénario crée des objets <code>ICEBERG TABLE</code> qui lisent les tables Delta via ce catalogue et ce volume ; il ne s’agit pas de recopier les données.</li>
+            <li>Un utilisateur Entra autorisé à créer des principaux de service doit être disponible pour le consentement, sauf si l’application est déjà préparée. Après <code>DESC EXTERNAL VOLUME</code>, l’organisateur vérifie le nom de l’application et lui accorde l’accès Fabric au workspace ou à l’élément Lakehouse selon le périmètre prévu. Faites confirmer l’identité et les droits avant les requêtes.</li>
+          </ul>
+          <p class="note"><strong>Lecture seule dans ce lab :</strong> conservez <code>ALLOW_WRITES = FALSE</code> sur le volume. La documentation Microsoft indique que <code>SYSTEM$VERIFY_EXTERNAL_VOLUME</code> vérifie également des opérations d’écriture, de liste et de suppression ; n’élargissez pas les droits pour faire réussir ce contrôle dans ce scénario. Validez l’accès par les requêtes de lecture ci-dessous et demandez à l’organisateur de traiter un éventuel refus.</p>
+          <p class="meta">Référence : <a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/query-onelake-from-snowflake" target="_blank" rel="noopener">Microsoft Learn — Interroger les tables Delta OneLake de Fabric depuis Snowflake</a>.</p>
           <p class="note"><strong>Assets Fabric déjà disponibles dans l’environnement de prérequis.</strong> Le simulateur est déjà hébergé. Vous observez les ventes dans les dashboards, puis apportez les objectifs Snowflake via le mirroring pour préparer la comparaison.</p>
         </section>
 
@@ -250,6 +265,7 @@ Cite les deux sources et les bornes UTC utilisées. Ne transforme pas une ligne 
           <h2>Scénario 1 (suite) — Lire les ventes Fabric dans Snowflake <span class="meta">· 20 min</span></h2>
           <p class="note"><strong>Passons maintenant dans Snowflake pour lire les ventes temps réel de Fabric, sans recopier les tables.</strong> Les données restent dans OneLake ; Snowflake les interroge sur place.</p>
           <p>Le <strong>SE Microsoft</strong> crée les raccourcis OneLake du groupe ; le <strong>SE Snowflake</strong> crée ensuite le catalogue, le volume et les trois tables de lecture.</p>
+          <p class="meta">Cette étape suit la documentation Microsoft sur la <a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/query-onelake-from-snowflake" target="_blank" rel="noopener">lecture des tables Delta OneLake depuis Snowflake</a>.</p>
           <h3 id="create-onelake-shortcuts">Créer les trois raccourcis OneLake dans Fabric</h3>
           <ol>
             <li>Le <strong>SE Microsoft</strong> ouvre le Lakehouse <strong>RetailReference</strong> du groupe <span class="meta">(<a href="https://app.fabric.microsoft.com/groups/1611d84a-986c-4318-b536-9a34fa163bfe/lakehouses/ed580367-2721-41c7-864f-d34aa74a4a6b?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G01</a> · <a href="https://app.fabric.microsoft.com/groups/e781e74a-b71c-41ee-94ad-39d94173c6a8/lakehouses/9554088f-febb-4e9b-9e3a-9f22c48577d3?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G02</a> · <a href="https://app.fabric.microsoft.com/groups/61f50137-ddb0-4f54-a1cd-f0720316219b/lakehouses/bc2d3c98-7e7c-4b56-8148-4988212aea46?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G03</a> · <a href="https://app.fabric.microsoft.com/groups/29886177-cc2e-4f1b-b24b-d8c02baff1bf/lakehouses/69e18bfa-5372-4da1-8663-d17b22ce56e4?ctid=51336baf-4969-42f8-9001-867d642703c5" target="_blank" rel="noopener">G04</a>)</span>. Sous <strong>Tables</strong>, créez le schéma <strong>snowflake_live</strong> s’il n’existe pas.</li>
@@ -295,7 +311,7 @@ SELECT CURRENT_ACCOUNT(), CURRENT_ROLE(), CURRENT_WAREHOUSE();</code></pre></div
             <li>Exécutez le contrôle suivant :
               <div class="codeblock"><div class="codebar"><span>SQL · Snowflake</span><button class="copy" type="button" data-copy="describe-volume">Copier</button></div><pre id="describe-volume"><code>DESC EXTERNAL VOLUME RETAIL_G01_ONELAKE_VOLUME;</code></pre></div>
             </li>
-            <li><strong>Faites intervenir l’organisateur avant de poursuivre.</strong> Montrez-lui <code>AZURE_MULTI_TENANT_APP_NAME</code> dans le résultat ; il doit confirmer qu’il s’agit de l’application déjà autorisée.</li>
+            <li><strong>Faites intervenir l’organisateur avant de poursuivre.</strong> Montrez-lui <code>AZURE_CONSENT_URL</code> et <code>AZURE_MULTI_TENANT_APP_NAME</code> dans le résultat. Si l’application n’est pas encore préparée, l’administrateur Entra visite l’URL de consentement avec un utilisateur autorisé à créer des principaux de service. L’organisateur confirme ensuite l’identité et les droits Fabric ; ne diffusez pas l’URL de consentement.</li>
           </ol>
           <p class="note"><strong>Point de contrôle organisateur :</strong> l’application doit disposer de Workspace Viewer, de la lecture limitée au schéma Lakehouse et de <strong>ReadAll sur la base KQL source</strong>. Si l’identité, le consentement ou un droit manque, l’organisateur le traite ; ne changez pas les permissions vous-même.</p>
 
